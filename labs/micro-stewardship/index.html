@@ -133,6 +133,25 @@ details.abg summary{cursor:pointer;font-weight:700}
 .chk{margin:16px 0;padding-top:12px;border-top:1px solid var(--line)}
 .sel{padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
 
+
+/* class-by-class coverage chart */
+.susc{margin-top:22px;border-top:1px solid var(--line);padding-top:14px}
+.susc>summary{font-weight:700;cursor:pointer}
+.sc-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;margin:10px 0}
+.sc{border-collapse:collapse;font-size:12.5px;width:auto}
+.sc th,.sc td{border:1px solid var(--line);padding:3px 4px}
+.sc thead th{background:var(--sunken);font-weight:700;text-align:center}
+.sc thead tr:nth-child(2) th{height:120px;vertical-align:bottom;padding:4px 2px}
+.sc thead tr:nth-child(2) th span{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}
+.sc tbody th{text-align:left;font-weight:400;min-width:230px;max-width:280px;position:sticky;left:0;background:var(--panel);z-index:1}
+.sc .sc-k{display:block;font-weight:700;color:var(--muted);font-size:11.5px;margin-top:2px}
+.sc td{min-width:38px;width:38px;text-align:center;vertical-align:middle;line-height:1.15}
+.sc td small{display:block;font-size:10px}
+.sv2{background:#0E6B66;color:#FFFFFF}.sv1{background:#BFDCD7;color:#1E252B}.sv0{background:var(--panel)}
+.sflag{outline:2px dashed #A3352B;outline-offset:-3px}.sflag b{display:inline-block;background:#FFFFFF;color:#A3352B;border-radius:3px;padding:0 4px;font-size:12px}
+.sk{display:inline-block;width:16px;height:14px;border:1px solid var(--line);vertical-align:-2px;margin-right:4px;font-size:10px;text-align:center;line-height:14px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media print{.susc{break-before:page}.susc>summary{list-style:none}}
 /* spectrum */
 .mx{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
 .mx table{min-width:900px;font-size:13.5px}
@@ -1446,6 +1465,33 @@ function stewardHTML(){
 /* =====================  SPECTRUM EXPLORER  ===================== */
 const SP = {sel:null, only:false};
 const COV = ['Not reliable', 'Variable: depends on testing or local data', 'Predictably active'];
+
+/* Class-by-class coverage chart: rebuilt from the "Antibiotic Susceptibilities" chart shared by Manual of Medicine (adult, general). */
+const SUSC = {"rows": [["Penicillins", "Penicillin G, penicillin V", [0, 0, 2, 2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0, 0]], ["Aminopenicillins", "Ampicillin, amoxicillin", [0, 0, 2, 2, 1, 1, 2, 0, 0, 0, 0, 2, 0, 0, 0]], ["Anti-staphylococcal penicillins", "Methicillin, oxacillin, nafcillin, dicloxacillin", [0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0]], ["β-lactam/β-lactamase inhibitors", "Ampicillin-sulbactam, amoxicillin-clavulanate", [0, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 2, 2, 0, 0]], ["β-lactam/β-lactamase inhibitors", "Piperacillin-tazobactam", [0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 2, 2, 0, 0]], ["β-lactam/β-lactamase inhibitors", "Ceftolozane-tazobactam", [0, 0, 2, 0, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0, 0]], ["β-lactam/β-lactamase inhibitors", "Ceftazidime-avibactam", [0, 0, 2, 0, 2, 2, 2, 2, 2, 2, 0, 0, 2, 0, 0]], ["1st-generation cephalosporins", "Cephalexin, cefazolin", [0, 2, 2, 0, 2, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0]], ["2nd-generation cephalosporins", "Cefoxitin or cefotetan, cefprozil, cefuroxime", [0, 2, 2, 0, 2, 2, 2, 2, 2, 0, 0, 1, 2, 0, 0]], ["3rd-generation cephalosporins", "Ceftriaxone, cefotaxime, cefpodoxime", [0, 2, 2, 0, 2, 2, 2, 2, 2, 0, 0, 2, 0, 0, 0]], ["3rd-generation cephalosporins", "Ceftazidime", [0, 1, 1, 0, 2, 2, 2, 2, 2, 2, 0, 1, 0, 0, 0]], ["4th-generation cephalosporin", "Cefepime", [0, 2, 2, 0, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0]], ["5th-generation cephalosporin", "Ceftaroline", [2, 2, 2, 0, 2, 2, 2, 2, 2, 0, 0, 2, 0, 0, 0]], ["Carbapenems", "Imipenem, doripenem, meropenem", [0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0]], ["Carbapenems", "Ertapenem", [0, 2, 2, 0, 2, 2, 2, 2, 2, 0, 2, 2, 2, 0, 0]], ["2nd-generation fluoroquinolone", "Ciprofloxacin", [0, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 1, 0, 0, 2]], ["3rd-generation fluoroquinolones", "Levofloxacin, gemifloxacin, moxifloxacin", [1, 2, 2, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 2]], ["Aminoglycosides", "Gentamicin, tobramycin, amikacin, streptomycin, neomycin", [2, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0]], ["Macrolides", "Clarithromycin, azithromycin, erythromycin", [0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 2]], ["Macrolides", "Fidaxomicin", [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0]], ["Lincosamides", "Clindamycin", [2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 2, 1, 0, 0]], ["Sulfonamides", "TMP-SMX", [2, 1, 1, 0, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 2]], ["Tetracyclines", "Doxycycline, minocycline, tetracycline", [2, 2, 2, 0, 0, 0, 2, 0, 0, 0, 0, 2, 1, 0, 2]], ["Tetracyclines", "Tigecycline", [2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 0, 2, 0, 0, 2]], ["Monobactam", "Aztreonam", [0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 0, 0, 0, 0]], ["Glycopeptides", "Vancomycin, teicoplanin", [2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 2, 0]], ["Glycopeptides", "Dalbavancin, oritavancin", [2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], ["Lipopeptide", "Daptomycin", [2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], ["Oxazolidinones", "Linezolid, tedizolid", [2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0]], ["Streptogramins", "Quinupristin-dalfopristin", [2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0]], ["Nitroimidazole", "Metronidazole", [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 0]], ["Other", "Nitrofurantoin", [2, 2, 2, 0, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0]], ["Other", "Rifampin", [2, 2, 2, 0, 0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0]], ["Other", "Chloramphenicol", [2, 2, 2, 1, 2, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0]]], "notes": {"0,3": "Not VRE", "3,3": "Not VRE", "4,3": "Not VRE", "13,3": "Not VRE", "8,12": "Cefotetan, cefoxitin", "16,0": "Moxi, CA", "16,9": "Levo", "16,12": "Moxi best", "17,0": "Synergy with vanco", "17,3": "Gent/strep D", "20,0": "CA", "21,0": "CA", "21,14": "Legionella", "22,0": "CA", "22,2": "No A", "25,13": "PO", "29,3": "Not VRE faecium only"}, "flags": {"30,12": "Metronidazole is a standard anaerobic agent for Bacteroides.", "30,11": "Metronidazole is active against most anaerobic gram-positive cocci.", "25,3": "Vancomycin is active against susceptible enterococci (not VRE).", "28,3": "Linezolid is active against enterococci, including VRE.", "27,3": "Daptomycin is active against enterococci, including many VRE.", "31,3": "Nitrofurantoin is used for enterococcal cystitis (urine only).", "1,5": "Klebsiella is intrinsically resistant to ampicillin.", "6,12": "Ceftazidime-avibactam is paired with metronidazole because its anaerobic activity is unreliable."}};
+const SUSC_COLS = [['Gram-positive',['MRSA','MSSA','Streptococci','Enterococci']],['Gram-negative',['E. coli','Klebsiella','H. influenzae','Neisseria','Proteus','P. aeruginosa','ESCHAPPM']],['Anaerobes',['Peptostreptococcus','Bacteroides','C. difficile']],['Atypicals',['Legionella, Myco., Chlam.']]];
+function suscChartHTML(){
+  const cols = SUSC_COLS.flatMap(g => g[1]);
+  const g1 = SUSC_COLS.map(g => `<th scope="colgroup" colspan="${g[1].length}">${g[0]}</th>`).join('');
+  const g2 = cols.map(n => `<th scope="col"><span>${esc(n)}</span></th>`).join('');
+  let last = '';
+  const body = SUSC.rows.map((r, i) => {
+    const cls = r[0] !== last ? `<span class="sc-k">${esc(r[0])}</span>` : ''; last = r[0];
+    const tds = r[2].map((v, j) => {
+      const note = SUSC.notes[`${i},${j}`], flag = SUSC.flags[`${i},${j}`];
+      const word = v === 2 ? 'Covers' : v === 1 ? 'Partial or variable' : 'Not marked';
+      return `<td class="sv${v}${flag ? ' sflag' : ''}" title="${esc(cols[j])}: ${word}${note ? '. ' + esc(note) : ''}${flag ? '. Check: ' + esc(flag) : ''}"><span class="sr-only">${esc(cols[j])}: ${word}.</span>${note ? `<small>${esc(note)}</small>` : ''}${flag ? '<b aria-hidden="true">?</b><span class="sr-only"> Check: ' + esc(flag) + '</span>' : ''}</td>`;
+    }).join('');
+    return `<tr><th scope="row">${cls}${esc(r[1])}</th>${tds}</tr>`;
+  }).join('');
+  const flags = Object.entries(SUSC.flags).map(([k, t]) => { const [i, j] = k.split(',').map(Number); return `<li><strong>${esc(SUSC.rows[i][1])} · ${esc(cols[j])}:</strong> ${esc(t)}</li>`; }).join('');
+  return `<details class="susc"><summary>Class-by-class coverage chart (adult quick reference)</summary>
+<p class="cap">A one-page view of which drug classes usually reach which organism groups. It is a general adult chart, so check every choice against your pediatric references, your institution's antibiogram, the isolate's susceptibilities and pharmacy, and remember that some agents here have pediatric age or safety limits.</p>
+<div class="legend"><span><span class="sk sv2"></span> Covers</span><span><span class="sk sv1"></span> Partial or variable</span><span><span class="sk sv0"></span> Not marked</span><span><span class="sk sv0 sflag"><b>?</b></span> Under review: differs from standard references</span></div>
+<div class="sc-wrap"><table class="sc"><thead><tr><th rowspan="2" scope="col">Antimicrobial</th>${g1}</tr><tr>${g2}</tr></thead><tbody>${body}</tbody></table></div>
+<p class="cap">Abbreviations: CA, community-acquired MRSA; ESCHAPPM, Enterobacter, Serratia, Citrobacter, Hafnia, Acinetobacter, Providencia, Proteus vulgaris and Morganella; PO, oral; VRE, vancomycin-resistant enterococci.</p>
+<p class="cap"><strong>Cells under review.</strong> These are blank or partial in the source chart but are treated differently by standard references and by the spectrum explorer above:</p><ul class="cap">${flags}</ul>
+<p class="cap">Source: rebuilt from the "Antibiotic Susceptibilities" chart shared by Manual of Medicine on social media, December 2026. Redrawn for this lab, not reproduced.</p></details>`;
+}
 function spectrumHTML(){
   const glyph = ['○', '◐', '●'];
   const head1 = AGENTS.map((a, j) => `<th scope="col"><button data-act="spag" data-i="${j}" aria-pressed="${SP.sel && SP.sel.a === j && SP.sel.o === undefined}" title="${esc(a.n)}">${a.k}</button></th>`).join('');
@@ -1464,7 +1510,7 @@ function spectrumHTML(){
       detail = `<h3>${esc(ag.n)}</h3><p>${esc(ag.note)}</p><p><strong>Predictably active against:</strong> ${esc(rel.join('; ') || 'none in this set')}.</p>`;
     }
   }
-  return `<section class="stage">${head('Antibiotic spectrum explorer', 'Compare organisms and drug classes at a glance, then select any cell for the limitation that matters at the bedside. Coverage reflects typical activity, not your local data.')}<div class="legend"><span><span class="c2">●</span> Predictably active</span><span><span class="c1">◐</span> Variable: depends on testing or local data</span><span><span class="c0">○</span> Not reliable or intrinsic resistance</span><button class="btn ghost" data-act="spon" aria-pressed="${SP.only}">${SP.only ? 'Show all coverage' : 'Highlight predictable coverage only'}</button></div><div class="mx"><table><thead><tr><th scope="col">Organism</th>${head1}</tr></thead><tbody>${body}</tbody></table></div><div class="detail fb" role="status">${detail}</div><p class="cap">Agents: ${AGENTS.map(a => `${a.k} = ${esc(a.n)}`).join('; ')}. Choose antimicrobials from susceptibility results and your institution's antibiogram, and remember that site of infection, dose, and kidney function change what is usable.</p></section>`;
+  return `<section class="stage">${head('Antibiotic spectrum explorer', 'Compare organisms and drug classes at a glance, then select any cell for the limitation that matters at the bedside. Coverage reflects typical activity, not your local data.')}<div class="legend"><span><span class="c2">●</span> Predictably active</span><span><span class="c1">◐</span> Variable: depends on testing or local data</span><span><span class="c0">○</span> Not reliable or intrinsic resistance</span><button class="btn ghost" data-act="spon" aria-pressed="${SP.only}">${SP.only ? 'Show all coverage' : 'Highlight predictable coverage only'}</button></div><div class="mx"><table><thead><tr><th scope="col">Organism</th>${head1}</tr></thead><tbody>${body}</tbody></table></div><div class="detail fb" role="status">${detail}</div><p class="cap">Agents: ${AGENTS.map(a => `${a.k} = ${esc(a.n)}`).join('; ')}. Choose antimicrobials from susceptibility results and your institution's antibiogram, and remember that site of infection, dose, and kidney function change what is usable.</p>${suscChartHTML()}</section>`;
 }
 
 /* =====================  EVENTS AND RENDER  ===================== */
