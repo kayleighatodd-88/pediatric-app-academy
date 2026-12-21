@@ -6,7 +6,7 @@
 <title>Immunology Laboratory · Pediatric APP Academy</title>
 <meta name="claude:search" content="An immunology teaching lab with a lesson on innate and adaptive defenses, a cell explorer of illustrated immune cells with animated walk-throughs, a sorting drill and an objective-based check-off. Warm cream pages with a dark masthead and serif headings. Also called an immune cell explorer.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700;800&display=swap" rel="stylesheet">
 <meta name="description" content="Immunology lab for pediatric APPs: the immune cells and what they do, innate and adaptive immunity, and which immune defects lead to which infections.">
 <meta name="theme-color" content="#232A30">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 width='36' height='36' viewBox='0 0 48 48'><path d='M8 42 L24 6 L40 42' fill='none' stroke='%23232A30' stroke-width='4.5' stroke-linejoin='round' stroke-linecap='round'/><path d='M12.5 30 H19.5 L21.75 24 L25 36 L27.25 30 H35.5' fill='none' stroke='%23A57A00' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'/></svg>">
@@ -14,18 +14,18 @@
 <style>
 :root{
   color-scheme: light;
-  --glass:#FAF6EF; --surface:#FFFDF9; --ink:#1E252B; --ink2:#575F66; --line:#E2D9C9;
-  --hema:#1E252B; --eosin:#A3352B; --on-accent:#ffffff; --sel:#0E6B66; --soft-gold:#F5E2A8; --soft-gold-ink:#2A2516;
+  --glass:#F4F5F6; --surface:#FFFFFF; --ink:#232A30; --ink2:#5A646C; --line:#DADFE3;
+  --hema:#232A30; --eosin:#A3352B; --on-accent:#ffffff; --sel:#0E6B66; --soft-gold:#FBF0CC; --soft-gold-ink:#232A30;
   --gran:#b8386a; --phago:#9a6008; --nk:#16796f; --bl:#2c5fc0; --tc:#3a7f2c;
-  --field:#F6F1E8; --field-line:#E2D9C9;
-  --serif:"Source Serif 4","Source Serif Pro",Georgia,"Times New Roman",serif;
+  --field:#EEF0F2; --field-line:#DADFE3;
+  --serif:"Atkinson Hyperlegible Next","Segoe UI","Helvetica Neue",Arial,sans-serif;
   --sans:"Atkinson Hyperlegible Next","Segoe UI","Helvetica Neue",Arial,sans-serif;
 }
 @media (prefers-color-scheme: dark){
   :root{
     color-scheme: dark;
-    --glass:#1A1815; --surface:#201D19; --ink:#EDE8E0; --ink2:#ADA597; --line:#383229;
-    --hema:#EDE8E0; --eosin:#FF948B; --on-accent:#1A1815; --sel:#5CC3B8; --soft-gold:#4A3F22; --soft-gold-ink:#F4EBD5;
+    --glass:#14191E; --surface:#1C232A; --ink:#E8ECEF; --ink2:#9FAAB4; --line:#313B45;
+    --hema:#E8ECEF; --eosin:#FF948B; --on-accent:#14191E; --sel:#5CC3B8; --soft-gold:#3A3424; --soft-gold-ink:#F4F5F6;
     --gran:#f07aa0; --phago:#e0a24a; --nk:#4fc2b4; --bl:#7da6f5; --tc:#86cc74;
   }
 }
@@ -74,9 +74,9 @@ h2.sec{font-size:22px;margin-bottom:6px}
 .progress{margin-left:auto;font-size:14px;color:var(--ink2)}
 .field{background:var(--field);border:1px solid var(--field-line);border-radius:6px;padding:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px;
   background-image:radial-gradient(circle at 20% 30%,rgba(170,150,115,.16) 0 1px,transparent 2px),radial-gradient(circle at 70% 60%,rgba(170,150,115,.12) 0 1.5px,transparent 2.5px);background-size:34px 34px,47px 47px}
-.tile{background:transparent;border:2px solid transparent;border-radius:8px;padding:4px 4px 6px;text-align:center;color:#1E252B;position:relative}
-.tile:hover{border-color:#CFC4B2}
-.tile[aria-pressed="true"]{border-color:var(--sel);background:rgba(255,253,249,.8)}
+.tile{background:transparent;border:2px solid transparent;border-radius:8px;padding:4px 4px 6px;text-align:center;color:#232A30;position:relative}
+.tile:hover{border-color:#C3CBD2}
+.tile[aria-pressed="true"]{border-color:var(--sel);background:rgba(255,255,255,.8)}
 .tile svg{width:100%;height:auto;display:block;max-width:116px;margin:0 auto}
 .tile .nm{font-size:14px;font-weight:600;display:block}
 .tile .seen{position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:50%;background:#3a7f2c}
@@ -203,22 +203,22 @@ details p{margin:6px 0}
 .paa-home b{font-size:14px;font-weight:700;margin-top:2px}
 .paa-home:hover b{text-decoration:underline;text-underline-offset:3px}
 .paa-home:focus-visible{outline:2px solid #F2C230;outline-offset:3px;border-radius:2px}
-.paa-lab{font-family:"Source Serif 4",Georgia,"Times New Roman",serif;font-weight:600;font-size:17px}
+.paa-lab{font-family:"Atkinson Hyperlegible Next","Segoe UI","Helvetica Neue",Arial,sans-serif;font-weight:600;font-size:17px}
 @media (max-width:560px){.paa-lab{display:none}}
 @media print{.paa-mast{display:none!important}}
 
 .top{padding-top:34px;max-width:1280px}
 .paa-mast-in{max-width:none;margin:0;padding:8px clamp(16px,4vw,48px)}
 .btn{border-radius:6px;font-weight:700;min-height:40px}
-.btn.ghost{background:var(--surface);border-color:#CFC4B2}
+.btn.ghost{background:var(--surface);border-color:#C3CBD2}
 .chip[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
 .cert{border-color:#A57A00}
-@media (prefers-color-scheme: dark){.btn.ghost{border-color:#554C40}.nav button[aria-current="page"]{border-bottom-color:#F2C230}}
+@media (prefers-color-scheme: dark){.btn.ghost{border-color:#46525E}.nav button[aria-current="page"]{border-bottom-color:#F2C230}}
 
-.paa-skip{position:absolute;left:-999px;top:0}.paa-skip:focus{left:12px;top:8px;background:#FFFDF9;color:#1E252B;padding:6px 10px;z-index:100;outline:2px solid #0E6B66}
+.paa-skip{position:absolute;left:-999px;top:0}.paa-skip:focus{left:12px;top:8px;background:#FFFFFF;color:#232A30;padding:6px 10px;z-index:100;outline:2px solid #0E6B66}
 
 /* Academy standard footer */
-.paa-foot{max-width:none;border-top:1px solid #E2D9C9;color:#575F66;font-size:13.5px;background:#F3EDE2;margin-top:32px}.paa-foot .in{max-width:1180px;margin:0 auto;padding:22px 24px 36px}.paa-foot p{margin:0 0 6px;max-width:90ch}.paa-foot a{color:inherit}@media print{.paa-foot{display:none!important}}
+.paa-foot{max-width:none;border-top:1px solid #DADFE3;color:#5A646C;font-size:13.5px;background:#E9ECEE;margin-top:32px}.paa-foot .in{max-width:1180px;margin:0 auto;padding:22px 24px 36px}.paa-foot p{margin:0 0 6px;max-width:90ch}.paa-foot a{color:inherit}@media print{.paa-foot{display:none!important}}
 .paa-foot .in{max-width:none;padding:22px clamp(16px,4vw,48px) 36px}
 </style>
 </head>

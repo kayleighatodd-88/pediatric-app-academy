@@ -7,7 +7,7 @@
 <meta name="claude:search" content="A practice simulator for pediatric nurse practitioners, physician assistants, and students. Pick cardiac ICU, acute care cardiology, heart surgery, PICU, NICU, general pediatrics, pediatric surgery, or subspecialty rounds, present systems- or problem-based out loud from a Wellsheet-style chart, answer spoken questions from the team, and get structured feedback. Faculty can build a reviewed case library from their own mock cases. Also called a rounds presentation trainer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700;800&display=swap" rel="stylesheet">
 <meta name="description" content="Rounding Simulator: practice pre-rounding and presenting a pediatric cardiac ICU patient on rounds, with coaching feedback.">
 <meta name="theme-color" content="#232A30">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 width='36' height='36' viewBox='0 0 48 48'><path d='M8 42 L24 6 L40 42' fill='none' stroke='%23232A30' stroke-width='4.5' stroke-linejoin='round' stroke-linecap='round'/><path d='M12.5 30 H19.5 L21.75 24 L25 36 L27.25 30 H35.5' fill='none' stroke='%23A57A00' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'/></svg>">
@@ -15,23 +15,23 @@
 /* Pediatric APP Academy, quiet clinical edition.
    White page, hairline rules instead of floating cards, one ink colour for action,
    Academy gold kept to the masthead rule, the active step and focus. Teal marks selection.
-   Type: Source Serif 4 for titles, Atkinson Hyperlegible Next for everything you read and press. */
+   Type: Atkinson Hyperlegible Next throughout (original Academy look), for everything you read and press. */
 :root{
-  --paper:#FAF6EF; --surface:#FFFDF9; --sunken:#F3EDE2; --ink:#1E252B; --ink-2:#575F66; --line:#E7DFD1; --line-strong:#CFC4B2;
-  --action:#1E252B; --on-action:#FFFFFF; --tint:#F1EADD; --soft-gold:#F5E2A8; --soft-gold-ink:#2A2516; --rung-bg:rgba(255,253,249,.55); --select:#EAF3F1;
-  --deep:#1E252B; --deep-ink:#F4F5F6; --deep-muted:#A9B3BC; --hl:#F2C230; --hl-deep:#8F6A00; --hl-tint:#FBF5E1; --teal:#0E6B66; --teal-tint:#EAF3F1;
-  --rep:#8C99A4; --int:#0E6B66; --man:#1E252B; --ok:#2A7347; --part:#9A5F00;
+  --paper:#F4F5F6; --surface:#FFFFFF; --sunken:#E9ECEE; --ink:#232A30; --ink-2:#5A646C; --line:#DADFE3; --line-strong:#C3CBD2;
+  --action:#232A30; --on-action:#FFFFFF; --tint:#E6E9EC; --soft-gold:#FBF0CC; --soft-gold-ink:#232A30; --rung-bg:rgba(255,255,255,.55); --select:#EAF3F1;
+  --deep:#232A30; --deep-ink:#F4F5F6; --deep-muted:#AEB8C1; --hl:#F2C230; --hl-deep:#A57A00; --hl-tint:#FBF0CC; --teal:#0E6B66; --teal-tint:#EAF3F1;
+  --rep:#8C99A4; --int:#0E6B66; --man:#232A30; --ok:#2A7347; --part:#9A5F00;
   --focus:#0E6B66;
   --sans:"Atkinson Hyperlegible Next","Segoe UI","Helvetica Neue",Arial,sans-serif;
-  --serif:"Source Serif 4","Source Serif Pro",Georgia,"Times New Roman",serif;
+  --serif:"Atkinson Hyperlegible Next","Segoe UI","Helvetica Neue",Arial,sans-serif;
   --r:6px; --r-sm:6px;
   --t:150ms ease-out;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --paper:#1A1815; --surface:#201D19; --sunken:#26221D; --ink:#EDE8E0; --ink-2:#ADA597; --line:#383229; --line-strong:#554C40;
-    --action:#EDE8E0; --on-action:#1A1815; --tint:#2A261F; --soft-gold:#4A3F22; --soft-gold-ink:#F4EBD5; --rung-bg:rgba(0,0,0,.22); --select:#16302E;
+    --paper:#14191E; --surface:#1C232A; --sunken:#232B33; --ink:#E8ECEF; --ink-2:#9FAAB4; --line:#313B45; --line-strong:#46525E;
+    --action:#E8ECEF; --on-action:#14191E; --tint:#2A3239; --soft-gold:#3A3424; --soft-gold-ink:#F4F5F6; --rung-bg:rgba(0,0,0,.22); --select:#16302E;
     --deep:#0F1316; --hl-deep:#F2C230; --hl-tint:#2A2618; --teal:#5CC3B8; --teal-tint:#16302E;
     --rep:#8C99A4; --int:#5CC3B8; --man:#E6E9EC; --ok:#6FCF97; --part:#F2B84B;
     --focus:#5CC3B8;
@@ -39,8 +39,8 @@
   }
 }
 :root[data-theme="dark"]{
-  --paper:#1A1815; --surface:#201D19; --sunken:#26221D; --ink:#EDE8E0; --ink-2:#ADA597; --line:#383229; --line-strong:#554C40;
-  --action:#EDE8E0; --on-action:#1A1815; --tint:#2A261F; --soft-gold:#4A3F22; --soft-gold-ink:#F4EBD5; --rung-bg:rgba(0,0,0,.22); --select:#16302E;
+  --paper:#14191E; --surface:#1C232A; --sunken:#232B33; --ink:#E8ECEF; --ink-2:#9FAAB4; --line:#313B45; --line-strong:#46525E;
+  --action:#E8ECEF; --on-action:#14191E; --tint:#2A3239; --soft-gold:#3A3424; --soft-gold-ink:#F4F5F6; --rung-bg:rgba(0,0,0,.22); --select:#16302E;
   --deep:#0F1316; --hl-deep:#F2C230; --hl-tint:#2A2618; --teal:#5CC3B8; --teal-tint:#16302E;
   --rep:#8C99A4; --int:#5CC3B8; --man:#E6E9EC; --ok:#6FCF97; --part:#F2B84B;
   --focus:#5CC3B8;
