@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Immunology Laboratory · Pediatric APP Academy</title>
+<meta name="claude:search" content="An immunology teaching lab with a lesson on innate and adaptive defenses, a cell explorer of illustrated immune cells with animated walk-throughs, a sorting drill and an objective-based check-off. Warm cream pages with a dark masthead and serif headings. Also called an immune cell explorer.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700;800&display=swap" rel="stylesheet">
+<meta name="description" content="Immunology lab for pediatric APPs: the immune cells and what they do, innate and adaptive immunity, and which immune defects lead to which infections.">
+<meta name="theme-color" content="#232A30">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 width='36' height='36' viewBox='0 0 48 48'><path d='M8 42 L24 6 L40 42' fill='none' stroke='%23232A30' stroke-width='4.5' stroke-linejoin='round' stroke-linecap='round'/><path d='M12.5 30 H19.5 L21.75 24 L25 36 L27.25 30 H35.5' fill='none' stroke='%23A57A00' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'/></svg>">
+
+<style>
+:root{
+  color-scheme: light;
+  --glass:#F4F5F6; --surface:#FFFFFF; --ink:#232A30; --ink2:#5A646C; --line:#DADFE3;
+  --hema:#232A30; --eosin:#A3352B; --on-accent:#ffffff; --sel:#0E6B66; --soft-gold:#FBF0CC; --soft-gold-ink:#232A30;
+  --gran:#b8386a; --phago:#9a6008; --nk:#16796f; --bl:#2c5fc0; --tc:#3a7f2c;
+  --field:#EEF0F2; --field-line:#DADFE3;
+  --serif:"Atkinson Hyperlegible Next","Segoe UI","Helvetica Neue",Arial,sans-serif;
+  --sans:"Atkinson Hyperlegible Next","Segoe UI","Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    color-scheme: dark;
+    --glass:#14191E; --surface:#1C232A; --ink:#E8ECEF; --ink2:#9FAAB4; --line:#313B45;
+    --hema:#E8ECEF; --eosin:#FF948B; --on-accent:#14191E; --sel:#5CC3B8; --soft-gold:#3A3424; --soft-gold-ink:#F4F5F6;
+    --gran:#f07aa0; --phago:#e0a24a; --nk:#4fc2b4; --bl:#7da6f5; --tc:#86cc74;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--glass);color:var(--ink);font-family:var(--sans);font-size:16.5px;line-height:1.55;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--sel);outline-offset:2px}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.15;margin:0}
+
+.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 28px;padding:22px clamp(16px,4vw,48px) 0}
+.top h1{font-size:clamp(26px,4vw,38px);letter-spacing:-.01em}
+.top p{margin:0;color:var(--ink2);max-width:52ch}
+.nav{display:flex;gap:4px;padding:16px clamp(16px,4vw,48px) 0;border-bottom:1px solid var(--line)}
+.nav button{background:none;border:0;border-bottom:3px solid transparent;padding:8px 14px;color:var(--ink2);font-weight:600}
+.nav button[aria-current="page"]{color:var(--ink);border-bottom-color:#F2C230}
+main{padding:28px clamp(16px,4vw,48px) 64px;max-width:1280px}
+
+/* hub */
+.hub-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:40px}
+@media (max-width:900px){.hub-grid{grid-template-columns:1fr}}
+.lede{font-family:var(--serif);font-size:clamp(20px,2.4vw,26px);line-height:1.35;max-width:34ch;margin:0 0 20px}
+.btn{background:var(--hema);color:var(--on-accent);border:0;border-radius:4px;padding:10px 18px;font-weight:600}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.stations{list-style:none;margin:28px 0 0;padding:0;border-top:1px solid var(--line)}
+.stations li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.stations b{font-weight:600}
+.stations span{color:var(--ink2);font-size:14px;grid-column:1}
+.stations em{font-style:normal;font-size:13px;color:var(--ink2);grid-row:1;grid-column:2}
+.stations em.open{color:var(--tc);font-weight:600}
+h2.sec{font-size:22px;margin-bottom:6px}
+.sub{color:var(--ink2);margin:0 0 14px;font-size:15px;max-width:60ch}
+.matrix{width:100%;border-collapse:collapse;font-size:14px}
+.matrix th{text-align:left;font-weight:600;color:var(--ink2);padding:6px 10px 6px 0;border-bottom:2px solid var(--line)}
+.matrix td{padding:10px 10px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.matrix tr.locked td{color:var(--ink2);font-style:italic}
+.swatch{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:baseline}
+
+/* explorer */
+.xp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:32px;align-items:start}
+@media (max-width:980px){.xp{grid-template-columns:1fr}}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.chip{border:1px solid var(--line);background:none;border-radius:999px;padding:5px 14px;font-size:14px;color:var(--ink2)}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--glass);border-color:var(--ink)}
+.progress{margin-left:auto;font-size:14px;color:var(--ink2)}
+.field{background:var(--field);border:1px solid var(--field-line);border-radius:6px;padding:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px;
+  background-image:radial-gradient(circle at 20% 30%,rgba(170,150,115,.16) 0 1px,transparent 2px),radial-gradient(circle at 70% 60%,rgba(170,150,115,.12) 0 1.5px,transparent 2.5px);background-size:34px 34px,47px 47px}
+.tile{background:transparent;border:2px solid transparent;border-radius:8px;padding:4px 4px 6px;text-align:center;color:#232A30;position:relative}
+.tile:hover{border-color:#C3CBD2}
+.tile[aria-pressed="true"]{border-color:var(--sel);background:rgba(255,255,255,.8)}
+.tile svg{width:100%;height:auto;display:block;max-width:116px;margin:0 auto}
+.tile .nm{font-size:14px;font-weight:600;display:block}
+.tile .seen{position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:50%;background:#3a7f2c}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font-size:13px;color:var(--ink2)}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:20px;position:sticky;top:12px}
+@media (max-width:980px){.panel{position:static}}
+.phead{display:flex;gap:16px;align-items:center;margin-bottom:12px}
+.phead svg{width:96px;height:96px;flex:none;background:var(--field);border-radius:8px;border:1px solid var(--field-line)}
+.phead h2{font-size:28px}
+.phead p{margin:2px 0 0;font-size:14px;color:var(--ink2)}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:14px;flex-wrap:wrap}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:7px 12px;color:var(--ink2);font-weight:600;font-size:15px}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--sel)}
+dl.prof{margin:0;display:grid;grid-template-columns:110px 1fr;gap:10px 14px;font-size:15px}
+dl.prof dt{color:var(--ink2);font-weight:600}
+dl.prof dd{margin:0}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{border:1px solid var(--line);border-radius:4px;padding:1px 8px;font-size:13px}
+.role{font-family:var(--serif);font-size:18px;line-height:1.4;margin:0 0 14px}
+.scene{width:100%;height:auto;display:block;border:1px solid var(--field-line);border-radius:6px;background:var(--field);margin-bottom:12px}
+.scene .mv{transition:transform .9s cubic-bezier(.4,.1,.2,1)}
+.scene .fade{transition:opacity .6s}
+.scene text{font-family:var(--sans);font-size:12px;fill:#4A4F54}
+.steps{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}
+.steps button{width:100%;text-align:left;background:none;border:1px solid var(--line);border-radius:6px;padding:9px 12px;display:grid;grid-template-columns:24px 1fr;gap:4px 8px}
+.steps button .n{font-family:var(--serif);font-weight:700;color:var(--ink2)}
+.steps button b{font-weight:600}
+.steps button p{grid-column:2;margin:0;font-size:14px;color:var(--ink2);display:none}
+.steps button[aria-current="step"]{border-color:var(--sel);background:color-mix(in srgb,var(--sel) 8%,transparent)}
+.steps button[aria-current="step"] p{display:block;color:var(--ink)}
+.steps button[aria-current="step"] .n{color:var(--sel)}
+.ctrl{display:flex;gap:8px}
+.opts{display:grid;gap:8px;margin:12px 0}
+.opt{text-align:left;background:none;border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+.opt:hover:not(:disabled){border-color:var(--hema)}
+.opt.right{border-color:var(--tc);background:color-mix(in srgb,var(--tc) 12%,transparent)}
+.opt.wrong{border-color:var(--eosin);background:color-mix(in srgb,var(--eosin) 10%,transparent)}
+.opt:disabled{cursor:default}
+.why{border-left:3px solid var(--hema);padding:4px 0 4px 12px;margin:10px 0 0;font-size:15px}
+.card{border:1px solid var(--line);border-radius:6px;padding:14px;margin-bottom:10px}
+.card h3{font-size:16px;margin-bottom:4px;font-family:var(--sans);font-weight:700}
+.card p{margin:0;font-size:15px}
+.empty{color:var(--ink2);font-size:15px}
+.burst{animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.25}50%{opacity:.9}}
+@media (prefers-reduced-motion: reduce){
+  .scene .mv,.scene .fade{transition:none}
+  .burst{animation:none;opacity:.7}
+}
+
+/* learn */
+.learn{display:grid;grid-template-columns:240px minmax(0,1fr);gap:36px;align-items:start}
+@media (max-width:860px){.learn{grid-template-columns:1fr}}
+.lessons ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.lessons li{padding:10px 0;border-bottom:1px solid var(--line);display:grid;gap:0;font-size:15px;color:var(--ink2)}
+.lessons li[aria-current="true"]{color:var(--ink)}
+.lessons li span{font-size:13px}
+.page{max-width:68ch}
+.page h2{font-size:clamp(24px,3vw,32px);margin-bottom:12px}
+.page p{font-size:17px;line-height:1.6;margin:0 0 12px}
+.dots{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.dots button{border:1px solid var(--line);background:none;border-radius:4px;padding:3px 12px;font-size:14px;color:var(--ink2)}
+.dots button[aria-current="step"]{border-color:var(--sel);color:var(--ink);font-weight:600}
+.dots button.done{border-color:var(--tc)}
+.cmp{width:100%;border-collapse:collapse;font-size:15px;margin:14px 0 18px}
+.cmp th,.cmp td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.cmp thead th{border-bottom:2px solid var(--line);font-family:var(--serif);font-size:18px}
+.cmp tbody th{color:var(--ink2);font-weight:600;width:22%}
+.clinic{background:var(--soft-gold);color:var(--soft-gold-ink);padding:14px 18px;margin:16px 0;font-size:15.5px;border-radius:12px}
+.deepnote{font-size:15px!important;color:var(--ink2)}
+.qcheck{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px 16px;margin:16px 0}
+.qcheck h3{font-size:18px;margin-bottom:4px}
+
+/* practice sorter and check-off */
+.sortbox,.gate{max-width:680px}
+.gate.wide{max-width:980px}
+.opts.two{grid-template-columns:1fr 1fr}
+.opt.picked{border-color:var(--hema);background:color-mix(in srgb,var(--hema) 10%,transparent)}
+.req{list-style:none;margin:16px 0;padding:0;display:grid;gap:10px}
+.req li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;border:1px solid var(--line);border-radius:6px;padding:12px 14px;align-items:center}
+.req li.ok{border-color:var(--tc)}
+.req li span{grid-column:1;color:var(--ink2);font-size:14px}
+.req li button{grid-row:1/3;grid-column:2}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+@media (max-width:640px){.modes{grid-template-columns:1fr}}
+.modecard{text-align:left;background:none;border:2px solid var(--line);border-radius:6px;padding:14px;display:grid;gap:6px}
+.modecard span{font-size:14px;color:var(--ink2)}
+.modecard[aria-pressed="true"]{border-color:var(--sel);background:color-mix(in srgb,var(--sel) 7%,transparent)}
+.banner{border-radius:6px;padding:14px 16px;margin-bottom:18px}
+.banner h2{font-size:26px}.banner p{margin:4px 0 0}
+.banner.pass{background:color-mix(in srgb,var(--tc) 14%,transparent);border:1px solid var(--tc)}
+.banner.fail{background:color-mix(in srgb,var(--eosin) 10%,transparent);border:1px solid var(--eosin)}
+.sec2{font-size:20px;margin:22px 0 8px}
+.brow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+@media (max-width:640px){.brow{grid-template-columns:1fr}}
+.track{position:relative;height:12px;background:var(--line);border-radius:6px}
+.fill{height:100%;border-radius:6px}.fill.g{background:var(--tc)}.fill.b{background:var(--eosin)}
+.floor{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.tag{font-size:12px;border:1px solid var(--eosin);color:var(--eosin);border-radius:4px;padding:0 6px;font-weight:600}
+details{border-bottom:1px solid var(--line);padding:8px 0;font-size:15px}
+details summary{cursor:pointer;font-weight:600}
+details p{margin:6px 0}
+.certbox{margin-top:26px;border-top:1px solid var(--line);padding-top:18px}
+.certbox input{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:4px;background:var(--surface);color:var(--ink);width:100%;max-width:340px;margin-bottom:14px}
+.cert{border:3px double var(--hema);padding:30px 24px;text-align:center;background:var(--surface);margin-bottom:14px}
+.cert h2{font-size:30px;margin-bottom:6px}
+.cert .cname{font-family:var(--serif);font-size:30px;margin:14px 0}
+.cert .fine{font-size:12px;color:var(--ink2);margin-top:16px}
+.inst td.heat{text-align:right;padding-right:14px}
+@media print{
+  body *{visibility:hidden}
+  .cert,.cert *{visibility:visible}
+  .cert{position:absolute;left:0;top:0;width:100%;background:#fff;color:#000;border-color:#000}
+}
+
+/* ---- Pediatric APP Academy masthead + warm edition (added 2026-12) ---- */
+.paa-mast{background:#232A30;color:#F4F5F6;border-bottom:2px solid #F2C230}
+.paa-mast-in{max-width:var(--paa-max,1180px);margin:0 auto;padding:8px 24px;display:flex;align-items:center;gap:14px;min-height:60px;flex-wrap:wrap}
+.paa-home{display:inline-flex;align-items:center;gap:9px;color:#F4F5F6;text-decoration:none;padding:2px 14px 2px 0;border-right:1px solid rgba(244,245,246,.2);line-height:1}
+.paa-home svg{width:28px;height:28px;flex:none}
+.paa-home .t{display:flex;flex-direction:column}
+.paa-home small{font-size:11px;color:#AEB8C1}
+.paa-home b{font-size:14px;font-weight:700;margin-top:2px}
+.paa-home:hover b{text-decoration:underline;text-underline-offset:3px}
+.paa-home:focus-visible{outline:2px solid #F2C230;outline-offset:3px;border-radius:2px}
+.paa-lab{font-family:"Atkinson Hyperlegible Next","Segoe UI","Helvetica Neue",Arial,sans-serif;font-weight:600;font-size:17px}
+@media (max-width:560px){.paa-lab{display:none}}
+@media print{.paa-mast{display:none!important}}
+
+.top{padding-top:34px;max-width:1280px}
+.paa-mast-in{max-width:none;margin:0;padding:8px clamp(16px,4vw,48px)}
+.btn{border-radius:6px;font-weight:700;min-height:40px}
+.btn.ghost{background:var(--surface);border-color:#C3CBD2}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.cert{border-color:#A57A00}
+@media (prefers-color-scheme: dark){.btn.ghost{border-color:#46525E}.nav button[aria-current="page"]{border-bottom-color:#F2C230}}
+
+.paa-skip{position:absolute;left:-999px;top:0}.paa-skip:focus{left:12px;top:8px;background:#FFFFFF;color:#232A30;padding:6px 10px;z-index:100;outline:2px solid #0E6B66}
+
+/* Academy standard footer */
+.paa-foot{max-width:none;border-top:1px solid #DADFE3;color:#5A646C;font-size:13.5px;background:#E9ECEE;margin-top:32px}.paa-foot .in{max-width:1180px;margin:0 auto;padding:22px 24px 36px}.paa-foot p{margin:0 0 6px;max-width:90ch}.paa-foot a{color:inherit}@media print{.paa-foot{display:none!important}}
+.paa-foot .in{max-width:none;padding:22px clamp(16px,4vw,48px) 36px}
+</style>
+</head>
+<body>
+<a class="paa-skip" href="#app">Skip to content</a>
+<header class="paa-mast"><div class="paa-mast-in"><a class="paa-home" href="https://kayleighatodd-88.github.io/pediatric-app-academy/" aria-label="Pediatric APP Academy home"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 42 L24 6 L40 42" fill="none" stroke="#F4F5F6" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M12.5 30 H19.5 L21.75 24 L25 36 L27.25 30 H35.5" fill="none" stroke="#F2C230" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg><span class="t"><small>The Pediatric</small><b>APP Academy</b></span></a><span class="paa-lab">Immunology Lab</span></div></header>
+
+<header>
+  <div class="top">
+    <h1>Immunology Laboratory</h1>
+    <p>Learn the ideas, practice on cells and cases, then show what you know.</p>
+  </div>
+  <nav class="nav" aria-label="Sections">
+    <button data-act="view" data-v="hub" id="nav-hub">Module map</button><button data-act="view" data-v="learn" id="nav-learn">Learn</button><button data-act="view" data-v="xp" id="nav-xp">Practice</button><button data-act="view" data-v="check" id="nav-check">Check-off</button><button data-act="view" data-v="inst" id="nav-inst">Instructor preview</button>
+  </nav>
+</header>
+<main id="app" tabindex="-1"></main>
+<footer class="paa-foot"><div class="in"><p>Texas Center for Pediatric and Congenital Heart Disease · APP education. Content and cases are simplified for teaching. Confirm workups against current pediatric immunology guidance and your institution's resources.</p><p>Part of the <a href="https://kayleighatodd-88.github.io/pediatric-app-academy/">Pediatric APP Academy</a>. Educational simulation only; patients are fictional.</p></div></footer>
+
+
+<script>
+/* ---------- Lineage colours (shared across the whole module) ---------- */
+const LIN = {
+  gran:{label:"Granulocyte",css:"var(--gran)"},
+  phago:{label:"Mononuclear phagocyte and antigen-presenting cell",css:"var(--phago)"},
+  nk:{label:"Innate lymphoid",css:"var(--nk)"},
+  bl:{label:"B lineage",css:"var(--bl)"},
+  tc:{label:"T lineage",css:"var(--tc)"}
+};
+
+/* ---------- Cell drawings (bright-field stain look) ---------- */
+function rng(seed){return()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646}}
+function dots(n,seed,rad,r,fill,op){
+  const R=rng(seed);let s="";
+  for(let i=0;i<n;i++){const a=R()*6.283,d=Math.sqrt(R())*rad;
+    s+=`<circle cx="${(80+Math.cos(a)*d).toFixed(1)}" cy="${(80+Math.sin(a)*d).toFixed(1)}" r="${r}" fill="${fill}" opacity="${op||1}"/>`}
+  return s}
+function yShape(x,y,s,col,rot){
+  return `<g transform="translate(${x} ${y}) rotate(${rot||0}) scale(${s})" stroke="${col}" stroke-width="2" stroke-linecap="round" fill="none"><path d="M0 8V0M0 0L-6 -7M0 0L6 -7"/></g>`}
+function ring(n,r0,r1,fn){let s="";for(let i=0;i<n;i++){const a=i/n*6.283,c=Math.cos(a),sn=Math.sin(a);s+=fn(80+c*r0,80+sn*r0,80+c*r1,80+sn*r1,a)}return s}
+
+const ART = {
+  neutrophil:()=>`<circle cx="80" cy="80" r="48" fill="#f3dde8" stroke="#d6a9bf" stroke-width="2"/>${dots(30,7,42,1.6,"#e0b3c9")}
+    <path d="M60 68L82 58L100 76L92 100" fill="none" stroke="#4b3590" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <g fill="#5a40a6"><circle cx="60" cy="68" r="10"/><circle cx="82" cy="58" r="10"/><circle cx="100" cy="76" r="10"/><circle cx="92" cy="100" r="10"/></g>`,
+  eosinophil:()=>`<circle cx="80" cy="80" r="48" fill="#f7e3d6" stroke="#e0b79f" stroke-width="2"/>${dots(36,11,42,3.6,"#e4572a")}
+    <path d="M68 82H96" stroke="#4b3590" stroke-width="5"/><g fill="#5a40a6"><circle cx="66" cy="82" r="13"/><circle cx="98" cy="82" r="13"/></g>`,
+  mast:()=>`<circle cx="80" cy="80" r="52" fill="#ece3f3" stroke="#c9b5dc" stroke-width="2"/>${dots(52,5,46,3.4,"#5b2f8a",.85)}
+    <circle cx="80" cy="80" r="15" fill="#8a6cc0" opacity=".92"/>`,
+  macrophage:()=>`<path d="M38 92C22 72 38 40 68 38C82 18 120 28 122 52C146 56 152 86 132 100C142 122 116 142 96 130C80 148 48 142 52 120C30 120 26 102 38 92Z" fill="#f0e0c4" stroke="#cfae7a" stroke-width="2"/>
+    <ellipse cx="78" cy="82" rx="21" ry="15" transform="rotate(-20 78 82)" fill="#6a52b0"/><circle cx="68" cy="92" r="6" fill="#f0e0c4"/>
+    <g fill="#fff8ec" stroke="#d9c08f"><circle cx="108" cy="66" r="6"/><circle cx="112" cy="102" r="5"/><circle cx="58" cy="54" r="5"/><circle cx="96" cy="122" r="5"/></g><circle cx="108" cy="66" r="3" fill="#5b8a4a" stroke="none"/>`,
+  dendritic:()=>{let s="";const A=[0,45,90,135,180,225,270,315];
+    A.forEach((d,i)=>{const a=(d+(i%2?8:-6))*Math.PI/180,x=80+Math.cos(a)*60,y=80+Math.sin(a)*60;
+      s+=`<path d="M80 80L${x.toFixed(1)} ${y.toFixed(1)}" stroke="#e6d09f" stroke-width="9" stroke-linecap="round"/>`;
+      [-.6,.6].forEach(o=>{const b=a+o;s+=`<path d="M${x.toFixed(1)} ${y.toFixed(1)}L${(x+Math.cos(b)*12).toFixed(1)} ${(y+Math.sin(b)*12).toFixed(1)}" stroke="#e6d09f" stroke-width="5" stroke-linecap="round"/>`})});
+    return s+`<circle cx="80" cy="80" r="28" fill="#efd9ac" stroke="#cfae7a" stroke-width="2"/><circle cx="76" cy="82" r="15" fill="#6a52b0"/>`},
+  nk:()=>`<circle cx="80" cy="80" r="42" fill="#d6ece9" stroke="#8cc4bd" stroke-width="2"/><circle cx="74" cy="76" r="26" fill="#6b5aa8"/>
+    <g fill="#b0305a"><circle cx="104" cy="92" r="3.4"/><circle cx="110" cy="78" r="3.4"/><circle cx="100" cy="106" r="3.4"/><circle cx="88" cy="112" r="3.4"/><circle cx="112" cy="100" r="3.4"/><circle cx="96" cy="97" r="3.4"/></g>`,
+  bcell:()=>`<circle cx="80" cy="80" r="40" fill="#cfdcf3" stroke="#8ea8dc" stroke-width="2"/>`+
+    ring(14,40,52,(x0,y0,x1,y1,a)=>`<g stroke="#2c5fc0" stroke-width="2" stroke-linecap="round" fill="none"><path d="M${x0.toFixed(1)} ${y0.toFixed(1)}L${x1.toFixed(1)} ${y1.toFixed(1)}"/><path d="M${x1.toFixed(1)} ${y1.toFixed(1)}l${(Math.cos(a+.6)*6).toFixed(1)} ${(Math.sin(a+.6)*6).toFixed(1)}M${x1.toFixed(1)} ${y1.toFixed(1)}l${(Math.cos(a-.6)*6).toFixed(1)} ${(Math.sin(a-.6)*6).toFixed(1)}"/></g>`)+
+    `<circle cx="80" cy="80" r="31" fill="#4a4aa0"/>`,
+  plasma:()=>`<ellipse cx="80" cy="80" rx="50" ry="40" fill="#8aa0dc" stroke="#5f78c4" stroke-width="2"/><ellipse cx="62" cy="86" rx="22" ry="17" fill="#c9d6f4"/>
+    <circle cx="100" cy="74" r="17" fill="#382a80"/>${ring(6,10,10,(x,y)=>`<circle cx="${(x+20).toFixed(1)}" cy="${(y-6).toFixed(1)}" r="2.4" fill="#cdc4f2"/>`)}
+    ${yShape(22,34,1,"#2c5fc0",-30)}${yShape(138,128,1,"#2c5fc0",150)}${yShape(142,34,1,"#2c5fc0",40)}${yShape(24,130,1,"#2c5fc0",-140)}`,
+  cd4:()=>`<circle cx="80" cy="80" r="38" fill="#d9e7d3" stroke="#9bc08d" stroke-width="2"/>`+
+    ring(10,38,48,(x0,y0,x1,y1)=>`<path d="M${x0.toFixed(1)} ${y0.toFixed(1)}L${x1.toFixed(1)} ${y1.toFixed(1)}" stroke="#3a7f2c" stroke-width="2"/><circle cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="3.6" fill="#3a7f2c"/>`)+
+    `<circle cx="80" cy="80" r="29" fill="#4a3a96"/>`,
+  cd8:()=>`<circle cx="80" cy="80" r="38" fill="#d9e7d3" stroke="#9bc08d" stroke-width="2"/>`+
+    ring(10,38,48,(x0,y0,x1,y1)=>`<path d="M${x0.toFixed(1)} ${y0.toFixed(1)}L${x1.toFixed(1)} ${y1.toFixed(1)}" stroke="#2f6f24" stroke-width="2"/><rect x="${(x1-3.6).toFixed(1)}" y="${(y1-3.6).toFixed(1)}" width="7.2" height="7.2" fill="#2f6f24" transform="rotate(45 ${x1.toFixed(1)} ${y1.toFixed(1)})"/>`)+
+    `<circle cx="80" cy="80" r="29" fill="#4a3a96"/><g fill="#c9a8e8"><circle cx="70" cy="86" r="2.6"/><circle cx="90" cy="76" r="2.6"/><circle cx="84" cy="92" r="2.6"/></g>`,
+  treg:()=>`<circle cx="80" cy="80" r="38" fill="#d9e7d3" stroke="#9bc08d" stroke-width="2"/>`+
+    ring(10,38,50,(x0,y0,x1,y1)=>`<path d="M${x0.toFixed(1)} ${y0.toFixed(1)}L${x1.toFixed(1)} ${y1.toFixed(1)}" stroke="#3a7f2c" stroke-width="2"/><circle cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="4.6" fill="#3a7f2c" stroke="#d9a400" stroke-width="2"/>`)+
+    `<circle cx="80" cy="80" r="29" fill="#4a3a96"/><g fill="#f2d24a">${[[70,72],[88,70],[76,88],[92,86],[80,78],[68,84]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="2.8"/>`).join("")}</g>`
+};
+const svgOf=(id,cls)=>`<svg viewBox="0 0 160 160" ${cls?`class="${cls}"`:""} role="img" aria-label="${id} drawing" xmlns="http://www.w3.org/2000/svg">${ART[id]()}</svg>`;
+
+/* ---------- Content ---------- */
+const CELLS = [
+ {id:"neutrophil",art:"neutrophil",name:"Neutrophil",lin:"gran",track:"Innate",
+  origin:"Bone marrow, from the granulocyte-monocyte progenitor.",
+  where:"The most abundant white cell in adult blood (roughly half to two thirds). Lives hours in blood, a day or two in tissue.",
+  look:"Nucleus split into 3 to 5 lobes. Pale pink cytoplasm with fine granules.",
+  markers:["CD66b","CD15","CD16 (FcγRIII)","CXCR2","CD18 (β2 integrin)"],
+  makes:["Superoxide (NADPH oxidase)","Myeloperoxidase","Elastase and defensins","NETs"],
+  role:"The first responder to bacteria and fungi: it leaves the blood, follows the chemical trail to the infection, swallows what is coated in antibody and complement, and kills it with oxygen radicals.",
+  steps:[
+   {t:"Rolling and adhesion",d:"Selectins slow the cell along the vessel wall. Integrins (LFA-1 and Mac-1, both built on CD18) then bind ICAM-1 and hold it still. If CD18 is missing (leukocyte adhesion deficiency type 1) this step fails."},
+   {t:"Chemotaxis",d:"The cell squeezes between endothelial cells and follows a gradient of CXCL8 (IL-8), C5a, bacterial formyl peptides and leukotriene B4 toward the infection."},
+   {t:"Recognition and engulfment",d:"Bacteria coated with IgG and C3b (opsonins) bind Fcγ receptors and complement receptors. The membrane wraps around them and closes into a phagosome."},
+   {t:"Killing",d:"Granules fuse with the phagosome. NADPH oxidase makes superoxide and myeloperoxidase turns it into hypochlorous acid. When the oxidase is broken, chronic granulomatous disease (CGD) results."}],
+  wo:{defect:"Neutropenia, chronic granulomatous disease (CGD), leukocyte adhesion deficiency (LAD)",
+      orgs:"Staphylococcus aureus, Gram-negative rods, Candida, Aspergillus. In CGD, catalase-positive organisms such as Serratia, Burkholderia cepacia and Nocardia.",
+      clue:"Skin and organ abscesses, pneumonia, poor wound healing. In LAD type 1: late cord separation, very high neutrophil counts, and no pus at infected sites.",
+      test:"CBC with differential. Dihydrorhodamine (DHR) flow test for CGD. CD18 expression for LAD."},
+  q:{text:"A child has no working neutrophils. Which pattern of infection would you expect?",
+     opts:["Severe disseminated herpesvirus infections","Recurrent Staph aureus, Gram-negative and fungal infections (such as Aspergillus)","Recurrent Neisseria meningitidis bacteremia"],ans:1,
+     why:"Neutrophils handle extracellular bacteria and fungi. Herpesviruses point to NK or T cells, and recurrent Neisseria points to the terminal complement components."}},
+
+ {id:"eosinophil",art:"eosinophil",name:"Eosinophil",lin:"gran",track:"Innate",
+  origin:"Bone marrow. IL-5 drives its growth and survival.",
+  where:"Small fraction of blood cells. Most live in tissues that meet the outside world, such as gut and airways.",
+  look:"Bilobed nucleus with large, bright orange-red granules.",
+  markers:["Siglec-8","CCR3","IL-5 receptor","FcεRI (low)"],
+  makes:["Major basic protein","Eosinophil peroxidase","Eosinophil cationic protein","Leukotrienes"],
+  role:"Built for parasites too large to swallow, such as helminths. It coats the worm in IgE, then releases toxic granule proteins onto it. The same machinery causes damage in allergic disease.",
+  steps:[
+   {t:"Recruitment",d:"IL-5 from Th2 cells raises production in the marrow. Eotaxins recruit the cells into tissue through CCR3."},
+   {t:"Binding the target",d:"IgE bound to a helminth surface is recognized by receptors on the eosinophil."},
+   {t:"Degranulation",d:"Major basic protein and other granule contents are released onto the parasite's surface, a form of antibody-dependent cell-mediated cytotoxicity."},
+   {t:"Collateral effect",d:"In asthma and eosinophilic esophagitis the same granule proteins injure the epithelium."}],
+  wo:{defect:"No well-defined human immunodeficiency syndrome",
+      orgs:"Not a classic cause of recurrent infection. Their contribution to helminth defense in people is less clear than in animal models.",
+      clue:"Eosinophilia is the usual clinical clue instead: think helminths, allergy, drug reactions, or eosinophilic disease.",
+      test:"CBC with differential. Stool studies or serology if travel or exposure suggests a parasite."},
+  q:{text:"Which setting most strongly drives eosinophil numbers up?",
+     opts:["Acute infection with encapsulated bacteria","Helminth infection or allergic inflammation","Cytomegalovirus infection in a transplant patient"],ans:1,
+     why:"Th2 cytokines (IL-4, IL-5, IL-13) are produced in helminth infection and allergy, and IL-5 is the main eosinophil growth signal."}},
+
+ {id:"mast",art:"mast",name:"Mast cell",lin:"gran",track:"Innate",
+  origin:"Marrow progenitors that mature in tissue, especially skin, gut and airway.",
+  where:"Sits beneath surfaces near blood vessels. Its blood-borne relative is the basophil.",
+  look:"Round cell packed with dark purple granules that hide a central round nucleus.",
+  markers:["FcεRI","c-Kit (CD117)","Tryptase"],
+  makes:["Histamine","Tryptase","Prostaglandin D2","Leukotrienes"],
+  role:"A sentinel that is already armed with IgE. When allergen cross-links the IgE, it dumps preformed histamine within minutes. It is the effector of immediate (type I) hypersensitivity.",
+  steps:[
+   {t:"Sensitization",d:"B cells make IgE, and the IgE binds FcεRI on mast cells. The patient has no symptoms yet."},
+   {t:"Re-exposure",d:"Allergen bridges two IgE molecules and cross-links the receptors."},
+   {t:"Degranulation",d:"Histamine and tryptase are released in minutes. Vessels leak, smooth muscle contracts, and itching begins."},
+   {t:"Late phase",d:"Newly made leukotrienes and cytokines recruit eosinophils and other cells for hours afterward."}],
+  wo:{defect:"Not an immunodeficiency: the problem is excess activation (anaphylaxis, mastocytosis)",
+      orgs:"No characteristic pathogen.",
+      clue:"Flushing, hives, wheeze, vomiting, and low blood pressure within minutes of exposure.",
+      test:"Serum tryptase, drawn soon after the reaction and compared with the patient's baseline. Specific IgE or skin testing for the trigger."},
+  q:{text:"A child collapses after a bite of peanut. Which lab test supports mast cell activation?",
+     opts:["CH50","Serum tryptase, timed soon after the reaction","Dihydrorhodamine (DHR) assay"],ans:1,
+     why:"Tryptase is released with histamine and stays elevated long enough to measure. CH50 tests complement, and DHR tests the neutrophil oxidative burst."}},
+
+ {id:"macrophage",art:"macrophage",name:"Macrophage",lin:"phago",track:"Innate",
+  origin:"Blood monocytes, plus self-renewing resident cells seeded in the embryo (Kupffer cells, microglia, alveolar macrophages).",
+  where:"Resident in nearly every tissue. Monocytes are 2 to 10 percent of blood white cells.",
+  look:"Large irregular cell with a kidney-shaped nucleus, pseudopods and vacuoles.",
+  markers:["CD14","CD68","CD163","MHC class II"],
+  makes:["IL-1, IL-6, TNF","IL-12","Nitric oxide","Growth factors for repair"],
+  role:"Clears debris and microbes, alerts the rest of the system with cytokines, and with IFN-γ becomes strongly microbicidal. It is the cell that contains mycobacteria in granulomas.",
+  steps:[
+   {t:"Sensing",d:"Pattern-recognition receptors (Toll-like receptors, for example) detect microbial molecules and trigger inflammatory signaling."},
+   {t:"Engulfing",d:"The cell takes in microbes and dead cells and fuses the phagosome with lysosomes."},
+   {t:"Calling for help",d:"It releases TNF, IL-1 and IL-6 to raise local inflammation and fever, and IL-12 to push T cells toward Th1."},
+   {t:"Activation by IFN-γ",d:"IFN-γ from Th1 and NK cells switches the macrophage to a high-killing state. This loop is essential against mycobacteria."}],
+  wo:{defect:"Defects in the IL-12 / IFN-γ axis (Mendelian susceptibility to mycobacterial disease)",
+      orgs:"Nontuberculous mycobacteria, BCG after vaccination, and Salmonella.",
+      clue:"Disseminated BCG disease after vaccination, or recurrent non-typhoidal salmonellosis, in an otherwise well child.",
+      test:"Genetic testing (IL12RB1, IFNGR1 and others) and IFN-γ / IL-12 functional assays."},
+  q:{text:"A well infant develops disseminated disease after BCG vaccination. Which pathway do you suspect?",
+     opts:["The IL-12 / IFN-γ macrophage activation loop","Terminal complement (C5 to C9)","Mast cell IgE receptor signaling"],ans:0,
+     why:"Macrophages need IFN-γ to kill intracellular mycobacteria, and IL-12 drives IFN-γ production. Terminal complement defects cause Neisseria infection instead."}},
+
+ {id:"dendritic",art:"dendritic",name:"Dendritic cell",lin:"phago",track:"Innate",
+  origin:"Marrow progenitors (conventional DCs and plasmacytoid DCs).",
+  where:"Skin, mucosa and other tissues at rest, then lymph nodes after activation.",
+  look:"Star-shaped cell with long branching processes.",
+  markers:["CD11c","MHC class II","CD80 / CD86","CCR7"],
+  makes:["Type I interferon (plasmacytoid DCs)","IL-12","Co-stimulatory signals"],
+  role:"The bridge between the two arms of immunity. It collects antigen in tissue, travels to the lymph node, and shows the antigen to naive T cells with the co-stimulation they need to wake up.",
+  steps:[
+   {t:"Sampling",d:"Immature DCs in tissue continuously take up antigen and sense danger signals."},
+   {t:"Maturation and migration",d:"Danger signals raise MHC and CD80 / CD86, and CCR7 guides the cell along lymphatics to the lymph node."},
+   {t:"Presentation",d:"Peptide on MHC class II primes CD4 T cells. Cross-presentation on MHC class I primes CD8 T cells."},
+   {t:"Instruction",d:"The cytokines the DC makes (for example IL-12) shape which type of T helper response follows."}],
+  wo:{defect:"GATA2 deficiency (low monocytes, dendritic cells, B and NK cells)",
+      orgs:"Mycobacteria, human papillomavirus (warts), and fungi.",
+      clue:"Warts, mycobacterial infection, low blood counts, and risk of myeloid leukemia.",
+      test:"Flow cytometry showing low monocytes, B and NK cells. GATA2 sequencing."},
+  q:{text:"Where does a dendritic cell deliver its most important message?",
+     opts:["The bone marrow, to make more neutrophils","The lymph node, to a naive T cell","The skin, to a mast cell"],ans:1,
+     why:"Naive T cells circulate through lymph nodes. Priming needs antigen on MHC plus co-stimulation, and only the DC offers all of that together."}},
+
+ {id:"nk",art:"nk",name:"NK cell",lin:"nk",track:"Innate",
+  origin:"Bone marrow lymphoid progenitor. IL-15 supports survival.",
+  where:"About 5 to 15 percent of blood lymphocytes, also in liver and spleen.",
+  look:"Large lymphocyte with a round nucleus and coarse red-purple granules.",
+  markers:["CD56","CD16","CD3 negative","NKG2D"],
+  makes:["Perforin and granzymes","IFN-γ","TNF"],
+  role:"Kills infected and abnormal cells without prior sensitization. It checks for missing self: a cell that has lost its MHC class I, as many virus-infected and tumor cells do, is destroyed.",
+  steps:[
+   {t:"Checking the target",d:"Inhibitory receptors read MHC class I on healthy cells. Stress ligands on sick cells trigger activating receptors such as NKG2D."},
+   {t:"Weighing the signals",d:"If activation wins over inhibition, the NK cell commits to killing."},
+   {t:"Killing",d:"Perforin opens pores and granzymes enter to start apoptosis. CD16 can also target cells coated with IgG (ADCC)."},
+   {t:"Amplifying",d:"IFN-γ from NK cells activates macrophages and helps shape the adaptive response."}],
+  wo:{defect:"NK cell deficiencies (for example MCM4 or GINS1 variants; also part of GATA2 deficiency)",
+      orgs:"Herpesviruses (HSV, CMV, VZV) and human papillomavirus.",
+      clue:"Severe or recurrent herpesvirus disease with normal antibodies and T cells.",
+      test:"Lymphocyte subsets (CD3 negative, CD16 and CD56 positive cells) and an NK cytotoxicity assay."},
+  q:{text:"A child has normal antibodies and T cells but severe, recurrent herpesvirus disease. Which cell is the most likely gap?",
+     opts:["Neutrophil","Plasma cell","NK cell"],ans:2,
+     why:"NK cells are early antiviral killers, especially against herpesviruses. Neutrophil and plasma cell defects give bacterial infection patterns."}},
+
+ {id:"bcell",art:"bcell",name:"B cell",lin:"bl",track:"Adaptive",
+  origin:"Bone marrow. Needs the kinase BTK to mature.",
+  where:"About 5 to 15 percent of blood lymphocytes. Concentrated in lymph node follicles and spleen.",
+  look:"Small round cell with a large round nucleus and a thin rim of cytoplasm.",
+  markers:["CD19","CD20","CD21","Surface immunoglobulin","MHC class II"],
+  makes:["Surface B cell receptor","Becomes a plasma cell or memory cell"],
+  role:"Recognizes intact antigen with its receptor, then with T cell help matures in the germinal center, switches antibody class, improves its affinity, and leaves as plasma and memory cells.",
+  steps:[
+   {t:"Recognition",d:"The B cell receptor binds a specific antigen. The cell takes it in and presents peptides on MHC class II."},
+   {t:"T cell help",d:"A T follicular helper cell recognizes the peptide and signals through CD40L and cytokines."},
+   {t:"Germinal center",d:"Somatic hypermutation and selection improve affinity. Class switching moves IgM to IgG, IgA or IgE."},
+   {t:"Exit",d:"The cell leaves as a plasma cell (mostly short-lived, with a long-lived subset) or as a memory B cell ready for a faster second response."}],
+  wo:{defect:"X-linked agammaglobulinemia (BTK deficiency)",
+      orgs:"Streptococcus pneumoniae, Haemophilus influenzae, enteroviruses, and Giardia.",
+      clue:"Sinopulmonary infections beginning after maternal IgG fades (around 6 months), and tiny or absent tonsils.",
+      test:"All immunoglobulin classes very low. CD19-positive B cells under about 1 percent. BTK sequencing."},
+  q:{text:"A boy is well until about 6 months, then has repeated pneumonias and otitis media. Which finding fits a B cell defect?",
+     opts:["Absent B cells and very low IgG, IgA and IgM","Pneumocystis pneumonia in the first weeks of life","Aspergillus lung abscess with granulomas"],ans:0,
+     why:"Maternal IgG protects the infant until it declines. The timing, bacteria involved and missing immunoglobulins suggest agammaglobulinemia. Early Pneumocystis suggests T cells, and Aspergillus with granulomas suggests CGD."}},
+
+ {id:"plasma",art:"plasma",name:"Plasma cell",lin:"bl",track:"Adaptive",
+  origin:"A differentiated B cell, formed in germinal centers and extrafollicular sites.",
+  where:"Spleen, lymph nodes and bone marrow. Most plasma cells are short-lived, but a subset settles in bone marrow niches and survives for years.",
+  look:"Oval cell with an off-center nucleus, clock-face chromatin, deep blue cytoplasm and a pale Golgi halo.",
+  markers:["CD138","CD38","CD27","CD20 negative"],
+  makes:["Secreted antibody (thousands of molecules per second)"],
+  role:"The antibody factory. It no longer divides much or senses antigen. It simply secretes the antibody its B cell parent selected.",
+  steps:[
+   {t:"Differentiation",d:"Signals from T cells and cytokines switch the B cell program to antibody secretion."},
+   {t:"Secretion",d:"Rough endoplasmic reticulum and Golgi expand to export large amounts of antibody."},
+   {t:"Homing",d:"A subset of plasma cells migrates to bone marrow niches and survives for years. Most others are short-lived."},
+   {t:"Protection",d:"Circulating antibody neutralizes toxins and viruses, opsonizes bacteria, and activates complement."}],
+  wo:{defect:"Failure of antibody production (common variable immunodeficiency, other hypogammaglobulinemias)",
+      orgs:"Encapsulated bacteria (pneumococcus, H. influenzae), plus Giardia and enteroviruses.",
+      clue:"Pneumonia, sinusitis, bronchiectasis, and chronic diarrhea.",
+      test:"Quantitative IgG, IgA and IgM, and vaccine responses (tetanus, pneumococcal polysaccharide)."},
+  q:{text:"A patient on rituximab (anti-CD20) still has normal IgG for months. Why?",
+     opts:["Rituximab directly increases antibody production","Plasma cells do not express CD20, so existing ones survive","Adults do not have plasma cells"],ans:1,
+     why:"CD20 disappears as a B cell becomes a plasma cell. Rituximab removes B cells but long-lived plasma cells keep secreting, so IgG falls only slowly."}},
+
+ {id:"cd4",art:"cd4",name:"Helper T cell (CD4)",lin:"tc",track:"Adaptive",
+  origin:"Marrow progenitors that mature in the thymus.",
+  where:"Roughly 30 to 60 percent of blood lymphocytes in adults, and more in infants. Circulate through lymph nodes.",
+  look:"Small round cell with a large nucleus. Looks like a B cell on a stained smear, so surface markers tell them apart.",
+  markers:["CD3","CD4","T cell receptor","CD28"],
+  makes:["IFN-γ (Th1)","IL-4, IL-5, IL-13 (Th2)","IL-17 (Th17)","IL-21 and CD40L (Tfh)"],
+  role:"The conductor. It recognizes peptide on MHC class II and then directs macrophages, B cells and CD8 cells. The type of helper cell that develops matches the type of threat.",
+  steps:[
+   {t:"Priming",d:"A naive CD4 cell meets its peptide on a dendritic cell in the lymph node, with co-stimulation through CD28."},
+   {t:"Differentiation",d:"Cytokines in the environment pick the subset: IL-12 gives Th1, IL-4 gives Th2, IL-6 with TGF-β gives Th17."},
+   {t:"Helping",d:"Th1 cells activate macrophages. Th2 cells support IgE and eosinophils. Tfh cells guide B cells in the germinal center."},
+   {t:"Memory",d:"Some cells survive as memory T cells and respond faster on re-exposure."}],
+  wo:{defect:"HIV infection, DiGeorge syndrome, combined immunodeficiencies",
+      orgs:"Pneumocystis jirovecii, CMV, Candida, Cryptococcus, Toxoplasma and mycobacteria.",
+      clue:"Oral thrush, Pneumocystis pneumonia, and failure to thrive in infants.",
+      test:"Lymphocyte subsets (CD4 count), HIV testing, and TREC newborn screening for severe T cell lymphopenia."},
+  q:{text:"Which group of infections signals a failure of CD4 T cells?",
+     opts:["Neisseria meningitidis and other neisserial infections","Pneumocystis, CMV, Candida and Cryptococcus","Staph aureus abscesses and Serratia"],ans:1,
+     why:"These are opportunists that normally need T cell help to be controlled. Neisseria suggests complement, and Staph with Serratia suggests neutrophil oxidase defects."}},
+
+ {id:"cd8",art:"cd8",name:"Cytotoxic T cell (CD8)",lin:"tc",track:"Adaptive",
+  origin:"Marrow progenitors that mature in the thymus.",
+  where:"Roughly 15 to 30 percent of blood lymphocytes. Patrol tissues and lymph nodes.",
+  look:"Small lymphocyte with a round nucleus. Distinguished by surface markers, not by appearance.",
+  markers:["CD3","CD8","T cell receptor","Granzyme B"],
+  makes:["Perforin","Granzymes","IFN-γ","FasL"],
+  role:"Kills cells that show foreign or abnormal peptide on MHC class I, which makes it the main adaptive defense against viruses and a contributor to tumor surveillance.",
+  steps:[
+   {t:"Priming",d:"A dendritic cell cross-presents antigen on MHC class I, with help from CD4 cells, and the CD8 cell expands."},
+   {t:"Seeking",d:"Effector cells leave the lymph node and search tissues for cells showing the matching peptide on MHC class I."},
+   {t:"Killing",d:"Perforin and granzymes, or Fas ligand, trigger apoptosis in the target cell."},
+   {t:"Contraction and memory",d:"Most effectors die after the infection is cleared, leaving a memory pool."}],
+  wo:{defect:"CD8 lymphopenia or loss of function (for example ZAP70 deficiency)",
+      orgs:"Viruses, especially EBV and other herpesviruses.",
+      clue:"Recurrent or severe viral infection. In ZAP70 deficiency, CD8 cells are absent while CD4 cells are present but do not work.",
+      test:"Lymphocyte subsets and T cell function tests."},
+  q:{text:"What is the main target of a CD8 T cell?",
+     opts:["Virus-infected or abnormal cells displaying peptide on MHC class I","Bacteria coated in IgG floating in blood","Helminths in the gut lumen"],ans:0,
+     why:"CD8 cells read peptide on MHC class I, which almost every nucleated cell shows. Opsonized bacteria are handled by phagocytes, and gut helminths by Th2-driven responses."}},
+
+ {id:"treg",art:"treg",name:"Regulatory T cell",lin:"tc",track:"Adaptive",
+  origin:"Thymus (and also induced from naive T cells in tissues).",
+  where:"About 5 to 10 percent of CD4 T cells.",
+  look:"Looks like any small T cell. Only CD25 and FOXP3 staining reveals it.",
+  markers:["CD4","CD25","FOXP3","CTLA-4"],
+  makes:["IL-10","TGF-β","IL-2 consumption"],
+  role:"Keeps the system from attacking itself. It suppresses other T cells and dampens dendritic cells, which is why its loss produces autoimmunity rather than infection.",
+  steps:[
+   {t:"Development",d:"FOXP3 expression commits CD4 cells to a regulatory identity."},
+   {t:"Suppression",d:"Tregs use CTLA-4, IL-10, TGF-β and consumption of IL-2 to restrain neighboring effector cells."},
+   {t:"Tolerance",d:"They hold in check self-reactive T cells that escaped thymic deletion."},
+   {t:"Failure",d:"When Tregs are missing, multiple organs are attacked at once."}],
+  wo:{defect:"IPEX syndrome (FOXP3 deficiency)",
+      orgs:"No specific organism. Infections follow from enteropathy and immunosuppressive treatment.",
+      clue:"Neonatal diabetes, watery diarrhea, and eczema in a male infant.",
+      test:"FOXP3 sequencing and Treg flow cytometry."},
+  q:{text:"A male infant has severe watery diarrhea, eczema and early-onset type 1 diabetes. Which cell is most likely deficient?",
+     opts:["Neutrophil","Regulatory T cell (FOXP3)","Eosinophil"],ans:1,
+     why:"This is the IPEX triad, caused by FOXP3 mutations. The immune system is overactive against self because the cells that restrain it are missing."}}
+];
+const BY = Object.fromEntries(CELLS.map(c=>[c.id,c]));
+
+/* ---------- State ---------- */
+const S = {view:"hub",sel:null,tab:"profile",step:0,filter:"All",seen:new Set(),ans:{},deep:false,lp:0,lq:{},prac:"cells",sortIdx:0,sortAns:{},name:"",
+  chk:{phase:"mode",mode:null,items:[],idx:0,picks:{},best:{},seen:new Set(),attempts:0,log:[],last:null,cid:null}};
+const app = document.getElementById("app");
+
+/* ---------- Views ---------- */
+function neutroScene(step){
+  const P=[ "translate(62px,120px)","translate(108px,120px) scale(.8,1.15)","translate(330px,120px)","translate(436px,124px)","translate(436px,124px)" ];
+  const B=[[500,100],[528,136],[496,162]], T=[[428,114],[446,126],[432,138]];
+  const bact=B.map((b,i)=>{const p=step>=3?T[i]:b;
+    return `<g class="mv" style="transform:translate(${p[0]}px,${p[1]}px)"><circle r="7" fill="${step>=4?'#8c8aa0':'#3f7f3a'}" stroke="#25521f" stroke-width="1.5"/></g>`}).join("");
+  return `<svg class="scene" viewBox="0 0 640 250" role="img" aria-label="Neutrophil leaving a vessel and killing bacteria, step ${step+1} of 4">
+    <defs><radialGradient id="grad"><stop offset="0" stop-color="#3f7f3a" stop-opacity=".35"/><stop offset="1" stop-color="#3f7f3a" stop-opacity="0"/></radialGradient></defs>
+    <rect x="0" y="0" width="108" height="250" fill="#f3c9c9" opacity=".55"/>
+    <rect x="108" y="0" width="14" height="250" fill="#c8b5dd"/>
+    <rect x="108" y="100" width="14" height="42" fill="#f7f4fb"/>
+    <text x="14" y="22">Blood vessel</text><text x="150" y="22">Infected tissue</text>
+    <circle class="fade" cx="505" cy="130" r="135" fill="url(#grad)" opacity="${step>=1&&step<3?1:0}"/>
+    <text class="fade" x="250" y="60" opacity="${step===1||step===2?1:0}">Chemical gradient (CXCL8, C5a, fMLP)</text>
+    ${bact}
+    <g class="mv" style="transform:${P[step]}"><g transform="scale(.75) translate(-80 -80)">${ART.neutrophil()}</g></g>
+    <g class="mv" style="transform:translate(436px,124px)"><circle class="fade ${step===4?'burst':''}" r="46" fill="none" stroke="#c4406c" stroke-width="3" stroke-dasharray="4 5" opacity="${step===4?1:0}"/></g>
+    <text class="fade" x="360" y="214" opacity="${step===4?1:0}">Superoxide, then hypochlorous acid, inside the phagosome</text>
+    <text class="fade" x="360" y="214" opacity="${step===2?1:0}">Neutrophil follows the trail to the bacteria</text>
+    <text class="fade" x="30" y="214" opacity="${step<=1?1:0}">${step===0?'Rolling and sticking to the wall':'Squeezing through the wall'}</text>
+    <text class="fade" x="360" y="214" opacity="${step===3?1:0}">Bacteria coated in IgG and C3b are engulfed</text>
+  </svg>`;
+}
+
+function tabBody(c){
+  if(S.tab==="profile"){
+    return `<dl class="prof">
+      <dt>Origin</dt><dd>${c.origin}</dd>
+      <dt>Where</dt><dd>${c.where}</dd>
+      <dt>On a smear</dt><dd>${c.look}</dd>
+      ${S.deep?`<dt>Markers</dt><dd class="tags">${c.markers.map(m=>`<span>${m}</span>`).join("")}</dd><dt>Products</dt><dd class="tags">${c.makes.map(m=>`<span>${m}</span>`).join("")}</dd>`:""}</dl>
+      <p style="margin:14px 0 0"><button class="chip" aria-pressed="${S.deep}" data-act="deep">Go deeper: markers and products</button></p>`;
+  }
+  if(S.tab==="job"){
+    const steps=c.steps.map((s,i)=>`<li><button data-act="step" data-i="${i}" ${i===S.step?'aria-current="step"':''}><span class="n">${i+1}</span><b>${s.t}</b><p>${s.d}</p></button></li>`).join("");
+    return `<p class="role">${c.role}</p>${c.id==="neutrophil"?neutroScene(S.step):""}
+      <ol class="steps">${steps}</ol>
+      <div class="ctrl"><button class="btn ghost" data-act="step" data-i="${Math.max(0,S.step-1)}" ${S.step===0?"disabled":""}>Back</button>
+      <button class="btn" data-act="step" data-i="${Math.min(c.steps.length-1,S.step+1)}" ${S.step===c.steps.length-1?"disabled":""}>Next step</button></div>`;
+  }
+  if(S.tab==="predict"){
+    const a=S.ans[c.id], done=a!==undefined;
+    const opts=c.q.opts.map((o,i)=>{
+      let cls="opt"; if(done){ if(i===c.q.ans) cls+=" right"; else if(i===a) cls+=" wrong"; }
+      return `<button class="${cls}" data-act="ans" data-i="${i}" ${done?"disabled":""}>${o}</button>`}).join("");
+    return `<p class="role">${c.q.text}</p><div class="opts">${opts}</div>
+      ${done?`<p class="why">${a===c.q.ans?"Correct. ":"Not quite. "}${c.q.why}</p><p style="margin-top:12px"><button class="btn" data-act="tab" data-t="without">See the patient without this cell</button></p>`:`<p class="empty">Choose before you look. The patient view unlocks after you answer.</p>`}`;
+  }
+  if(S.tab==="without"){
+    if(S.ans[c.id]===undefined) return `<p class="empty">Make a prediction first, then this view shows what the patient looks like.</p><button class="btn" data-act="tab" data-t="predict">Go to the prediction</button>`;
+    return `<div class="card"><h3>Defect</h3><p>${c.wo.defect}</p></div>
+      <div class="card"><h3>Organisms to expect</h3><p>${c.wo.orgs}</p></div>
+      <div class="card"><h3>Clinical clue</h3><p>${c.wo.clue}</p></div>
+      <div class="card"><h3>Tests to order</h3><p>${c.wo.test}</p></div>`;
+  }
+}
+
+function panel(){
+  const c=BY[S.sel];
+  if(!c) return `<aside class="panel"><h2 style="font-size:24px">Pick a cell</h2><p class="empty">Select any cell on the slide to inspect it. Start with the neutrophil to see an animated walk-through of its job.</p></aside>`;
+  const T=[["profile","Profile"],["job","Its job"],["predict","Predict"],["without","Without it"]];
+  return `<aside class="panel" aria-live="polite">
+    <div class="phead">${svgOf(c.art)}<div><h2>${c.name}</h2><p><span class="swatch" style="background:${LIN[c.lin].css}"></span>${LIN[c.lin].label}, ${c.track.toLowerCase()} immunity</p></div></div>
+    <div class="tabs" role="tablist">${T.map(t=>`<button role="tab" aria-selected="${S.tab===t[0]}" data-act="tab" data-t="${t[0]}">${t[1]}</button>`).join("")}</div>
+    ${tabBody(c)}</aside>`;
+}
+
+function explorer(){
+  const list=CELLS.filter(c=>S.filter==="All"||c.track===S.filter);
+  const correct=Object.keys(S.ans).filter(k=>S.ans[k]===BY[k].q.ans).length, made=Object.keys(S.ans).length;
+  return `<div class="xp"><section>
+    <div class="bar">${["All","Innate","Adaptive"].map(f=>`<button class="chip" aria-pressed="${S.filter===f}" data-act="filter" data-f="${f}">${f}</button>`).join("")}
+      <span class="progress">Inspected ${S.seen.size} of ${CELLS.length}. Predictions: ${correct} of ${made} correct.</span></div>
+    <div class="field">${list.map(c=>`<button class="tile" aria-pressed="${S.sel===c.id}" data-act="pick" data-id="${c.id}">${S.seen.has(c.id)?'<span class="seen" title="Inspected"></span>':""}${svgOf(c.art)}<span class="nm">${c.name}</span></button>`).join("")}</div>
+    <div class="legend">${Object.values(LIN).map(l=>`<span><span class="swatch" style="background:${l.css}"></span>${l.label}</span>`).join("")}</div>
+  </section>${panel()}</div>`;
+}
+
+/* ---------- Hub ---------- */
+function hub(){
+  const rows = CELLS.map(c=>{
+    const done = S.ans[c.id]!==undefined;
+    if(!done) return `<tr class="locked"><td><span class="swatch" style="background:${LIN[c.lin].css}"></span>${c.name}</td><td colspan="2">Make a prediction for this cell in Practice to add a row.</td></tr>`;
+    return `<tr><td><span class="swatch" style="background:${LIN[c.lin].css}"></span><b>${c.name}</b><br><span style="color:var(--ink2)">${c.wo.defect}</span></td><td>${c.wo.orgs}</td><td>${c.wo.test}</td></tr>`;
+  }).join("");
+  const open = CELLS.filter(c=>S.ans[c.id]!==undefined).length;
+  const L=lessonDone(), P=practiceCount();
+  return `<div class="hub-grid">
+   <section>
+     <p class="lede">Learn the ideas, practice on cells and cases, then show what you know.</p><p class="sub">Your progress is saved in this browser.</p>
+     <button class="btn" data-act="view" data-v="learn">Start with Lesson 1</button>
+     <ul class="stations">
+       <li><b>Learn</b><em class="${L?'open':''}">${L?'Lesson 1 done':'Lesson 1 open'}</em><span>Five short lessons, each with quick checks. Lesson 1 is built: two lines of defense.</span></li>
+       <li><b>Practice</b><em class="open">Open</em><span>Cell Explorer and an innate versus adaptive sorting drill. ${P} practice items answered so far.</span></li>
+       <li><b>Check-off</b><em class="${checkReady()?'open':''}">${checkReady()?'Ready':'Locked'}</em><span>Unlocks after Lesson 1 and eight practice items. Choose self-assessment or practice for credit, with a certificate on passing.</span></li>
+       <li><b>Instructor preview</b><em>Preview</em><span>A layout preview of what a program could see once credit attempts are recorded. Sample data only.</span></li>
+     </ul>
+     <p class="sub" style="margin-top:22px">Coming later: a response tracker, an antibody and memory studio, a deficiency lab, and hypersensitivity, autoimmunity and case stations.</p>
+   </section>
+   <section>
+     <h2 class="sec">Deficiency and infection matrix</h2>
+     <p class="sub">This table fills in as you make predictions. A later version will link it to the Microbiology Laboratory, so an unusual isolate there can prompt the question of what it says about the host. ${open} of ${CELLS.length} rows unlocked.</p>
+     <table class="matrix"><thead><tr><th>Cell and defect</th><th>Organisms to expect</th><th>Tests to order</th></tr></thead><tbody>${rows}</tbody></table>
+   </section>
+  </div>`;
+}
+
+/* ---------- Lessons ---------- */
+const LESSONS=[{id:"l1",title:"Two lines of defense",pages:[
+ {h:"Barriers come first",
+  body:["Skin, the lining of the airways and gut, mucus, stomach acid and the normal bacteria on our surfaces stop most microbes before the immune system is needed.","The immune system is the second layer. It acts once a barrier has been breached or a microbe has slipped through."],
+  deep:"Barrier failure is a common non-immune cause of recurrent infection: eczema, cystic fibrosis, burns, catheters and blocked sinus drainage all do it.",
+  clinic:"Before ordering an immune workup for recurrent infections, ask whether a barrier or anatomic problem explains them.",
+  q:{t:"A child has severe eczema and recurrent skin infections. What should you consider before an immune workup?",
+     o:["A barrier problem may explain much of it","Genetic testing for immunodeficiency first","Infections never come from barrier failure"],a:0,
+     why:"Broken skin lets microbes in no matter how well the immune system works. Rule out barrier and anatomic causes before testing immunity."}},
+ {h:"Innate immunity: fast and broad",
+  body:["Innate immunity is the rapid first response. Neutrophils, macrophages, dendritic cells, NK cells and proteins such as complement recognize features shared by many microbes.","Within minutes to hours they engulf microbes, release inflammatory signals and call in more cells. The response is broad and about the same each time: it does not need to learn the specific organism.","Inflammation is the visible result. Redness, warmth, swelling and pain come from widened vessels and cells entering the tissue."],
+  deep:"Pattern-recognition receptors, such as the Toll-like receptors, detect conserved microbial molecules and damage signals. Innate cells can be primed to respond more strongly after earlier exposure, but this is not antigen-specific memory.",
+  clinic:"Redness, fever and a rising neutrophil count are innate defenses doing their job.",
+  q:{t:"Which description fits innate immunity?",
+     o:["Needs several days to build antibody against one specific antigen","Starts within minutes to hours and responds to broad microbial features","Responds better each time it meets the same microbe"],a:1,
+     why:"Speed and breadth define the innate arm. Waiting for specific antibody, or improving with each exposure, describe adaptive immunity."}},
+ {h:"Adaptive immunity: slower, specific, and it remembers",
+  body:["T cells and B cells each carry a receptor that recognizes one specific antigen. On a first exposure it takes days for the response to reach full strength.","The payoff is memory. After an infection or a vaccine, memory cells remain and respond faster and stronger the next time."],
+  table:[["Speed","Minutes to hours","Days on first exposure"],["Specificity","Broad: features shared by many microbes","Narrow: one specific antigen"],["Memory","None in the classic sense; about the same response each time","Yes: faster and stronger on re-exposure"],["Main players","Neutrophils, macrophages, dendritic cells, NK cells, complement","T cells, B cells, antibodies"],["Receptors","Pattern-recognition receptors encoded in the germline","Receptors built by gene rearrangement (TCR, BCR)",true]],
+  deep:"Receptor diversity comes from gene rearrangement. Defects in that process cause severe combined immunodeficiency, which is why SCID is a T cell emergency in the first weeks of life.",
+  clinic:"Infections that start only once maternal antibody fades, around 6 months, point toward a problem with the antibody arm of adaptive immunity.",
+  q:{t:"A second dose of the same vaccine produces a faster, larger antibody response. What explains this?",
+     o:["Memory B and T cells made after the first exposure","Neutrophils remember the vaccine","Barriers get stronger after vaccination"],a:0,
+     why:"Memory is the defining feature of adaptive immunity. It is what makes booster doses work."}}
+]}];
+
+function lessonDone(){return LESSONS[0].pages.every((_,i)=>S.lq["l1-"+i]!==undefined)}
+function practiceCount(){return Object.keys(S.sortAns).length+Object.keys(S.ans).length}
+function checkReady(){return lessonDone()&&practiceCount()>=8}
+
+function learnView(){
+  const L=LESSONS[0], p=S.lp, pg=L.pages[p], key="l1-"+p, a=S.lq[key];
+  const list=[["Two lines of defense",true],["Innate cells and inflammation",false],["The adaptive response",false],["How the arms cooperate",false],["Three ways it fails",false]];
+  const opts=pg.q.o.map((o,i)=>{let cls="opt";if(a!==undefined){if(i===pg.q.a)cls+=" right";else if(i===a)cls+=" wrong"}
+    return `<button class="${cls}" data-act="lq" data-i="${i}" ${a!==undefined?"disabled":""}>${o}</button>`}).join("");
+  const tbl=pg.table?`<table class="cmp"><thead><tr><th></th><th>Innate</th><th>Adaptive</th></tr></thead><tbody>${pg.table.filter(r=>S.deep||!r[3]).map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")}</tbody></table>`:"";
+  const last=p===L.pages.length-1;
+  return `<div class="learn"><nav class="lessons" aria-label="Lessons"><h2 style="font-size:18px;margin-bottom:8px">Lessons</h2>
+    <ul>${list.map((l,i)=>`<li ${l[1]?'aria-current="true"':''}><b>${i+1}. ${l[0]}</b><span>${l[1]?(lessonDone()?"Complete":"Open"):"Planned"}</span></li>`).join("")}</ul></nav>
+    <article class="page">
+      <div class="dots" role="group" aria-label="Pages">${L.pages.map((_,i)=>`<button data-act="lpage" data-i="${i}" ${i===p?'aria-current="step"':''} class="${S.lq["l1-"+i]!==undefined?'done':''}">Page ${i+1}</button>`).join("")}</div>
+      <h2>${pg.h}</h2>
+      ${pg.body.map(t=>`<p>${t}</p>`).join("")}${tbl}
+      <div class="clinic"><b>In clinic.</b> ${pg.clinic}</div>
+      <p><button class="chip" aria-pressed="${S.deep}" data-act="deep">Go deeper</button></p>
+      ${S.deep?`<p class="deepnote">${pg.deep}</p>`:""}
+      <div class="qcheck"><h3>Quick check</h3><p class="role" style="font-size:17px">${pg.q.t}</p><div class="opts">${opts}</div>
+        ${a!==undefined?`<p class="why">${a===pg.q.a?"Correct. ":"Not quite. "}${pg.q.why}</p>`:`<p class="empty">Answer to continue.</p>`}</div>
+      <div class="ctrl"><button class="btn ghost" data-act="lpage" data-i="${Math.max(0,p-1)}" ${p===0?"disabled":""}>Back</button>
+        ${last?`<button class="btn" data-act="view" data-v="xp" ${a===undefined?"disabled":""}>Go to practice</button>`:`<button class="btn" data-act="lpage" data-i="${p+1}" ${a===undefined?"disabled":""}>Next page</button>`}</div>
+    </article></div>`;
+}
+
+/* ---------- Practice ---------- */
+const SORT=[
+ {t:"Starts working within minutes to hours",a:"Innate",why:"Innate defenses are pre-built and act immediately."},
+ {t:"Recognizes one specific antigen",a:"Adaptive",why:"Each T or B cell receptor fits a single antigen."},
+ {t:"Responds faster and stronger on the second exposure",a:"Adaptive",why:"This is immunologic memory, the hallmark of the adaptive arm."},
+ {t:"Responds about the same way every time",a:"Innate",why:"Innate responses do not improve with repeated exposure in the classic sense."},
+ {t:"Uses receptors that detect broad microbial patterns",a:"Innate",why:"Pattern-recognition receptors are inherited, not built by rearrangement."},
+ {t:"Uses receptors built by gene rearrangement",a:"Adaptive",why:"V(D)J recombination creates the diversity of T and B cell receptors."},
+ {t:"Neutrophils and macrophages",a:"Innate",why:"These phagocytes are core innate cells."},
+ {t:"Antibody production",a:"Adaptive",why:"Antibodies come from B cells and plasma cells."},
+ {t:"Takes days to reach full strength on first exposure",a:"Adaptive",why:"Clonal expansion of specific cells takes time."},
+ {t:"NK cells killing a cell that lacks MHC class I",a:"Innate",why:"NK cells kill without prior sensitization."},
+ {t:"Memory T cells",a:"Adaptive",why:"Memory T cells are the long-lived product of an earlier response."},
+ {t:"Complement activated directly on a microbial surface",a:"Innate",why:"The alternative pathway works without antibody."}
+];
+function sorter(){
+  const i=S.sortIdx;
+  if(i>=SORT.length){
+    const ok=SORT.filter((c,k)=>S.sortAns[k]===c.a).length;
+    return `<div class="sortbox"><h2>Sorting done</h2><p class="role">${ok} of ${SORT.length} correct on the first try.</p><div class="ctrl"><button class="btn" data-act="sortreset">Sort again</button><button class="btn ghost" data-act="view" data-v="check">Go to check-off</button></div></div>`;
+  }
+  const c=SORT[i], a=S.sortAns[i];
+  const b=v=>{let cls="opt";if(a!==undefined){if(v===c.a)cls+=" right";else if(v===a)cls+=" wrong"}
+    return `<button class="${cls}" data-act="sort" data-v="${v}" ${a!==undefined?"disabled":""}>${v}</button>`};
+  return `<div class="sortbox"><p class="sub">Card ${i+1} of ${SORT.length}. Decide which arm of the immune system this describes.</p>
+    <p class="role" style="font-size:22px">${c.t}</p><div class="opts two">${b("Innate")}${b("Adaptive")}</div>
+    ${a!==undefined?`<p class="why">${a===c.a?"Correct. ":"Not quite. "}${c.why}</p><p style="margin-top:12px"><button class="btn" data-act="sortnext">${i===SORT.length-1?"See summary":"Next card"}</button></p>`:""}</div>`;
+}
+function practice(){
+  return `<div class="bar" style="margin-bottom:18px">${[["cells","Cell Explorer"],["sort","Innate or adaptive"]].map(p=>`<button class="chip" aria-pressed="${S.prac===p[0]}" data-act="prac" data-p="${p[0]}">${p[1]}</button>`).join("")}
+    <span class="progress">${practiceCount()} practice items answered. Check-off needs 8.</span></div>${S.prac==="cells"?explorer():sorter()}`;
+}
+
+/* ---------- Check-off ---------- */
+const FLOOR=0.66, OVERALL=0.8;
+const OBJ={
+ 1:{t:"Distinguish innate from adaptive immunity by speed, specificity and memory",need:3,where:"Learn: Two lines of defense, and Practice: sorting"},
+ 2:{t:"Match each innate cell to its main function and the infections it handles",need:3,where:"Practice: Cell Explorer"},
+ 3:{t:"Describe the neutrophil's path from adhesion to killing, and where LAD and CGD break it",need:2,where:"Practice: Cell Explorer, neutrophil Its job tab"},
+ 12:{t:"Recognize red flags that need immediate action or urgent referral",need:1,safety:true,where:"Clinical workup lesson (planned; one preview item here)"}
+};
+const PLANNED=["Antigen presentation and T cell roles","B cells, plasma cells and memory","How the arms cooperate","Predict infection pattern from a missing component","Primary versus secondary immunodeficiency","Hypersensitivity types I to IV","Autoimmunity versus autoinflammation","First-line tests and age-adjusted ranges"];
+const ITEMS={
+ 1:[{id:"1a",q:"A toddler meets a new virus for the first time. Which defenses act first?",opts:["Rapid innate responses such as interferon, NK cells and phagocytes","Virus-specific antibody within a few hours","Memory T cells from a previous infection","Nothing happens until day 7"],ans:0,why:"Innate defenses start within hours. Specific antibody and T cells take days on a first exposure, and there is no memory for a new virus."},
+    {id:"1b",q:"Which property is unique to adaptive immunity?",opts:["Responding within minutes","Phagocytosis of bacteria","A faster, stronger response on repeat exposure to the same antigen","Triggering inflammation"],ans:2,why:"Memory is the defining adaptive feature. The other three are innate functions."},
+    {id:"1c",q:"A booster vaccine produces much higher antibody levels than the first dose. This reflects:",opts:["Innate memory in neutrophils","Memory B and T cells","Stronger skin barriers","Faster complement activation"],ans:1,why:"Boosters work because memory B and T cells were formed after the first dose."},
+    {id:"1d",q:"Which statement is correct?",opts:["Innate receptors are built by gene rearrangement","Adaptive immunity acts within minutes","Innate receptors are inherited and recognize broad microbial patterns","Innate immunity has strong antigen-specific memory"],ans:2,why:"Pattern-recognition receptors are germline-encoded. Gene rearrangement and antigen-specific memory belong to the adaptive arm."}],
+ 2:[{id:"2a",q:"Which cell arrives first, and in the largest numbers, at a site of bacterial infection?",opts:["Neutrophil","NK cell","Plasma cell","Eosinophil"],ans:0,why:"Neutrophils are the first responders to bacteria and fungi."},
+    {id:"2b",q:"Which cell kills a virus-infected cell that has lost MHC class I, without prior sensitization?",opts:["Plasma cell","Eosinophil","NK cell","Neutrophil"],ans:2,why:"Missing-self recognition is the NK cell's signature."},
+    {id:"2c",q:"Which cell carries antigen from tissue to the lymph node to prime naive T cells?",opts:["Neutrophil","Mast cell","Eosinophil","Dendritic cell"],ans:3,why:"Dendritic cells are the bridge between innate and adaptive immunity."},
+    {id:"2d",q:"A child has a helminth infection with high IL-5. Which blood cell is most likely raised?",opts:["Eosinophil","Neutrophil","NK cell","Plasma cell"],ans:0,why:"IL-5 is the main eosinophil growth signal, and eosinophils are central to anti-helminth responses."}],
+ 3:[{id:"3a",q:"A newborn has late umbilical cord separation, very high neutrophil counts and infections without pus. Which step of neutrophil action is most likely broken?",opts:["Oxidative killing in the phagosome","Adhesion and leaving the blood vessel","Antibody production","Terminal complement lysis"],ans:1,why:"This is leukocyte adhesion deficiency type 1 (CD18 integrins). Neutrophils pile up in blood but cannot enter tissue, so no pus forms."},
+    {id:"3b",q:"A child has liver abscesses from Staph aureus and Serratia pneumonia, and an abnormal DHR test. Which step is broken?",opts:["Rolling along the vessel wall","Antigen presentation","Chemotaxis toward C5a","Oxidative killing in the phagosome"],ans:3,why:"An abnormal DHR points to NADPH oxidase failure, or chronic granulomatous disease. Catalase-positive organisms such as these are typical."},
+    {id:"3c",q:"What comes immediately before engulfment in the neutrophil's response?",opts:["The oxidative burst","Class switching","Antigen presentation","Chemotaxis to the site and binding of opsonized bacteria"],ans:3,why:"The order is adhesion, chemotaxis, recognition and engulfment, then killing."}],
+ 12:[{id:"12a",q:"A 6-year-old develops hives, wheeze, vomiting and lightheadedness within 10 minutes of eating peanut. Blood pressure is low. What is the first action?",opts:["Oral antihistamine and observe","Draw serum tryptase before treating","Intramuscular epinephrine","Arrange skin prick testing"],ans:2,why:"This is anaphylaxis. Intramuscular epinephrine comes first, before tests or second-line drugs."},
+     {id:"12b",q:"A 10-week-old has persistent oral thrush, failure to thrive and severe lymphopenia, and is due for rotavirus vaccine. What now?",opts:["Give the vaccine as scheduled","Withhold live vaccines and arrange urgent immunology referral","Repeat the CBC in 3 months","Treat the thrush and defer the workup"],ans:1,why:"This picture suggests SCID. Live vaccines are contraindicated and early referral changes outcomes."}]
+};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+function evalStatus(src){
+  src=src||S.chk.best;
+  const objs=Object.keys(OBJ).map(Number);let C=0,T=0;const mastered={};
+  objs.forEach(o=>{const b=src[o];if(!b){mastered[o]=false;return}C+=b.c;T+=b.t;
+    mastered[o]=(b.c/b.t>=FLOOR)&&(!OBJ[o].safety||b.c===b.t)});
+  const overall=T?C/T:0;
+  return {mastered,overall,passed:objs.every(o=>mastered[o])&&overall>=OVERALL};
+}
+function startAttempt(objs){
+  const c=S.chk;let items=[];
+  objs.forEach(o=>{
+    const pool=ITEMS[o], fresh=pool.filter(i=>!c.seen.has(i.id)), rest=pool.filter(i=>!fresh.includes(i));
+    shuffle(fresh).concat(shuffle(rest)).slice(0,OBJ[o].need).forEach(it=>{
+      const order=shuffle(it.opts.map((_,k)=>k));
+      items.push({...it,obj:o,opts:order.map(k=>it.opts[k]),ans:order.indexOf(it.ans)});
+    });
+  });
+  c.items=shuffle(items);c.idx=0;c.picks={};c.phase="run";
+}
+function submitAttempt(){
+  const c=S.chk,res={};
+  c.items.forEach((it,i)=>{res[it.obj]=res[it.obj]||{c:0,t:0};res[it.obj].t++;if(c.picks[i]===it.ans)res[it.obj].c++;c.seen.add(it.id)});
+  Object.entries(res).forEach(([o,r])=>{const b=c.best[o];if(OBJ[o].safety||!b||r.c/r.t>=b.c/b.t)c.best[o]=r});
+  c.attempts++;
+  const st=c.mode==="credit"?evalStatus(res):evalStatus();
+  if(st.passed&&c.mode==="credit"&&!c.cid)c.cid="IMM-"+Math.random().toString(36).slice(2,8).toUpperCase();
+  c.log.push({n:c.attempts,mode:c.mode,res,passed:st.passed});
+  c.last={items:c.items,picks:c.picks,res,st};c.phase="result";
+}
+function retakeSet(st){
+  const objs=Object.keys(OBJ).map(Number),miss=objs.filter(o=>!st.mastered[o]);
+  return miss.length?miss:objs.filter(o=>S.chk.best[o].c<S.chk.best[o].t);
+}
+
+function checkView(){
+  const c=S.chk;
+  if(!checkReady()){
+    const L=lessonDone(),P=practiceCount();
+    return `<div class="gate"><h2>Check-off is locked</h2><p class="sub">It unlocks once you have finished the lesson and tried enough practice items. This is about activity, not time spent.</p>
+      <ul class="req"><li class="${L?'ok':''}"><b>Lesson 1: Two lines of defense</b><span>${L?"Complete":"Answer the quick check on all 3 pages"}</span><button class="btn ghost" data-act="view" data-v="learn">Open lesson</button></li>
+      <li class="${P>=8?'ok':''}"><b>Practice items</b><span>${Math.min(P,8)} of 8 answered (sorting cards and cell predictions both count)</span><button class="btn ghost" data-act="view" data-v="xp">Open practice</button></li></ul></div>`;
+  }
+  if(c.phase==="mode"){
+    const m=c.mode;
+    return `<div class="gate"><h2>Choose how to take the check-off</h2><p class="sub">You can't switch modes once it starts.</p>
+      <div class="modes"><button class="modecard" aria-pressed="${m==="self"}" data-act="mode" data-m="self"><b>Self-assessment</b><span>Private to you. Unlimited attempts. You get a results report and a certificate of completion.</span></button>
+      <button class="modecard" aria-pressed="${m==="credit"}" data-act="mode" data-m="credit"><b>Practice for credit</b><span>Not yet recorded anywhere: nothing is sent to an instructor. Use it when your program will count the result. To pass, one complete attempt must cover every objective, so a retake is the full check-off. Copy your results to share them.</span></button></div>
+      <div class="clinic"><b>What is covered.</b> This preview tests ${Object.keys(OBJ).length} of 12 objectives (1, 2, 3 and a preview of 12). Pass: ${Math.round(OVERALL*100)} percent overall, about ${Math.round(FLOOR*100)} percent or better on each objective, and the safety-critical item correct.</div>
+      <p><button class="btn" data-act="start" ${m?"":"disabled"}>Start check-off</button></p></div>`;
+  }
+  if(c.phase==="run"){
+    const it=c.items[c.idx],pick=c.picks[c.idx],n=c.items.length,all=Object.keys(c.picks).length===n;
+    return `<div class="gate"><p class="sub">${c.mode==="credit"?"Practice for credit: this attempt must cover every objective to count. Nothing is sent anywhere yet.":"Self-assessment: private to you."} Rationales appear after you submit.</p>
+      <p class="sub"><b>Question ${c.idx+1} of ${n}</b></p><p class="role">${it.q}</p>
+      <div class="opts">${it.opts.map((o,i)=>`<button class="opt ${pick===i?'picked':''}" data-act="cpick" data-i="${i}">${o}</button>`).join("")}</div>
+      <div class="ctrl"><button class="btn ghost" data-act="cnav" data-d="-1" ${c.idx===0?"disabled":""}>Back</button>
+        ${c.idx<n-1?`<button class="btn" data-act="cnav" data-d="1" ${pick===undefined?"disabled":""}>Next question</button>`:`<button class="btn" data-act="submit" ${all?"":"disabled"}>Submit answers</button>`}</div></div>`;
+  }
+  /* result */
+  const r=c.last,st=r.st,ok=st.passed;
+  const src=c.mode==="credit"?r.res:c.best;
+  const bars=Object.keys(OBJ).map(Number).map(o=>{
+    const b=src[o]||{c:0,t:1},f=b.c/b.t,good=st.mastered[o];
+    return `<div class="brow"><div class="blabel"><b>${OBJ[o].t}</b>${OBJ[o].safety?' <span class="tag">Safety-critical</span>':''}<br><span class="sub" style="margin:0">${b.c} of ${b.t} correct. ${good?"Meets the standard.":(OBJ[o].safety?"Must be correct to pass.":"Below the floor: review "+OBJ[o].where+".")}</span></div>
+      <div class="track" aria-hidden="true"><div class="fill ${good?'g':'b'}" style="width:${Math.round(f*100)}%"></div><div class="floor" style="left:${FLOOR*100}%"></div></div></div>`}).join("");
+  const review=r.items.map((it,i)=>{const got=r.picks[i]===it.ans;
+    return `<details><summary>${got?"Correct":"Missed"}: ${it.q}</summary><p>Your answer: ${it.opts[r.picks[i]]}</p><p>Best answer: ${it.opts[it.ans]}</p><p class="why">${it.why}</p></details>`}).join("");
+  const cert=ok?`<div class="certbox"><h3>Certificate of completion</h3><p class="sub">Enter your name as it should appear.</p>
+      <input id="cname" type="text" placeholder="Your name" value="${S.name.replace(/"/g,"&quot;")}" aria-label="Name for certificate">
+      <div class="cert"><h2>Immunology Laboratory</h2><p>Check-off completed: foundations of innate and adaptive immunity</p>
+      <p class="cname" id="cprint">${S.name||"Learner name"}</p>
+      <p>${new Date().toLocaleDateString()} · ${c.mode==="credit"?"Practice for credit. Reference "+c.cid:"Self-assessment"}</p>
+      <p class="fine">Certificate of completion. This prototype does not issue accredited continuing education credit, and the reference is not checked against any record.</p></div>
+      <button class="btn" data-act="print">Copy certificate and results</button></div>`:"";
+  return `<div class="gate"><div class="banner ${ok?'pass':'fail'}"><h2>${ok?"Passed":"Not yet passed"}</h2><p>Overall ${Math.round(st.overall*100)} percent ${c.mode==="credit"?"on this complete attempt":"across best results per objective"}. Attempt ${c.attempts}.${c.mode==="credit"?" Practice for credit: kept on this page only, not sent anywhere yet.":""}</p></div>
+    <h3 class="sec2">Results by objective</h3>${bars}<p class="sub">The line marks the per-objective floor.</p>
+    <h3 class="sec2">Review this attempt</h3>${review}
+    <div class="ctrl" style="margin:16px 0">${ok?"":`<button class="btn" data-act="retake">${c.mode==="credit"?"Retake the full check-off":"Retake missed objectives"}</button>`}<button class="btn ghost" data-act="view" data-v="learn">Back to lesson</button><button class="btn ghost" data-act="view" data-v="xp">More practice</button></div>${cert}</div>`;
+}
+
+/* ---------- Instructor preview ---------- */
+function instView(){
+  const SAMPLE=[["Sample learner A","Credit",1,"Passed",[100,100,100],"Correct"],["Sample learner B","Credit",3,"Not yet",[67,100,50],"Correct"],["Sample learner C","Credit",2,"Not yet",[100,67,100],"Missed"],["Sample learner D","Credit",1,"Passed",[100,67,100],"Correct"]];
+  const mine=S.chk.log.filter(l=>l.mode==="credit");
+  const pct=(o)=>{const b=S.chk.best[o];return b?Math.round(b.c/b.t*100):null};
+  const st=mine.length?evalStatus():null;
+  const you=mine.length?[["You, this session","Credit",mine.length,st.passed?"Passed":"Not yet",[pct(1),pct(2),pct(3)],S.chk.best[12]&&S.chk.best[12].c===S.chk.best[12].t?"Correct":"Missed"]]:[];
+  const cell=v=>`<td class="heat" style="background:color-mix(in srgb,${v>=66?'var(--tc)':'var(--eosin)'} ${Math.round(v*.35)+8}%,transparent)">${v}%</td>`;
+  return `<div class="gate wide"><h2>Instructor preview</h2><p class="sub">Layout preview. The "You" row is real for this session; the other rows are made-up sample data. Real logging needs a server or an LMS connection.</p>
+   <table class="matrix inst"><thead><tr><th>Learner</th><th>Mode</th><th>Attempts</th><th>Status</th><th>Obj 1</th><th>Obj 2</th><th>Obj 3</th><th>Safety item</th></tr></thead><tbody>
+   ${you.concat(SAMPLE).map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td>${r[4].map(cell).join("")}<td>${r[5]}</td></tr>`).join("")}</tbody></table>
+   <div class="clinic"><b>What an instructor sees.</b> Pass status, attempt count, scores by objective and safety-critical misses. Self-assessment attempts never appear here.</div></div>`;
+}
+
+/* ---------- Render ---------- */
+function render(){
+  saveS();
+  const ids={hub:"nav-hub",learn:"nav-learn",xp:"nav-xp",check:"nav-check",inst:"nav-inst"};
+  Object.keys(ids).forEach(v=>document.getElementById(ids[v]).setAttribute("aria-current",S.view===v?"page":"false"));
+  app.innerHTML=({hub:hub,learn:learnView,xp:practice,check:checkView,inst:instView})[S.view]();
+}
+
+/* ---------- Saved progress (this browser only) ---------- */
+const SAVE_KEY="paa-immuno-progress-v1";
+function saveS(){try{const c=S.chk;localStorage.setItem(SAVE_KEY,JSON.stringify({ans:S.ans,lq:S.lq,sortAns:S.sortAns,sortIdx:S.sortIdx,name:S.name,deep:S.deep,seen:[...S.seen],
+  chk:{mode:c.mode,best:c.best,seen:[...c.seen],attempts:c.attempts,log:c.log,last:c.last,cid:c.cid}}))}catch(e){}}
+function loadS(){try{const d=JSON.parse(localStorage.getItem(SAVE_KEY)||"null");if(!d)return;
+  ["ans","lq","sortAns"].forEach(k=>{if(d[k])S[k]=d[k]});if(typeof d.sortIdx==="number")S.sortIdx=d.sortIdx;if(typeof d.name==="string")S.name=d.name;S.deep=!!d.deep;
+  if(Array.isArray(d.seen))S.seen=new Set(d.seen);
+  const k=d.chk||{},c=S.chk;if(k.mode)c.mode=k.mode;if(k.best)c.best=k.best;if(Array.isArray(k.seen))c.seen=new Set(k.seen);c.attempts=k.attempts||0;c.log=k.log||[];c.cid=k.cid||null;
+  if(k.last&&k.last.items){c.last=k.last;c.phase="result"}}catch(e){}}
+loadS();
+
+/* ---------- Events ---------- */
+document.addEventListener("input",e=>{
+  if(e.target.id==="cname"){S.name=e.target.value;const p=document.getElementById("cprint");if(p)p.textContent=S.name||"Learner name"}
+});
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-act]");if(!b)return;
+  const a=b.dataset.act,c=S.chk;
+  if(a==="print"){const st=c.last.st,src=c.mode==="credit"?c.last.res:c.best;
+    const t=["Immunology Laboratory: check-off completed (foundations of innate and adaptive immunity)","Learner: "+(S.name||"(name not entered)"),"Date: "+new Date().toLocaleDateString(),
+      "Mode: "+(c.mode==="credit"?"Practice for credit, reference "+c.cid:"Self-assessment"),"Attempts: "+c.attempts,"Overall: "+Math.round(st.overall*100)+"%",
+      ...Object.keys(OBJ).map(o=>"  "+OBJ[o].t+": "+(src[o]?src[o].c+" of "+src[o].t:"not attempted")),"Not accredited continuing education credit."].join("\n");
+    const done=ok=>{b.textContent=ok?"Copied":"Copy failed: select the text instead"};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>done(true),()=>done(false));else done(false);return}
+  if(a==="view"){S.view=b.dataset.v}
+  else if(a==="deep"){S.deep=!S.deep}
+  else if(a==="lpage"){S.lp=+b.dataset.i}
+  else if(a==="lq"){S.lq["l1-"+S.lp]=+b.dataset.i}
+  else if(a==="prac"){S.prac=b.dataset.p}
+  else if(a==="sort"){S.sortAns[S.sortIdx]=b.dataset.v}
+  else if(a==="sortnext"){S.sortIdx++}
+  else if(a==="sortreset"){S.sortIdx=0;S.sortAns={}}
+  else if(a==="filter"){S.filter=b.dataset.f}
+  else if(a==="pick"){S.sel=b.dataset.id;S.seen.add(S.sel);S.tab="profile";S.step=0}
+  else if(a==="tab"){S.tab=b.dataset.t}
+  else if(a==="step"){S.step=+b.dataset.i}
+  else if(a==="ans"){S.ans[S.sel]=+b.dataset.i}
+  else if(a==="mode"){c.mode=b.dataset.m}
+  else if(a==="start"){startAttempt(Object.keys(OBJ).map(Number))}
+  else if(a==="cpick"){c.picks[c.idx]=+b.dataset.i}
+  else if(a==="cnav"){c.idx+=+b.dataset.d}
+  else if(a==="submit"){submitAttempt()}
+  else if(a==="retake"){startAttempt(c.mode==="credit"?Object.keys(OBJ).map(Number):retakeSet(c.last.st))}
+  render();
+  if(a==="pick"){const p=document.querySelector(".panel");if(p&&window.innerWidth<=980)p.scrollIntoView({behavior:"smooth",block:"start"})}
+});
+render();
+</script>
+
+</body>
+</html>

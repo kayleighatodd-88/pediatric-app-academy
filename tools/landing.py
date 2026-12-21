@@ -45,6 +45,20 @@ LABS = [
       foot="Texas Center for Pediatric and Congenital Heart Disease · APP education · Educational simulation only. Model tracings are schematic and not for clinical interpretation."),
 ]
 
+# Single-page labs that live in this repo under labs/<folder>/ (no separate landing page).
+# The Rounding Simulator's AI coaching, voices and saved history only run inside claude.ai,
+# so it is kept here as source and is not listed on the hub (hub=False).
+MORE = [
+ dict(folder="chest-tube", title="Chest Tube Management Simulator", hub=True,
+      card="Chest cut-away with a wet suction, wet seal drainage unit and wall regulator: set up, assess, troubleshoot, strip and remove."),
+ dict(folder="micro-stewardship", title="Microbiology and Antimicrobial Stewardship Lab", hub=True,
+      card="Reading the micro lab, susceptibility reports, choosing an antibiotic, and stewardship cases with a preceptor check-off."),
+ dict(folder="immunology", title="Immunology Lab", hub=True,
+      card="The immune cells and what they do, innate versus adaptive immunity, and which immune defects lead to which infections."),
+ dict(folder="rounding-simulator", title="Rounding Simulator", hub=False,
+      card="Pre-round on a patient and present on rounds, with RIME-framed coaching feedback. Runs in claude.ai."),
+]
+
 def mark(legs, blip, size=36):
     return (f'<svg width="{size}" height="{size}" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 42 L24 6 L40 42" fill="none" stroke="{legs}" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>'
             f'<path d="M12.5 30 H19.5 L21.75 24 L25 36 L27.25 30 H35.5" fill="none" stroke="{blip}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>')
@@ -147,11 +161,16 @@ def hub():
         modes = ''.join(f'<li><a href="{base}{h}"><span class="n">0{i+1}</span><span>{html.escape(n)}</span><span class="ar" aria-hidden="true">→</span></a></li>' for i, (n, h, _) in enumerate(L['modes']))
         cards += (f'<article class="lab"><div class="hd"><span class="code">{L["code"]}</span><h3><a href="{base}">{html.escape(L["title"])}</a></h3>'
                   f'<p>{html.escape(L["card"])}</p></div><ul>{modes}</ul></article>')
+    more = ''.join(f'<article class="lab"><div class="hd"><h3><a href="{HUB}labs/{M["folder"]}/">{html.escape(M["title"])}</a></h3>'
+                   f'<p>{html.escape(M["card"])}</p></div><ul><li><a href="{HUB}labs/{M["folder"]}/"><span class="n"></span><span>Open the lab</span><span class="ar" aria-hidden="true">→</span></a></li></ul></article>'
+                   for M in MORE if M['hub'])
     body = (mast(program=False)
       + '<main class="wrap"><section class="hubhero"><div><h1>Pediatric APP Academy</h1><p class="lede">Orientation, simulation and competency for acute care pediatric APPs. Each lab has a Teach mode for the classroom, a self-paced mode for practice, and an assessment.</p></div>'
       + f'<aside class="pearl"><b>Start with Teach, practice on your own, then check off with your preceptor.</b><span>{len(LABS)} CICU labs · {sum(len(L["modes"]) for L in LABS)} modes</span></aside></section>'
       + '<section aria-labelledby="cicu"><div class="track"><h2 id="cicu">CICU Academy</h2><p>Pediatric cardiac ICU simulators</p></div>'
-      + f'<div class="labs">{cards}</div></section></main>'
+      + f'<div class="labs">{cards}</div></section>'
+      + '<section aria-labelledby="more"><div class="track"><h2 id="more">More Academy labs</h2><p>Bedside skills and foundational sciences</p></div>'
+      + f'<div class="labs">{more}</div></section></main>'
       + '<footer><div class="wrap"><p>Educational simulations only. Not connected to any medical device and not a substitute for manufacturer instructions, local policy, supervision or clinical judgment.</p></div></footer>')
     return page('Pediatric APP Academy', 'Orientation, simulation and competency for acute care pediatric APPs.', body)
 
