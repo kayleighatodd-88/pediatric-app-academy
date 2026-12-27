@@ -1589,7 +1589,7 @@ function cardiacComparisonView(){
     <h3>${label}</h3>
     ${[['normal','Normal',`Normal cardiac silhouette for the synthetic newborn`],
        ['enlarged','Cardiomegaly',finding]].map(([key,caption,description])=>{
-      const url=`radiograph-studio/assets/cardiac-comparison/${key}-${view}.png`;
+      const url=`../radiograph-studio/assets/cardiac-comparison/${key}-${view}.png`;
       return `<figure>
         <figcaption>${caption}</figcaption>
         <a class="filmbox" href="${url}" target="_blank" rel="noopener" aria-label="Open full-size ${caption} ${view} image">
@@ -1907,7 +1907,7 @@ const PAIRED_DEVICE_KEYS=['ett','uvc','uac','ngt'];
 
 function pairedDeviceView(selected){
   const films=NEWBORN_PAIR.map(({key,label,image,devices})=>{
-    const url='radiograph-studio/'+image;
+    const url='../radiograph-studio/'+image;
     const trace=devices[selected];
     const alt=label+' synthetic neonatal film with ETT, UVC, UAC and NG tube'+(trace?' and highlighted '+PLACEMENT_DEVICES[selected].button:'');
     return `<figure>

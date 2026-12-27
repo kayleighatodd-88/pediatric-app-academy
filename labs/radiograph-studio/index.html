@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Radiograph Studio · Pediatric APP Academy</title>
+<meta name="description" content="Faculty tool for building synthetic pediatric radiographs with editable lines and tubes for teaching.">
+<meta name="theme-color" content="#232A30">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 width='36' height='36' viewBox='0 0 48 48'><path d='M8 42 L24 6 L40 42' fill='none' stroke='%23232A30' stroke-width='4.5' stroke-linejoin='round' stroke-linecap='round'/><path d='M12.5 30 H19.5 L21.75 24 L25 36 L27.25 30 H35.5' fill='none' stroke='%23A57A00' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'/></svg>">
+<meta name="robots" content="noindex">
+  <link rel="stylesheet" href="studio.css">
+  <script src="studio.js" defer></script>
+</head>
+<body>
+  <a class="paa-skip" href="#app">Skip to content</a>
+<header class="paa-mast"><div class="paa-mast-in"><a class="paa-home" href="https://kayleighatodd-88.github.io/pediatric-app-academy/" aria-label="Pediatric APP Academy home"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 42 L24 6 L40 42" fill="none" stroke="#F4F5F6" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M12.5 30 H19.5 L21.75 24 L25 36 L27.25 30 H35.5" fill="none" stroke="#F2C230" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg><span class="t"><small>The Pediatric</small><b>APP Academy</b></span></a><span class="paa-lab">Radiograph Studio</span></div></header>
+  <div class="topbar">
+    <div class="brand"><h1>Radiograph Studio</h1><p>Build synthetic pediatric films with editable lines and tubes. A faculty tool, not a learner lab.</p></div>
+    <div class="header-actions">
+      <button id="four-device-test" type="button" class="secondary">Load four-device test</button>
+      <button id="lateral-device-test" type="button" class="secondary">Load lateral schematic</button>
+      <button id="export" class="primary" type="button" disabled>Export PNG</button>
+    </div>
+  </div>
+  <main class="studio" id="app" tabindex="-1">
+    <section class="panel case-panel" aria-labelledby="case-title">
+      <div class="section-head"><h2 id="case-title">Case</h2><button class="quiet" type="button" id="example">Load example</button></div>
+      <form id="case-form">
+        <label for="diagnosis">Diagnosis or teaching topic</label>
+        <input id="diagnosis" name="diagnosis" maxlength="100" placeholder="e.g. Ventricular septal defect">
+        <div class="field-pair">
+          <div><label for="age">Age</label><input id="age" name="age" required maxlength="40" placeholder="e.g. 2 weeks"></div>
+          <div><label for="view">View</label><select id="view" name="view"><option>AP supine</option><option>AP upright</option><option>PA upright</option><option>Lateral</option></select></div>
+        </div>
+        <label for="field">Field of view</label>
+        <select id="field" name="field"><option value="full">Chest, abdomen and pelvis</option><option value="chest">Chest only</option></select>
+        <label for="findings">Visible findings</label>
+        <textarea id="findings" name="findings" rows="3" maxlength="650" placeholder="e.g. Increased bilateral pulmonary vascular markings"></textarea>
+        <label for="severity">Severity of visible findings</label>
+        <select id="severity" name="severity"><option value="">Unspecified</option><option>Mild</option><option>Moderate</option><option>Severe</option></select>
+        <label for="context">Teaching context <span class="muted">optional</span></label>
+        <textarea id="context" name="context" rows="2" maxlength="650" placeholder="Add age-specific anatomy, positioning, or a brief fictional scenario"></textarea>
+        <div class="form-actions">
+          <button class="primary" id="generate" type="submit" disabled>Generate base film</button>
+          <button class="secondary" id="copy-prompt" type="button">Copy image prompt</button>
+        </div>
+        <p id="generator-status" class="muted small" role="status"></p>
+      </form>
+    </section>
+
+    <section class="panel canvas-panel" aria-labelledby="canvas-title">
+      <div class="section-head">
+        <div><h2 id="canvas-title">Film preview</h2><p id="film-description" class="muted small">Loading the neonatal example</p></div>
+        <label class="file-button">Import synthetic base<input id="import" aria-label="Import synthetic base" type="file" accept="image/png,image/jpeg,image/webp"></label>
+      </div>
+      <div class="landmark-toolbar">
+        <button id="mark-landmarks" class="secondary" type="button" aria-pressed="false" aria-controls="landmark-controls" disabled>Mark landmarks</button>
+        <div id="landmark-controls" hidden>
+          <label for="landmark-picker">Landmark to place</label>
+          <select id="landmark-picker"></select>
+          <p class="muted small" id="landmark-help"></p>
+        </div>
+      </div>
+      <div class="viewport" id="viewport">
+        <p id="no-film">Import a synthetic film to begin.</p>
+        <div class="film-frame" id="film-frame" hidden>
+          <canvas id="film" aria-label="Synthetic radiograph with editable device overlays"></canvas>
+          <div id="handles" class="handles" aria-label="Device path control points"></div>
+        </div>
+      </div>
+      <div class="preview-foot">
+        <p id="canvas-status" class="muted small" role="status"></p>
+        <span class="watermark-note">SYNTHETIC - FOR EDUCATION ONLY</span>
+      </div>
+    </section>
+
+    <section class="panel devices-panel" aria-labelledby="devices-title">
+      <div class="section-head"><h2 id="devices-title">Lines &amp; tubes</h2></div>
+      <div class="add-device">
+        <label class="sr-only" for="new-device">Device type</label>
+        <select id="new-device"><option value="ett">Endotracheal tube</option><option value="uvc">Umbilical venous catheter</option><option value="uac">Umbilical arterial catheter</option><option value="ng">Nasogastric tube</option><option value="nj">Nasojejunal tube</option></select>
+        <button id="add-device" type="button" class="secondary">Add</button>
+      </div>
+      <p id="device-requirements" class="muted small" role="status"></p>
+      <ul id="device-list" class="device-list" aria-label="Devices on film"></ul>
+      <div id="device-editor" hidden>
+        <label for="placement">Course preset</label>
+        <select id="placement"></select>
+        <p id="placement-note" class="muted small"></p>
+        <label for="tip-note">Case-specific tip description</label>
+        <input id="tip-note" maxlength="160" placeholder="Describe the intended tip">
+        <div class="device-actions">
+          <button id="adjust" type="button" class="secondary" aria-pressed="false">Adjust path</button>
+          <button id="remove" type="button" class="quiet">Remove</button>
+        </div>
+        <p class="muted small" id="edit-help" hidden>Drag the dots to align the course. The square marks the tip. Arrow keys move a focused point.</p>
+      </div>
+      <details class="review-panel"><summary>Before teaching</summary>
+        <ul>
+          <li>Check the film against the age, projection, and requested findings.</li>
+          <li>Trace each device across the anatomy and check its distal tip.</li>
+          <li>Review the image for spurious findings, text, or hardware.</li>
+        </ul>
+        <button id="export-notes" type="button" class="secondary">Export case notes</button>
+      </details>
+    </section>
+  </main>
+  <footer class="paa-foot"><div class="in"><p>Texas Center for Pediatric and Congenital Heart Disease · APP education. Films are synthetic and are not diagnostic images. Device paths are drawing approximations. Use fictional or de-identified case details only.</p><p>Part of the <a href="https://kayleighatodd-88.github.io/pediatric-app-academy/">Pediatric APP Academy</a>. Educational simulation only; patients are fictional.</p></div></footer>
+</body>
+</html>

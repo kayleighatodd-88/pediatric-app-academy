@@ -61,6 +61,9 @@ MORE = [
       card="Place, rotate and tilt the probe to find the standard pediatric cardiac views, and see where pericardial fluid collects. Schematic drawings, awaiting clinical review."),
  dict(folder="va-ecmo", title="Pediatric Cardiac VA-ECMO", hub=True,
       card="Trace the circuit, compare cannulation patterns, connect flow to congenital anatomy, and practice recognizing and escalating a change."),
+ # Faculty authoring tool, linked from the Radiology Review.
+ dict(folder="radiograph-studio", title="Radiograph Studio", hub=False,
+      card="Build synthetic pediatric films with editable lines and tubes, then export them for teaching."),
  # Answer key for the Chest Radiograph and Lines Lab cases, so it is for faculty and is not listed.
  dict(folder="radiology-review", title="Pediatric Radiology Review", hub=False,
       card="Nine imaging cases with answers beside published radiographs, for faculty and radiology review."),
