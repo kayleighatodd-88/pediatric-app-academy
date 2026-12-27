@@ -190,9 +190,15 @@ LIBRARY = [("cicu-waveform-lab","Cardiac"),("temporary-pacing-lab","Cardiac"),("
 STUDENT_PATH = [("cicu-waveform-lab",1),("pediatric-ekg-lab",0),("cicu-ventilation-lab",1),("cicu-tpn-lab",1)]
 PRACTICE_PATH = [("temporary-pacing-lab",2),("cicu-waveform-lab",2),("cicu-ventilation-lab",2),("cicu-tpn-lab",2),("pediatric-ekg-lab",2)]
 
-# Labs without a public link yet: listed on the hub as "Link coming". The EKG lab's repo is private
-# until its clinical sign-off (see REVIEW.md there). Remove it here once its site is published.
-COMING = {"pediatric-ekg-lab"}
+# Labs without a public link yet: listed on the hub as "Link coming".
+COMING = set()
+
+# Labs whose own repo is private: their public copy is served from this repo at labs/<folder>/.
+# The private repo stays the source. Copy its lab.html here after each change.
+HERE = {"pediatric-ekg-lab": "ekg"}
+
+def base_url(repo):
+    return f'{HUB}labs/{HERE[repo]}/' if repo in HERE else f'{GH}{repo}/'
 
 def header():
     return (f'<header><div class="wrap"><a class="name" href="{HUB}">Pediatric APP Academy</a>'
@@ -216,7 +222,7 @@ def hub():
             cards += (f'<article class="card"><div class="soon">Link coming</div><h3>{html.escape(L["title"])}</h3><p class="sys">{system}</p>'
                       f'<p class="desc">{html.escape(L["card"].replace(chr(8211), "-"))}</p></article>')
             continue
-        base = GH + key + '/' if key in by else f'{HUB}labs/{key}/'
+        base = base_url(key) if key in by else f'{HUB}labs/{key}/'
         modes = ''.join(f'<a href="{base}{h}">{html.escape(n)}</a>' for n, h, _ in L['modes']) if key in by else f'<a href="{base}">Open the lab</a>'
         cards += (f'<article class="card"><a href="{base}" tabindex="-1" aria-hidden="true">{shot(*SHOTS[key], "thumb")}</a>'
                   f'<h3><a href="{base}">{html.escape(L["title"])}</a></h3><p class="sys">{system}</p>'
@@ -225,7 +231,7 @@ def hub():
               '<p class="desc">Pre-round on a patient, present on rounds and get coaching feedback.</p></article>')
     def steps(path):
         return ''.join(f'<li><span class="wait">{html.escape(by[r]["title"])} <span>Link coming</span></span></li>' if r in COMING else
-                       f'<li><a href="{GH}{r}/{by[r]["modes"][i][1]}">{html.escape(by[r]["title"])} <span>{html.escape(by[r]["modes"][i][0])}</span></a></li>' for r, i in path)
+                       f'<li><a href="{base_url(r)}{by[r]["modes"][i][1]}">{html.escape(by[r]["title"])} <span>{html.escape(by[r]["modes"][i][0])}</span></a></li>' for r, i in path)
     body = (header() + '<main>'
       + '<div class="wrap hero"><div><h1>Practice pediatric acute care before the bedside</h1>'
       + '<p class="lede">Simulation and orientation for APP students and practicing APPs.</p>'
@@ -245,6 +251,8 @@ def main(root):
     (R/'pediatric-app-academy'/'index.html').write_text(hub(), encoding='utf-8'); print('hub')
     for L in LABS:
         (R/L['repo']/'index.html').write_text(lab_page(L), encoding='utf-8'); print('landing', L['repo'])
+        if L['repo'] in HERE:
+            (R/'pediatric-app-academy'/'labs'/HERE[L['repo']]/'index.html').write_text(lab_page(L), encoding='utf-8')
 
 if __name__ == '__main__':
     main(sys.argv[1] if len(sys.argv) > 1 else '..')

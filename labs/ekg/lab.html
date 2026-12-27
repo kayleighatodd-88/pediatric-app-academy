@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>Pediatric EKG Lab · Pediatric APP Academy</title>
+<style>
+:root{
+  --paper:#F4F5F6; --surface:#FFFFFF; --sunken:#E9ECEE; --ink:#0B1726; --muted:#5A646C; --line:#DADFE3;
+  --action:#0B1726; --on-action:#FFFFFF; --tint:#E6E9EC; --deep:#0B1726; --deep-ink:#F4F5F6; --deep-muted:#AEB8C1;
+  --hl:#6FD0BF; --hl-deep:#0F6E63; --good:#2A7347; --goodbg:#E5F1E9; --warn:#9A5F00; --bad:#B3261E; --badbg:#FCEDEB;
+  --sans:"Instrument Sans","Segoe UI","Helvetica Neue",Arial,sans-serif;
+  color-scheme:light;
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.5;font-variant-numeric:tabular-nums}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--hl-deep);outline-offset:2px}
+h1,h2,h3,h4{letter-spacing:-.01em;line-height:1.2}
+h2{font-size:22px;margin:0 0 6px}
+h3{font-size:18px;margin:0 0 6px}
+h4{font-size:16px;margin:0 0 4px}
+p{margin:0 0 10px}
+.muted{color:var(--muted)}
+.small{font-size:14px}
+
+/* header */
+.top{background:var(--deep);border-bottom:3px solid var(--hl);color:var(--deep-ink);padding:12px 20px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between}
+.paa-hdr{display:flex;align-items:center;gap:14px;min-width:0}
+.paa-home{display:inline-flex;align-items:center;gap:10px;color:var(--deep-ink);text-decoration:none;padding:4px 16px 4px 0;border-right:1px solid rgba(244,245,246,.22);flex:none;line-height:1}
+.paa-home svg{width:32px;height:32px;flex:none}
+.paa-home .t{display:flex;flex-direction:column}
+.paa-home small{font-size:12px;font-weight:500;color:var(--deep-muted)}
+.paa-home b{font-size:16px;font-weight:800;margin-top:2px}
+.paa-home:hover b{text-decoration:underline;text-decoration-color:var(--hl);text-decoration-thickness:2px;text-underline-offset:3px}
+.top h1{margin:0;font-size:22px;font-weight:800}
+.top .sub{margin:2px 0 0;font-size:14px;color:var(--deep-muted)}
+.toolnav{display:flex;gap:6px;flex-wrap:wrap}
+.toolnav button{background:transparent;border:1px solid rgba(244,245,246,.35);color:var(--deep-ink);border-radius:8px;padding:8px 16px;font-weight:700;font-size:15px}
+.toolnav button:hover{border-color:var(--hl)}
+.toolnav button[aria-current]{background:var(--hl);border-color:var(--hl);color:var(--ink)}
+@media (max-width:640px){.paa-home .t{display:none}.paa-home{padding-right:10px}.top h1{font-size:19px}}
+
+/* layout */
+.wrap{max-width:1360px;margin:0 auto;padding:18px 18px 40px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+.stack{display:grid;gap:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grow{flex:1}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
+.cols.even{grid-template-columns:1fr 1fr}
+.cols.body{grid-template-columns:minmax(300px,460px) minmax(0,1fr)}
+@media (max-width:980px){.cols,.cols.even,.cols.body{grid-template-columns:minmax(0,1fr)}}
+
+.intro{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 24px;align-items:start;border-left:5px solid var(--hl)}
+.intro p{color:var(--muted);margin:0}
+@media (max-width:760px){.intro{grid-template-columns:1fr}}
+details.obj summary{cursor:pointer;font-weight:700}
+details.obj ul{margin:8px 0 0;padding-left:20px}
+details.obj li{margin:4px 0}
+
+/* sub navigation */
+.subnav{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 0}
+.subnav button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 16px;font-weight:700;font-size:15px;display:inline-flex;gap:8px;align-items:center}
+.subnav button .n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--tint);font-size:13px}
+.subnav button[aria-selected="true"]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.subnav button[aria-selected="true"] .n{background:var(--hl);color:var(--ink)}
+
+/* buttons and controls */
+.btn{background:var(--action);color:var(--on-action);border:1px solid var(--action);border-radius:8px;padding:9px 16px;font-weight:700;font-size:15px}
+.btn:hover{filter:brightness(1.15)}
+.btn.sec{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.btn.sec:hover{border-color:var(--ink);filter:none}
+.btn.hl{background:var(--hl);border-color:var(--hl);color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default;filter:none}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:transparent;padding:7px 12px;font-size:14px;font-weight:700;color:var(--muted)}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.ctl{display:grid;gap:4px}
+.ctl>span{font-size:14px;font-weight:700;color:var(--muted)}
+select{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--surface);font-weight:700;max-width:100%}
+input[type=range]{accent-color:var(--hl-deep);width:180px}
+.toggle{display:inline-flex;gap:8px;align-items:center;font-size:15px;font-weight:600}
+.toggle input{width:18px;height:18px;accent-color:var(--hl-deep)}
+
+/* callouts */
+.callout{border-radius:8px;padding:12px 14px;background:var(--sunken);font-size:15px}
+.callout.warn{background:#FFF6DA;border-left:4px solid var(--hl-deep)}
+.callout.safety{background:var(--badbg);border-left:4px solid var(--bad)}
+.callout.good{background:var(--goodbg);border-left:4px solid var(--good)}
+.callout b{display:block;margin-bottom:2px}
+.chip{display:inline-block;border-radius:999px;background:var(--tint);padding:3px 10px;font-size:13px;font-weight:700}
+
+/* ECG */
+.ecg-card{padding:0;overflow:hidden}
+.ecg-tools{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:end;padding:14px 18px;border-bottom:1px solid var(--line)}
+.ecgwrap{position:relative;background:#FFF6F4;line-height:0}
+.ecgwrap canvas{display:block;width:100%}
+.ecgwrap canvas.ov{position:absolute;inset:0;height:100%;touch-action:none}
+.ecgwrap.calipers canvas.ov{cursor:crosshair}
+.ecg-foot{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:space-between;padding:10px 18px;font-size:14px;color:var(--muted);border-top:1px solid var(--line)}
+.nums{display:flex;gap:18px;flex-wrap:wrap}
+.nums div{display:grid;line-height:1.15}
+.nums b{font-size:22px}
+.nums span{font-size:13px;color:var(--muted)}
+
+/* steppers */
+.steps{display:grid;grid-template-columns:220px minmax(0,1fr);gap:14px}
+@media (max-width:700px){.steps{grid-template-columns:1fr}}
+.steplist{display:grid;gap:4px;align-content:start;margin:0;padding:0;list-style:none}
+.steplist button{width:100%;text-align:left;border:1px solid transparent;background:transparent;border-radius:8px;padding:8px 10px;font-size:15px;font-weight:600;color:var(--muted);display:flex;gap:10px;align-items:baseline}
+.steplist button .k{font-weight:800;color:var(--hl-deep);min-width:18px}
+.steplist button[aria-current="step"]{background:var(--tint);color:var(--ink);border-color:var(--line)}
+.stepbody{border:1px solid var(--line);border-radius:10px;padding:16px;min-height:190px}
+.stepbody p{color:var(--ink)}
+.stepbody .tip{color:var(--muted);font-size:15px}
+.stepnav{display:flex;justify-content:space-between;gap:8px;margin-top:12px}
+.stepnav .btn{white-space:nowrap}
+@media (max-width:1240px){.cols.body .steps{grid-template-columns:1fr}.cols.body .steplist{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}}
+
+/* box counter */
+.boxsvg{border:1px solid #EBC3BD;border-radius:8px;background:#FFF6F4;display:block;width:100%}
+.res3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.res3 div{background:var(--sunken);border-radius:8px;padding:10px}
+.res3 b{display:block;font-size:20px}
+.res3 span{font-size:13px;color:var(--muted)}
+.waveex{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+@media (max-width:560px){.waveex{grid-template-columns:1fr}}
+.waveex figure{margin:0;border:1px solid var(--line);border-radius:8px;padding:10px}
+.waveex svg{display:block;width:100%;height:auto;background:#FFF6F4;border-radius:6px}
+.waveex figcaption{font-size:14px;color:var(--muted);margin-top:6px}
+.waveex figcaption b{color:var(--ink);display:block}
+
+/* body diagram */
+.bodywrap{position:relative}
+.bodywrap svg{display:block;width:100%;height:auto;max-height:760px;touch-action:manipulation}
+.bodywrap.picking svg{cursor:crosshair}
+svg .lbl{font-family:var(--sans);font-size:11px;fill:var(--muted);paint-order:stroke;stroke:#F1EFEC;stroke-width:3px;stroke-linejoin:round}
+svg .lbl.b{font-weight:700;fill:var(--ink)}
+svg .el text{font-family:var(--sans);font-weight:800;font-size:9.5px;pointer-events:none}
+svg .hlable{opacity:.16;transition:opacity .2s}
+svg .hlable.on{opacity:1}
+svg .pulse{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){svg .pulse{animation:none}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;margin-top:8px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:50%;border:1.5px solid var(--ink);vertical-align:-2px;margin-right:6px}
+
+.tray{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.tray button{border:1.5px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 4px;font-weight:800;font-size:15px;display:flex;gap:6px;justify-content:center;align-items:center}
+.tray button i{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--ink);display:inline-block}
+.tray button[aria-pressed="true"]{border-color:var(--ink);background:var(--hl)}
+.tray button.done{background:var(--goodbg);border-color:var(--good);color:var(--good)}
+.tray button.done::after{content:"✓"}
+.fb{min-height:48px;margin-top:10px;font-size:15px}
+.fb.ok{color:var(--good)}
+.fb.no{color:var(--bad)}
+.progress{height:8px;background:var(--sunken);border-radius:99px;overflow:hidden}
+.progress i{display:block;height:100%;background:var(--hl-deep);width:0;transition:width .3s}
+
+/* axis */
+.axiswrap svg{display:block;width:100%;max-width:460px;height:auto;margin:0 auto;touch-action:none}
+.minis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mini{border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:#FFF6F4}
+.mini .h{display:flex;justify-content:space-between;font-size:14px;font-weight:800}
+.mini .h span{font-weight:600;color:var(--muted);font-size:13px}
+.mini svg{display:block;width:100%;height:56px}
+.qtable{width:100%;border-collapse:collapse;font-size:15px}
+.qtable th,.qtable td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}
+.qtable th{font-size:14px;color:var(--muted)}
+.qtable tr.on td{background:#FFF6DA}
+.readout{font-size:28px;font-weight:800}
+
+/* notes */
+.notes3{display:grid;grid-template-columns:1.1fr 1fr .9fr;gap:16px}
+@media (max-width:980px){.notes3{grid-template-columns:1fr}}
+.notes3 ul{margin:0;padding-left:20px}
+.notes3 li{margin:5px 0}
+.cmp{display:flex;flex-wrap:wrap;gap:6px}
+.cmp button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;font-weight:700;font-size:14px}
+.cmp button:hover{border-color:var(--ink)}
+
+/* questions */
+.answers{display:grid;gap:8px}
+.answer{border:1.5px solid var(--line);background:var(--surface);text-align:left;border-radius:8px;padding:11px 14px;font-size:16px;display:flex;gap:10px}
+.answer .L{font-weight:800;color:var(--muted)}
+.answer:hover:not(:disabled){border-color:var(--ink)}
+.answer:disabled{cursor:default}
+.answer.correct{background:var(--goodbg);border-color:var(--good)}
+.answer.wrong{background:var(--badbg);border-color:var(--bad)}
+.qstem{font-size:19px;font-weight:700;line-height:1.35;margin:4px 0 14px}
+.checkl{display:grid;gap:10px;margin-bottom:12px}
+.checkl .q{font-size:15px;font-weight:700;margin-bottom:4px}
+.cmpres{display:grid;gap:4px;margin-top:8px;font-size:15px}
+.summary li{margin:6px 0}
+
+footer.end{max-width:1360px;margin:0 auto;padding:0 18px 30px;font-size:14px;color:var(--muted)}
+footer.end details{margin-top:8px}
+footer.end a{color:var(--ink)}
+</style>
+<style id="paa-theme">
+/* PAA-THEME:BEGIN — generated by pediatric-app-academy/tools/reskin.py */
+:root{--paper:#FFFFFF;--surface:#FFFFFF;--sunken:#F4F6F8;--panel2:#F8F9FB;--ink:#0B1726;--muted:#52606D;--line:#DDE2E7;--action:#0B1726;--on-action:#FFFFFF;--tint:#EEF1F4;--deep:#FFFFFF;--deep-ink:#0B1726;--deep-muted:#52606D;--hl:#0F6E63;--hl-deep:#0F6E63;--on-hl:#FFFFFF;--good:#2A7347;--goodbg:#E5F1E9;--warn:#9A5F00;--bad:#B3261E;--badbg:#FCEDEB;--sans:"Instrument Sans", "Segoe UI", "Helvetica Neue", Arial, sans-serif;--paa-deep:#FFFFFF;--paa-deep-ink:#0B1726;--paa-deep-muted:#52606D;--paa-hl:#0F6E63;--paa-hl-deep:#0F6E63;--paa-on-hl:#FFFFFF;--paa-ink:#0B1726;--paa-line:#DDE2E7;--paa-action:#0B1726;--paa-on-action:#FFFFFF;}
+/* --- Academy chrome --- */
+body{font-family:"Instrument Sans", "Segoe UI", "Helvetica Neue", Arial, sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3,h4{font-family:"Instrument Sans", "Segoe UI", "Helvetica Neue", Arial, sans-serif;letter-spacing:-.01em}
+.top,.topbar{background:var(--paa-deep)!important;border-bottom:1px solid var(--paa-line)!important;color:var(--paa-deep-ink)!important}
+:is(.top,.topbar) :is(h1,h2,p,span,small,label,a,button,select,b,strong,div){color:var(--paa-deep-ink)!important}
+:is(.top,.topbar) :is(a,button,select){background-color:transparent!important;border-color:var(--paa-line)!important}
+.top h1,.topbar h1,.brand h1{font-family:"Instrument Sans", "Segoe UI", "Helvetica Neue", Arial, sans-serif!important;font-weight:600}
+.paa-home{display:inline-flex;align-items:center;color:var(--paa-deep-ink)!important;border:0;text-decoration:none;padding:4px 16px 4px 0;margin-right:4px;border-right:1px solid var(--paa-line)!important;flex:none;line-height:1.2}
+.paa-home b{font-size:15px;font-weight:700}
+.paa-home:hover b{text-decoration:underline;text-underline-offset:3px}
+.paa-hdr{display:flex;align-items:center;gap:14px;min-width:0}
+.toolnav a,.toolnav span,.top nav a,.sibs a{border-radius:6px!important}
+.toolnav a:hover,.top nav a:hover{border-color:var(--paa-hl)!important}
+:is(.top,.topbar) .toolnav button[aria-current],:is(.top,.topbar) .toolnav button[aria-pressed=true],:is(.top,.topbar) .toolnav button[aria-selected=true],.toolnav span[aria-current],.toolnav a[aria-current],.top nav a[aria-current=page],.toolnav button[aria-current],.toolnav button[aria-pressed=true],.toolnav button[aria-selected=true],.sibs a[aria-current="page"]{background-color:var(--paa-hl)!important;color:var(--paa-on-hl)!important;border-color:var(--paa-hl)!important;opacity:1}
+.brand>svg{display:none}
+:focus-visible{outline-color:var(--paa-action)}
+@media (max-width:640px){.paa-hdr{flex-direction:column!important;align-items:flex-start!important;gap:4px!important}.paa-hdr>*{max-width:100%!important;min-width:0}.paa-home{padding:0!important;border:0!important}.paa-home b{font-size:13px}}
+
+/* PAA-THEME:END */
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="paa-hdr">
+    <!--paa-home--><a class="paa-home" href="https://kayleighatodd-88.github.io/pediatric-app-academy/" aria-label="Pediatric APP Academy home"><b>Pediatric APP Academy</b></a><!--/paa-home-->
+    <div><h1>Pediatric EKG Lab</h1><p class="sub">Electrode placement, axis and rhythm recognition</p></div>
+  </div>
+  <nav class="toolnav" aria-label="Lab mode">
+    <button data-mode="teach" aria-current="page">Teach</button>
+    <button data-mode="practice">Practice</button>
+    <button data-mode="assess">Knowledge check</button>
+  </nav>
+</header>
+
+<main class="wrap stack">
+
+<!-- ================= TEACH ================= -->
+<section id="mode-teach" class="stack" aria-labelledby="teachH">
+  <div class="card intro">
+    <div><h2 id="teachH">Teach: worked examples</h2><p>Four short lessons. Work through them in order the first time, then jump to whatever you need.</p></div>
+    <details class="obj"><summary>What you'll be able to do</summary><ul>
+      <li>Place all 10 electrodes of a pediatric 12-lead from bony landmarks</li>
+      <li>Read any tracing in the same order, every time</li>
+      <li>Estimate the QRS axis from leads I and aVF and judge it for age</li>
+      <li>Recognize PALS and post-op CHD rhythms and name the next step</li>
+    </ul></details>
+  </div>
+  <div class="subnav" role="tablist" aria-label="Teach lessons" data-group="teach">
+    <button role="tab" data-panel="t-read" aria-selected="true"><span class="n">1</span>Read a tracing</button>
+    <button role="tab" data-panel="t-place" aria-selected="false"><span class="n">2</span>Place the electrodes</button>
+    <button role="tab" data-panel="t-axis" aria-selected="false"><span class="n">3</span>Find the axis</button>
+    <button role="tab" data-panel="t-lib" aria-selected="false"><span class="n">4</span>Rhythm library</button>
+  </div>
+
+  <!-- T1 read -->
+  <div id="t-read" role="tabpanel" class="stack">
+    <div class="cols">
+      <div class="card">
+        <h3>Read in the same order every time</h3>
+        <p class="muted small">Pediatric reference ranges change with age. Check every number against an age-specific table.</p>
+        <div class="steps">
+          <ol class="steplist" id="readSteps"></ol>
+          <div><div class="stepbody" id="readBody" aria-live="polite"></div>
+            <div class="stepnav"><button class="btn sec" id="readPrev">← Previous</button><button class="btn" id="readNext">Next step →</button></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Count the boxes between R waves</h3>
+        <p class="muted small">At 25 mm/s, one small box is 0.04 s and one large box is 0.20 s. These shortcuts only work for a regular rhythm.</p>
+        <label class="small" for="boxN"><b>Small boxes between two R waves: <span id="boxNv">18</span></b></label>
+        <input id="boxN" type="range" min="5" max="40" value="18" style="width:100%">
+        <svg id="boxSvg" class="boxsvg" viewBox="0 0 800 150" role="img" aria-label="ECG paper showing the measured R to R interval"></svg>
+        <div class="res3"><div><b id="boxR1">83 bpm</b><span>1500 ÷ small boxes</span></div><div><b id="boxR2">83 bpm</b><span>300 ÷ large boxes</span></div><div><b id="boxR3">0.72 s</b><span>R–R interval</span></div></div>
+        <div class="waveex">
+          <figure><svg viewBox="0 0 300 90" role="img" aria-label="Complex with a small Q wave before the R wave"><g id="exQ"></g></svg><figcaption><b>Q wave</b>First negative deflection before the R wave. Judge by depth, width, lead and age.</figcaption></figure>
+          <figure><svg viewBox="0 0 300 90" role="img" aria-label="Complex with a slurred delta wave upstroke"><g id="exD"></g></svg><figcaption><b>Delta wave</b>Slurred QRS upstroke from pre-excitation. Look for a short PR and wide QRS with it.</figcaption></figure>
+        </div>
+      </div>
+    </div>
+    <div class="card ecg-card" id="ecgReadCard"></div>
+  </div>
+
+  <!-- T2 placement -->
+  <div id="t-place" role="tabpanel" class="stack" hidden>
+    <div class="cols body">
+      <div class="card"><div class="bodywrap" id="bodyTeach"></div>
+        <div class="legend" aria-label="Limb electrode colors (AHA)"><span><i style="background:#fff"></i>RA white</span><span><i style="background:#0B1726"></i>LA black</span><span><i style="background:#2E8B57"></i>RL green</span><span><i style="background:#D33A2C"></i>LL red</span></div>
+      </div>
+      <div class="stack">
+        <div class="card">
+          <h3>Find the landmarks, then place</h3>
+          <div class="steps">
+            <ol class="steplist" id="placeSteps"></ol>
+            <div><div class="stepbody" id="placeBody" aria-live="polite"></div>
+              <div class="stepnav"><button class="btn sec" id="placePrev">← Previous</button><button class="btn" id="placeNext">Next step →</button></div></div>
+          </div>
+          <div class="row" style="margin-top:12px"><label class="toggle"><input type="checkbox" id="v4rTeach"> Show right-sided V4R</label></div>
+        </div>
+        <div class="callout warn"><b>Common placement errors</b>
+          <ul style="margin:4px 0 0;padding-left:20px">
+            <li>V1 and V2 placed too high (2nd or 3rd space) change the R-wave pattern in V1–V2.</li>
+            <li>V5 and V6 slid up into the axilla instead of staying level with V4.</li>
+            <li>Arm leads reversed (RA and LA): lead I flips, so P, QRS and T all invert in lead I.</li>
+          </ul></div>
+        <div class="callout"><b>Getting a clean tracing</b>Patient still and flat if possible, arms relaxed, legs uncrossed. Dry skin, alcohol wipe if oily, trim hair, avoid bony prominences and wounds. Use local policy for modified limb placement in infants. After cardiac surgery, dressings, chest tubes and pacing wires may force modified chest positions: note any modification on the tracing so it isn't read as a new change.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- T3 axis -->
+  <div id="t-axis" role="tabpanel" class="stack" hidden>
+    <div class="cols">
+      <div class="card">
+        <div class="row" style="justify-content:space-between;align-items:start">
+          <div><h3>The hexaxial reference system</h3><p class="muted small">Drag the yellow handle (or focus it and use arrow keys). Each limb lead "sees" the vector along its own line.</p></div>
+          <div class="ctl"><span>Patient age</span><select id="ageSel"></select></div>
+        </div>
+        <div class="axiswrap" id="axisTeach"></div>
+        <p class="small muted" style="margin-top:8px">Yellow band: normal QRS axis range for the selected age (Park, <i>Pediatric Cardiology for Practitioners</i>). Confirm against your unit's reference.</p>
+      </div>
+      <div class="stack">
+        <div class="card">
+          <div class="row" style="justify-content:space-between"><div><span class="muted small">QRS axis</span><div class="readout" id="axRead">+60°</div></div><div style="text-align:right"><span class="muted small">Quadrant</span><div style="font-weight:800;font-size:18px" id="axQuad">Normal</div></div></div>
+          <p class="small" id="axIso" style="margin-top:6px"></p>
+          <div class="minis" id="axMinis"></div>
+        </div>
+        <div class="card">
+          <h4>Quick method: leads I and aVF</h4>
+          <table class="qtable"><thead><tr><th>Lead I</th><th>aVF</th><th>Quadrant</th></tr></thead><tbody id="qBody"></tbody></table>
+          <p class="small" style="margin-top:10px">Then refine: the lead where the QRS is most isoelectric is about 90° from the axis.</p>
+          <div class="callout" style="margin-top:8px"><b>Pediatric context</b>Newborns normally have a rightward axis that moves left over the first months. In an infant, a superior (left, "northwest") axis is a classic clue to an AV septal defect or tricuspid atresia.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- T4 library -->
+  <div id="t-lib" role="tabpanel" class="stack" hidden>
+    <div class="card ecg-card" id="ecgLibCard"></div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between"><h3 id="libTitle" style="margin:0">Normal sinus rhythm</h3><span class="chip" id="libTag">NSR</span></div>
+      <p class="muted" id="libShort" style="margin-top:4px"></p>
+      <div class="notes3">
+        <div><h4>What to look for</h4><ul id="libFeat"></ul></div>
+        <div><h4>Clinical action</h4><div class="callout safety" id="libRisk"></div></div>
+        <div><h4>Compare with</h4><p class="small muted">Switch back and forth to see what separates them.</p><div class="cmp" id="libCmp"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PRACTICE ================= -->
+<section id="mode-practice" class="stack" aria-labelledby="practiceH" hidden>
+  <div class="card intro">
+    <div><h2 id="practiceH">Practice: try it, get feedback</h2><p>Nothing here is scored or saved. Make your call first, then check it. Mistakes are the point.</p></div>
+  </div>
+  <div class="subnav" role="tablist" aria-label="Practice activities" data-group="practice">
+    <button role="tab" data-panel="p-place" aria-selected="true"><span class="n">1</span>Place the electrodes</button>
+    <button role="tab" data-panel="p-axis" aria-selected="false"><span class="n">2</span>Estimate the axis</button>
+    <button role="tab" data-panel="p-rhythm" aria-selected="false"><span class="n">3</span>Name the rhythm</button>
+  </div>
+
+  <div id="p-place" role="tabpanel">
+    <div class="cols body">
+      <div class="card"><div class="bodywrap picking" id="bodyPractice"></div></div>
+      <div class="stack">
+        <div class="card">
+          <h3>Put all 10 electrodes on</h3>
+          <p class="small muted">Pick an electrode, then tap where it goes. Start by finding the sternal angle.</p>
+          <div class="tray" id="tray" aria-label="Electrodes"></div>
+          <div class="fb" id="placeFb" aria-live="polite">Pick V1 to start.</div>
+          <div class="progress" aria-hidden="true"><i id="placeProg"></i></div>
+          <p class="small muted" id="placeScore" style="margin-top:6px">0 of 10 placed</p>
+          <div class="row" style="margin-top:6px">
+            <label class="toggle"><input type="checkbox" id="guidesOn" checked> Show landmark guides</label>
+            <button class="btn sec" id="placeShow">Show me</button>
+            <button class="btn sec" id="placeReset">Start over</button>
+          </div>
+        </div>
+        <div class="callout"><b>Make it harder</b>Turn the guides off once you can place everything correctly. On a real child you have only the bony landmarks.</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="p-axis" role="tabpanel" hidden>
+    <div class="stack">
+      <div class="card ecg-card" id="ecgAxisCard"></div>
+      <div class="cols">
+        <div class="card"><h3>Drag the vector to your estimate</h3><div class="axiswrap" id="axisPractice"></div></div>
+        <div class="card">
+          <h3>Your estimate: <span id="paRead">+0°</span></h3>
+          <p class="small muted">Use lead I and aVF for the quadrant, then the most isoelectric lead to refine. Within 30° counts.</p>
+          <div class="row"><button class="btn" id="paCheck">Check my axis</button><button class="btn sec" id="paNext">New tracing</button></div>
+          <div class="fb" id="paFb" aria-live="polite"></div>
+          <p class="small muted" id="paTally"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="p-rhythm" role="tabpanel" hidden>
+    <div class="stack">
+      <div class="card ecg-card" id="ecgRhythmCard"></div>
+      <div class="cols">
+        <div class="card">
+          <h3>1 · Describe it first</h3>
+          <p class="small muted">Commit before you name it. You'll compare with the answer.</p>
+          <div class="checkl" id="prCheck"></div>
+        </div>
+        <div class="card">
+          <h3>2 · Name it</h3>
+          <div class="answers" id="prAns"></div>
+          <div class="fb" id="prFb" aria-live="polite"></div>
+          <div class="row"><button class="btn" id="prNext">Next tracing →</button><span class="small muted" id="prTally"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ASSESS ================= -->
+<section id="mode-assess" class="stack" aria-labelledby="assessH" hidden>
+  <div class="card intro">
+    <div><h2 id="assessH">Knowledge check</h2><p>12 case questions. No hints or rhythm names. Use the calipers on any tracing. This checks knowledge only; the 12-lead skills competency is signed off by direct observation.</p></div>
+    <div class="row"><span class="chip" id="asProg">Not started</span></div>
+  </div>
+  <div class="card ecg-card" id="ecgAssessCard"></div>
+  <div class="card" id="asBodyCard" hidden><div class="bodywrap" id="bodyAssess" style="max-width:360px;margin:0 auto"></div></div>
+  <div class="card">
+    <div class="small muted" id="asMeta">Ready when you are.</div>
+    <div class="qstem" id="asStem">Start the knowledge check to see the first case.</div>
+    <div class="answers" id="asAns"></div>
+    <div class="fb" id="asFb" aria-live="polite"></div>
+    <div class="row"><button class="btn" id="asStart">Start</button><button class="btn sec" id="asNext" disabled>Next case →</button></div>
+    <div id="asSummary"></div>
+  </div>
+</section>
+
+<div class="callout safety"><b>Training only</b>Model tracings are schematic. Do not use this lab to diagnose or direct care. Follow current PALS, local protocols, the patient's baseline ECG, and expert consultation.</div>
+</main>
+
+<footer class="end">
+  <div>© Pediatric APP Academy · Pediatric EKG Lab</div>
+  <details><summary>Sources</summary><ul>
+    <li><a href="https://cpr.heart.org/en/resuscitation-science/cpr-and-ecc-guidelines/pediatric-advanced-life-support" target="_blank" rel="noreferrer">AHA/AAP 2025 Pediatric Advanced Life Support guideline</a></li>
+    <li><a href="https://doi.org/10.1016/j.jacc.2007.01.024" target="_blank" rel="noreferrer">AHA/ACCF/HRS recommendations for ECG standardization (lead placement)</a></li>
+    <li>Park MK, Salamat M. <i>Park's Pediatric Cardiology for Practitioners</i> (QRS axis by age)</li>
+    <li><a href="https://www.rch.org.au/clinicalguide/guideline_index/Basic_Paediatric_ECG_interpretation/" target="_blank" rel="noreferrer">Royal Children's Hospital: basic paediatric ECG interpretation</a></li>
+    <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7808076/" target="_blank" rel="noreferrer">How to interpret an electrocardiogram in children</a></li>
+    <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12362127/" target="_blank" rel="noreferrer">Myocarditis in children: diagnosis and management</a></li>
+    <li>Course materials: EKG placement; Pediatric EKG; Initial 12-lead competency (CPD 9.2024); EKG Basics and Pacing; From Ectopy to Emergency; Fenrich arrhythmia notes; MAC VU360 quick reference; BCR-VC preread.</li>
+  </ul></details>
+</footer>
+
+<script>
+'use strict';
+/* =========================================================
+   Clinical content (rhythm notes carried over from the Pulse Lab draft)
+   ========================================================= */
+const rhythms=[
+{id:'nsr',name:'Normal sinus rhythm',group:'Foundations',tag:'NSR',hr:92,pr:126,qrs:82,qtc:418,axis:60,find:'Normal sinus rhythm',short:'A baseline to compare with rhythm and interval changes.',features:['Consistent sinus P waves precede each QRS; 1:1 AV relationship.','Rate is age dependent; pediatric normal ranges vary substantially by age and state.','Intervals and axis must be interpreted using age-specific reference ranges.'],risk:'Clinical correlation: verify calibration, patient age, symptoms, and prior ECG before calling a tracing normal.'},
+{id:'sinus-tach',name:'Sinus tachycardia',group:'PALS · sinus',tag:'SINUS',hr:168,pr:108,qrs:76,qtc:426,axis:75,find:'Sinus tachycardia',short:'Sinus P waves and a rate that usually varies with the cause.',features:['P wave morphology and axis remain sinus; P precedes each QRS.','Rate often changes gradually and varies with activity, fever, pain, hypovolemia, or distress.','Look for and treat the underlying cause; rate alone does not distinguish sinus tachycardia from SVT.'],risk:'PALS framing: assess perfusion and clinical context. A very rapid rate can still be sinus in infants; use age and onset pattern.'},
+{id:'sinus-brady',name:'Sinus bradycardia',group:'PALS · sinus',tag:'SINUS',hr:52,pr:148,qrs:84,qtc:432,axis:55,find:'Sinus bradycardia',short:'Sinus P waves with a slow ventricular rate.',features:['Sinus P waves precede each QRS with a stable PR interval.','Assess oxygenation, ventilation, perfusion, age, sleep state, medications, and temperature.','Bradycardia with cardiopulmonary compromise can precede arrest.'],risk:'Use the current PALS bradycardia pathway. ECG pattern alone does not determine stability.'},
+{id:'svt',name:'SVT · regular narrow complex',group:'PALS · tachycardia',tag:'SVT',hr:218,pr:0,qrs:72,qtc:380,axis:70,find:'Supraventricular tachycardia',short:'Abrupt, regular, narrow-complex tachycardia; P waves may be hidden.',features:['Look for abrupt onset/offset, very regular R–R intervals, and absent, buried, or retrograde P waves.','Adenosine may terminate AV-node-dependent reentry; transient AV block can uncover atrial activity in other rhythms.','Compare with sinus tachycardia: onset, variability, P-wave relationship, and age-specific rate.'],risk:'AHA/AAP 2025: assess compromise; stable SVT—vagal stimulation, then adenosine when IV/IO access is available. Compromise—synchronized cardioversion 0.5–1 J/kg, increase to 2 J/kg if needed. Follow the full current algorithm.'},
+{id:'wide-tach',name:'Wide-complex tachycardia with pulse',group:'PALS · tachycardia',tag:'WIDE TACH',hr:188,pr:0,qrs:136,qtc:0,axis:-100,find:'Wide-complex tachycardia',short:'Treat the rhythm seriously while defining its mechanism.',features:['QRS duration >0.09 s is used in the AHA/AAP pediatric guideline definition.','Differential includes VT, SVT with aberrancy, and pre-excited rhythms; inspect regularity and morphology.','Check for a pulse, perfusion, and cardiopulmonary compromise immediately.'],risk:'2025 PALS: expert consultation for WCT without compromise. With compromise, synchronized cardioversion 0.5–1 J/kg, then 2 J/kg if needed. Adenosine is considered only for regular, monomorphic WCT with expert guidance.'},
+{id:'vt',name:'Ventricular tachycardia · monomorphic',group:'PALS · arrest & ventricular',tag:'VT',hr:196,pr:0,qrs:148,qtc:0,axis:-105,find:'Monomorphic ventricular tachycardia',short:'Regular wide complexes with a similar shape from beat to beat.',features:['Wide QRS complexes; look for AV dissociation, capture beats, or fusion beats when visible.','Assess pulse and clinical stability; a pulse may be present.','Underlying myocarditis, surgery, cardiomyopathy, channelopathy, and medications matter.'],risk:'Pulse present with compromise: synchronized cardioversion per current PALS. Pulseless VT: CPR and defibrillation pathway. Use local code response and expert support.'},
+{id:'vf',name:'Ventricular fibrillation',group:'PALS · arrest & ventricular',tag:'VF',hr:0,pr:0,qrs:0,qtc:0,axis:0,find:'Ventricular fibrillation',short:'Disorganized electrical activity without identifiable QRS complexes.',features:['Chaotic waveform with no organized ventricular depolarization.','Confirm patient and leads; ECG is not a substitute for pulse/perfusion assessment.','Treat as a shockable cardiac arrest rhythm in the PALS algorithm.'],risk:'Activate resuscitation response. Begin high-quality CPR and follow current PALS defibrillation algorithm.'},
+{id:'asystole',name:'Asystole',group:'PALS · arrest & ventricular',tag:'ASYSTOLE',hr:0,pr:0,qrs:0,qtc:0,axis:0,find:'Asystole',short:'No ventricular electrical activity on the displayed tracing.',features:['Verify leads, gain, cable connection, and another ECG lead to exclude artifact or fine VF.','Confirm the patient and assess for a pulse; do not diagnose from a flat trace alone.','Asystole is a nonshockable cardiac arrest rhythm in PALS.'],risk:'Activate resuscitation response. Follow the current PALS cardiac arrest algorithm.'},
+{id:'pea',name:'PEA · organized rhythm, no pulse',group:'PALS · arrest & ventricular',tag:'PEA',hr:76,pr:148,qrs:90,qtc:420,axis:45,find:'Pulseless electrical activity',short:'An electrical pattern can be present while there is no palpable pulse.',features:['The displayed ECG may look organized or varied; PEA is a clinical diagnosis: electrical activity without a pulse.','Check lead integrity and rapidly assess pulse/perfusion.','Think reversible causes in the code context; rhythm appearance cannot confirm PEA.'],risk:'Nonshockable arrest pathway. Start CPR and follow current PALS algorithm; treat reversible causes.'},
+{id:'flutter',name:'Atrial flutter',group:'Atrial & junctional',tag:'FLUTTER',hr:150,pr:0,qrs:84,qtc:430,axis:55,find:'Atrial flutter',short:'Organized atrial activity with variable AV conduction.',features:['Flutter waves may create a sawtooth baseline, often clearer in inferior leads.','Ventricular response may be regular or variable depending on AV conduction.','Adenosine can reveal atrial activity by transient AV block but usually does not terminate flutter.'],risk:'Assess perfusion and mechanism. Do not infer atrial rate from the ventricular rate alone.'},
+{id:'af',name:'Atrial fibrillation',group:'Atrial & junctional',tag:'AF',hr:138,pr:0,qrs:84,qtc:420,axis:50,find:'Atrial fibrillation',short:'Irregularly irregular ventricular response with no consistent P waves.',features:['No consistent discrete P waves; atrial baseline may be fibrillatory.','R–R intervals are irregularly irregular unless conduction or pacing creates a pattern.','Uncommon in children; consider postoperative, structural, inflammatory, and other context.'],risk:'Clinical status and underlying cause direct management. Obtain expert input for pediatric cases.'},
+{id:'eat',name:'Ectopic atrial tachycardia',group:'Atrial & junctional',tag:'EAT',hr:176,pr:116,qrs:82,qtc:430,axis:85,find:'Ectopic atrial tachycardia',short:'An atrial focus drives a tachycardia that may accelerate and decelerate gradually.',features:['P-wave shape or axis differs from sinus rhythm; there may be an isoelectric interval between P waves.','“Warm-up” and “cool-down” behavior supports an automatic mechanism; the ventricular response is often 1:1.','Adenosine may transiently block AV conduction and expose atrial activity without terminating the atrial rhythm.'],risk:'Persistent tachycardia can impair ventricular function. Review with pediatric cardiology/EP and use patient context.'},
+{id:'jet',name:'JET · postoperative',group:'Atrial & junctional',tag:'JET',hr:190,pr:0,qrs:92,qtc:0,axis:80,find:'Junctional ectopic tachycardia',short:'Automatic junctional tachycardia with AV dissociation or variable association.',features:['Typically narrow QRS unless aberrancy or postoperative conduction changes are present.','Ventricular rate may exceed atrial rate; P waves can dissociate, be retrograde, or hide in QRS/T.','Often appears after congenital heart surgery; automaticity can cause gradual rate changes.'],risk:'Postoperative tachyarrhythmia with hemodynamic impact needs immediate team assessment and local postoperative pathway.'},
+{id:'mobitz1',name:'Second-degree AV block · Mobitz I',group:'Atrial & junctional',tag:'AV BLOCK',hr:68,pr:0,qrs:84,qtc:420,axis:55,find:'Second-degree AV block · Mobitz I',short:'Progressive PR lengthening precedes a nonconducted P wave.',features:['PR interval lengthens beat by beat until a P wave is not followed by a QRS; the cycle repeats.','Use a rhythm strip and inspect P waves that may be hidden in T waves.','Assess symptoms, hemodynamics, medications, and underlying/postoperative context.'],risk:'A rhythm label does not determine stability. Escalate for symptoms, poor perfusion, or progression.'},
+{id:'mobitz2',name:'Second-degree AV block · Mobitz II',group:'Atrial & junctional',tag:'AV BLOCK',hr:54,pr:0,qrs:118,qtc:0,axis:20,find:'Second-degree AV block · Mobitz II',short:'Intermittent nonconducted P waves occur without progressive PR lengthening.',features:['Conducted beats have a stable PR interval, then a P wave is not followed by a QRS.','Wide QRS may suggest disease below the AV node, though context matters.','Carefully distinguish blocked PACs from true AV block by examining premature P-wave timing and morphology.'],risk:'Potentially unstable conduction disease. Obtain prompt clinician/cardiology assessment in a real patient.'},
+{id:'block',name:'Complete AV block',group:'Atrial & junctional',tag:'AV BLOCK',hr:48,pr:0,qrs:106,qtc:0,axis:10,find:'Complete AV block',short:'Atrial and ventricular rhythms are independent.',features:['P waves “march through” without a fixed PR relationship to QRS complexes.','A ventricular escape rhythm maintains output; QRS width depends on escape origin.','Compare atrial and ventricular rates independently.'],risk:'Assess perfusion, pauses, escape QRS, underlying anatomy, and postoperative status; urgent escalation may be needed.'},
+{id:'wpw',name:'Pre-excitation · WPW pattern',group:'Atrial & junctional',tag:'WPW',hr:88,pr:92,qrs:126,qtc:410,axis:45,find:'Wolff–Parkinson–White pattern',short:'Short PR and slurred initial QRS upstroke can indicate ventricular pre-excitation.',features:['Short PR interval with delta wave and widened QRS may be present in sinus rhythm.','A normal baseline ECG does not exclude a concealed accessory pathway.','If tachycardia is irregular and wide, consider pre-excited AF; AV-nodal blockers can be hazardous.'],risk:'Do not use the simulator to select drugs. Seek pediatric cardiology/EP input and follow local pathways.'},
+{id:'torsades',name:'Torsades de pointes',group:'PALS · arrest & ventricular',tag:'POLYMORPHIC VT',hr:220,pr:0,qrs:170,qtc:560,axis:-70,find:'Torsades de pointes',short:'Polymorphic ventricular tachycardia with a twisting QRS axis; often associated with prolonged QT.',features:['QRS amplitude and axis appear to rotate around baseline.','Assess whether a pulse is present and evaluate preceding QTc, medications, and electrolytes.','Long QT may be congenital or acquired; automated QTc needs manual verification.'],risk:'Emergency rhythm: activate the resuscitation team and follow current PALS and local torsades pathway.'},
+{id:'pac',name:'PACs · atrial ectopy',group:'Ectopy & pacing',tag:'PAC',hr:92,pr:126,qrs:82,qtc:418,axis:60,find:'Premature atrial complexes',short:'An early atrial beat with a different P-wave shape may reset timing.',features:['Early P wave differs from sinus morphology; QRS may be narrow, absent if blocked, or aberrant.','A blocked PAC can mimic a pause; inspect the preceding T wave for a hidden premature P.','Interpret burden and symptoms in the full clinical context.'],risk:'Do not assume every pause is AV block; inspect P-wave timing and morphology.'},
+{id:'pvc',name:'PVCs · ventricular ectopy',group:'Ectopy & pacing',tag:'PVC',hr:90,pr:126,qrs:82,qtc:418,axis:60,find:'Premature ventricular complexes',short:'An early, usually wide QRS without a preceding sinus P wave.',features:['Premature wide complex with discordant repolarization is typical.','Look for compensatory pause, couplets, runs, multiple morphologies, and R-on-T timing.','Structural disease, myocarditis, surgery, and symptoms change the significance.'],risk:'Frequent, complex, symptomatic, or postoperative ectopy warrants review with the responsible cardiac team.'},
+{id:'paced',name:'Dual-chamber paced rhythm',group:'Ectopy & pacing',tag:'PACED',hr:90,pr:0,qrs:134,qtc:0,axis:35,find:'Dual-chamber paced rhythm',short:'Pacing spikes precede captured chamber depolarization.',features:['Identify atrial and/or ventricular pacing spikes and confirm electrical capture after each spike.','Assess sensing: intrinsic beats should inhibit or appropriately trigger pacing per programmed mode.','Compare with the patient’s baseline/device settings; a small spike can be hard to see on a monitor.'],risk:'Suspected loss of capture, sensing, or hemodynamic compromise requires immediate device and clinical evaluation.'},
+{id:'asoinj',name:'After ASO · possible coronary ischemia',group:'CHD & myocardial injury',tag:'POST-ASO',hr:128,pr:132,qrs:90,qtc:438,axis:65,find:'Possible ischemic change after arterial switch',short:'There is no single surface ECG pattern that rules coronary obstruction in or out.',features:['New ST–T changes, pathologic Q waves, conduction changes, ventricular ectopy, or evolving ECG changes can be concerning.','A normal ECG does not exclude coronary compromise; compare with baseline and trend with symptoms/hemodynamics.','Interpret alongside surgical anatomy, biomarkers, echocardiography, and coronary imaging as directed by the team.'],risk:'Time-sensitive concern. Escalate immediately using the postoperative cardiac pathway; ECG alone cannot diagnose coronary obstruction.'},
+{id:'myocarditis',name:'Myocarditis',group:'CHD & myocardial injury',tag:'INFLAMMATION',hr:142,pr:162,qrs:94,qtc:452,axis:50,find:'Possible myocarditis pattern',short:'ECG findings are variable; a normal tracing does not exclude myocarditis.',features:['Possible findings: sinus tachycardia, nonspecific ST–T change, diffuse or regional ST elevation, low voltage, AV delay/block, or ventricular ectopy.','Pattern may overlap with ischemia and other cardiomyopathies.','Use serial ECGs and correlate with examination, biomarkers, imaging, and hemodynamics.'],risk:'AHA/AAP 2025 recommends early ICU consideration when myocarditis includes arrhythmias, heart block, ST changes, or low cardiac output.'},
+{id:'pericarditis',name:'Pericarditis · possible pattern',group:'CHD & myocardial injury',tag:'INFLAMMATION',hr:116,pr:150,qrs:82,qtc:430,axis:55,find:'Possible pericarditis pattern',short:'Diffuse ST elevation and PR depression may support the pattern but are not definitive.',features:['Classic teaching pattern: widespread, often concave ST elevation with PR depression; reciprocal changes may occur in aVR/V1.','Myopericarditis can add myocardial injury patterns. ECG findings vary, and children may not show the textbook pattern.','Compare with prior ECG and correlate with symptoms, exam, echo, and laboratory studies.'],risk:'Do not distinguish pericarditis from ischemia using morphology alone; obtain expert assessment when concerning.'},
+{id:'mi',name:'Myocardial infarction · ischemia pattern',group:'CHD & myocardial injury',tag:'ISCHEMIA',hr:124,pr:140,qrs:90,qtc:438,axis:40,find:'Possible acute myocardial injury',short:'Regional ST–T changes and reciprocal findings may suggest acute ischemia.',features:['ST elevation/depression in contiguous leads, reciprocal changes, and evolving Q waves can be concerning.','Pediatric MI is uncommon; consider congenital coronary anomalies, postoperative coronary issues, vasculitis, embolism, and other causes.','A single tracing cannot establish infarction; ECG must be integrated with serial biomarkers and imaging.'],risk:'Urgent clinical escalation is required for suspected acute ischemia. Use institutional pathways and cardiology consultation.'},
+{id:'alcapa',name:'ALCAPA · lateral ischemic pattern',group:'CHD & myocardial injury',tag:'CORONARY ANOMALY',hr:132,pr:126,qrs:94,qtc:444,axis:65,find:'Possible ALCAPA-associated ECG pattern',short:'Deep or pathological lateral Q waves with ST–T abnormalities can be a clue in an infant.',features:['Classically, abnormal Q waves in I, aVL, V5–V6 with ST–T changes may occur; LV enlargement can alter precordial forces.','Clinical presentation can resemble dilated cardiomyopathy or myocarditis in an infant.','The pattern is not sensitive enough to rule ALCAPA in or out; visualize coronary origins with imaging.'],risk:'Suspected ALCAPA is a high-risk structural diagnosis. Escalate for pediatric cardiology imaging; do not rely on ECG alone.'}
+];
+const R=id=>rhythms.find(r=>r.id===id)||rhythms[0];
+const CONFUSE={'sinus-tach':['svt','eat','flutter'],svt:['sinus-tach','eat','flutter'],eat:['sinus-tach','svt','jet'],jet:['svt','sinus-tach','eat'],flutter:['svt','af','sinus-tach'],af:['flutter','pac','mobitz1'],'wide-tach':['vt','svt','torsades'],vt:['wide-tach','torsades','vf'],torsades:['vt','vf','wide-tach'],vf:['torsades','asystole','vt'],asystole:['vf','pea','sinus-brady'],pea:['nsr','sinus-brady','asystole'],block:['mobitz2','mobitz1','sinus-brady'],mobitz1:['mobitz2','block','pac'],mobitz2:['mobitz1','block','pac'],'sinus-brady':['block','mobitz2','nsr'],nsr:['sinus-tach','pac','wpw'],wpw:['nsr','pvc','paced'],pac:['pvc','mobitz2','nsr'],pvc:['pac','paced','vt'],paced:['vt','wpw','pvc'],asoinj:['mi','pericarditis','myocarditis'],mi:['pericarditis','asoinj','alcapa'],pericarditis:['mi','myocarditis','asoinj'],myocarditis:['pericarditis','sinus-tach','mi'],alcapa:['mi','myocarditis','asoinj']};
+
+/* =========================================================
+   ECG model: event timeline + per-lead projection
+   ========================================================= */
+const LEAD_ANG={I:0,II:60,III:120,aVR:-150,aVL:-30,aVF:90};
+const isLimb=l=>l in LEAD_ANG;
+const rad=d=>d*Math.PI/180;
+const g=(x,mu,s,a)=>{const d=(x-mu)/s;return a*Math.exp(-.5*d*d)};
+const sm=(x,e,w)=>1/(1+Math.exp(-(x-e)/w));
+const proj=(ax,l)=>Math.cos(rad(ax-LEAD_ANG[l]));
+// precordial [R, S, T, q] in mV
+const PRE={
+ normal:{V1:[.5,1.1,-.15,0],V2:[.9,1.4,.15,0],V3:[1.1,1.0,.3,0],V4:[1.5,.6,.4,0],V5:[1.4,.3,.35,.08],V6:[1.0,.15,.28,.08]},
+ rbbb:{V1:[1.2,.2,0,0],V2:[1.0,.4,0,0],V3:[.7,.7,0,0],V4:[.5,.9,0,0],V5:[.4,1.0,0,0],V6:[.3,1.0,0,0]},
+ lbbb:{V1:[.15,1.5,0,0],V2:[.2,1.7,0,0],V3:[.3,1.4,0,0],V4:[.6,1.0,0,0],V5:[1.1,.2,0,0],V6:[1.3,.05,0,0]}
+};
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function leadMod(id,l){const m={st:0,tMul:1,q:0,pr:0};const inS=a=>a.includes(l);
+ if(id==='asoinj'){if(inS(['I','aVL','V4','V5','V6']))m.st=.15;if(inS(['III','aVF']))m.st=-.08}
+ if(id==='mi'){if(inS(['II','III','aVF']))m.st=.25;if(inS(['I','aVL']))m.st=-.12}
+ if(id==='pericarditis'){if(inS(['aVR','V1'])){m.st=-.1;m.pr=.06}else{m.st=.15;m.pr=-.05}}
+ if(id==='myocarditis'){m.tMul=.3}
+ if(id==='alcapa'&&inS(['I','aVL','V5','V6'])){m.q=.45;m.st=-.08;m.tMul=-1}
+ return m}
+function buildModel(r,hr,seed,span,axisOverride){
+ const rnd=mulberry(seed||1),P=[],Q=[],SP=[];let atr=null;
+ const ax=axisOverride!=null?axisOverride:r.axis;
+ const qd=(r.qrs||85)/1000,pr=(r.pr||140)/1000,RR=60/Math.max(hr||60,20);
+ const qtc=r.qtc?r.qtc/1000:(qd>.11?.46:.42);
+ const base={axis:ax,dur:qd,morph:'normal',disc:false,tAxis:50,volt:r.id==='myocarditis'?.45:1};
+ const beat=(t,o={})=>{const b=Object.assign({},base,o,{t});b.qt=qtc*Math.sqrt(Math.min(1.5,Math.max(.25,o.rr||RR)));Q.push(b);return b};
+ const pw=(t,o={})=>P.push(Object.assign({t,axis:60,amp:1},o));
+ const t0=-1.6,t1=span+.6,id=r.id;
+ const sinusLike=['nsr','sinus-tach','sinus-brady','pea','asoinj','myocarditis','pericarditis','mi','alcapa','wpw','eat'];
+ if(sinusLike.includes(id)){
+  let t=t0+rnd()*RR;
+  while(t<t1){const rr=RR*(1+(id==='nsr'?.05*Math.sin(t*1.3):0)+(rnd()-.5)*.02);
+   pw(t-pr,{axis:id==='eat'?-45:60,gap:pr});beat(t,{rr,delta:id==='wpw'});t+=rr}
+ }else if(id==='svt'){
+  for(let t=t0;t<t1;t+=RR){beat(t);pw(t+qd+.06,{axis:-90,amp:.7})}
+ }else if(id==='jet'){
+  for(let t=t0;t<t1;t+=RR*(1+(rnd()-.5)*.01))beat(t);
+  const pp=RR*1.4;for(let t=t0+rnd()*pp;t<t1;t+=pp)pw(t);
+ }else if(id==='flutter'){
+  const fr=Math.min(480,Math.max(250,2*Math.max(hr,40))),cyc=60/fr,ratio=Math.max(1,Math.round(fr/Math.max(hr,40)));
+  atr=(l,t)=>{const ph=((t/cyc)%1+1)%1,saw=ph<.78?-(ph/.78):-1+(ph-.78)/.22,v=saw+.5;
+   return isLimb(l)?.24*v*Math.cos(rad(90-LEAD_ANG[l])):(l==='V1'?-.14*v:.04*v)};
+  for(let t=t0+cyc*.3;t<t1;t+=cyc*ratio)beat(t);
+ }else if(id==='af'){
+  const ph=[rnd()*6,rnd()*6,rnd()*6];
+  atr=(l,t)=>{const w=l==='V1'?1.6:(isLimb(l)?.9:.6);return w*(.035*Math.sin(2*Math.PI*6.3*t+ph[0])+.028*Math.sin(2*Math.PI*7.7*t+ph[1])+.022*Math.sin(2*Math.PI*5.1*t+ph[2]))};
+  for(let t=t0;t<t1;){beat(t);t+=RR*(.55+.9*rnd())}
+ }else if(id==='block'){
+  for(let t=t0+rnd()*RR;t<t1;t+=RR)beat(t);
+  const pp=60/115;for(let t=t0+rnd()*pp;t<t1;t+=pp)pw(t);
+ }else if(id==='mobitz1'){
+  const pp=60/(Math.max(hr,30)*4/3),seq=[.16,.22,.27,null];let i=0;
+  for(let t=t0;t<t1;t+=pp,i++){pw(t,{gap:seq[i%4]||.3});const g_=seq[i%4];if(g_)beat(t+g_)}
+ }else if(id==='mobitz2'){
+  const pp=60/(Math.max(hr,30)*1.5);let i=0;
+  for(let t=t0;t<t1;t+=pp,i++){pw(t,{gap:.16});if(i%3!==2)beat(t+.16,{morph:'rbbb',disc:true})}
+ }else if(id==='pac'){
+  let t=t0,i=0;while(t<t1){i++;if(i%4===0){const tp=t-RR+.62*RR;pw(tp-pr,{axis:20,amp:1.2});beat(tp);t=tp+RR}else{pw(t-pr);beat(t);t+=RR}}
+ }else if(id==='pvc'){
+  let t=t0,i=0;while(t<t1){i++;if(i%4===0){beat(t-RR+.6*RR,{dur:.14,axis:-60,morph:'lbbb',disc:true});t+=RR}else{pw(t-pr);beat(t);t+=RR}}
+ }else if(id==='vt'||id==='wide-tach'){
+  for(let t=t0;t<t1;t+=RR)beat(t,{morph:'rbbb',disc:true});
+  if(id==='vt'){const pp=.6;for(let t=t0+rnd()*pp;t<t1;t+=pp)pw(t,{amp:.8})}
+ }else if(id==='torsades'){
+  for(let t=t0;t<t1;t+=RR*(1+(rnd()-.5)*.08))beat(t,{morph:'rbbb',disc:true,volt:1.25*Math.sin(2*Math.PI*t/3.4)+.12});
+ }else if(id==='vf'){
+  const ph=[rnd()*6,rnd()*6,rnd()*6],lw={};['I','II','III','aVR','aVL','aVF','V1','V2','V3','V4','V5','V6'].forEach(l=>lw[l]=.6+rnd()*.7);
+  atr=(l,t)=>{const env=.55+.45*Math.sin(2*Math.PI*.35*t+ph[2]);return lw[l]*env*(.45*Math.sin(2*Math.PI*4.3*t+ph[0])+.28*Math.sin(2*Math.PI*6.1*t+ph[1])+.16*Math.sin(2*Math.PI*7.4*t))};
+ }else if(id==='asystole'){
+  atr=(l,t)=>.012*Math.sin(2*Math.PI*.4*t+l.length);
+ }else if(id==='paced'){
+  for(let t=t0;t<t1;t+=RR){SP.push(t-.15);pw(t-.14);SP.push(t);beat(t+.004,{morph:'lbbb',disc:true})}
+ }
+ return {P,Q,SP,atr,id,r}}
+function amps(l,b){const v=b.volt;
+ if(isLimb(l)){const u=proj(b.axis,l),mag=1.15;let Rr=mag*Math.pow((1+u)/2,1.6)+.04,S=mag*Math.pow((1-u)/2,1.6)+.04,q=(b.morph==='normal'&&u>.5)?.07:0;
+  const T=b.disc?-.32*(Rr-S):.3*Math.cos(rad(b.tAxis-LEAD_ANG[l]));return{R:Rr*v,S:S*v,q:q*v,T:T*v}}
+ const tb=PRE[b.morph][l];const Rr=tb[0],S=tb[1];return{R:Rr*v,S:S*v,q:tb[3]*v,T:(b.disc?-.3*(Rr-S):tb[2])*v}}
+function pAmp(l,p){if(isLimb(l))return .15*p.amp*proj(p.axis,l);const s=p.axis<0?-.6:1;return(l==='V1'?.06:.08)*p.amp*s}
+function signal(l,t,M){let v=0;const mod=leadMod(M.id,l);
+ for(const p of M.P){const x=t-p.t;if(x>-.06&&x<.4){v+=g(x,.045,.019,pAmp(l,p));if(mod.pr&&p.gap)v+=mod.pr*sm(x,.095,.006)*(1-sm(x,p.gap,.006))}}
+ for(const b of M.Q){const x=t-b.t;if(x<-.06||x>.8)continue;const A=amps(l,b),d=b.dur,s=d/7;
+  v+=g(x,d*.12,s*.7,-A.q)+g(x,d*.45,s,A.R)+g(x,d*.78,s*.9,-A.S);
+  if(b.delta)v+=g(x,d*.2,d*.14,.32*Math.sign(A.R-A.S||1)*Math.max(A.R,A.S));
+  if(mod.q)v+=g(x,d*.2,d*.13,-mod.q*b.volt);
+  const tc=b.qt-.085,tw=.048*b.qt/.38;v+=g(x,tc,tw,A.T*mod.tMul);
+  if(mod.st)v+=mod.st*b.volt*sm(x,d+.004,.006)*(1-sm(x,tc+.05,.03))}
+ for(const s of M.SP){if(Math.abs(t-s)<.0025)v+=l==='aVR'?-1.2:1.4}
+ if(M.atr)v+=M.atr(l,t);
+ return v}
+
+/* =========================================================
+   ECG view (ECG paper, 12-lead or limb layout, calipers)
+   ========================================================= */
+const LAYOUTS={'12':{rows:[['I','aVR','V1','V4'],['II','aVL','V2','V5'],['III','aVF','V3','V6']],strip:'II'},
+ limb:{rows:[['I','II','III'],['aVR','aVL','aVF']],strip:null}};
+class ECGView{
+ constructor(host,o={}){
+  this.o=Object.assign({layout:'12',controls:true,hideName:false,select:false},o);
+  this.st={rid:o.rid||'nsr',hr:R(o.rid||'nsr').hr||60,speed:25,gain:1,seed:7,axis:null};
+  this.host=host;host.innerHTML='';
+  if(this.o.controls){
+   const tb=document.createElement('div');tb.className='ecg-tools';
+   tb.innerHTML=`${this.o.select?`<label class="ctl"><span>Rhythm or pattern</span><select data-k="sel"></select></label>`:''}
+    <div class="ctl" data-k="hrbox"><span>Heart rate <b data-k="hrv"></b></span><input type="range" min="40" max="240" data-k="hr"></div>
+    <div class="ctl"><span>Paper speed</span><div class="seg" data-k="spd"><button data-v="12.5">12.5</button><button data-v="25">25 mm/s</button><button data-v="50">50</button></div></div>
+    <div class="ctl"><span>Gain</span><div class="seg" data-k="gn"><button data-v="0.5">5</button><button data-v="1">10 mm/mV</button><button data-v="2">20</button></div></div>
+    <div class="ctl"><span>Tools</span><div class="row"><button class="btn sec" data-k="cal" aria-pressed="false">Calipers</button><button class="btn sec" data-k="new">New strip</button></div></div>`;
+   host.appendChild(tb);this.tb=tb;
+   const q=k=>tb.querySelector(`[data-k="${k}"]`);
+   if(this.o.select){const sel=q('sel');const groups={};rhythms.forEach(r=>(groups[r.group]??=[]).push(r));
+    Object.entries(groups).forEach(([gname,items])=>{const og=document.createElement('optgroup');og.label=gname;items.forEach(r=>{const op=document.createElement('option');op.value=r.id;op.textContent=r.name;og.append(op)});sel.append(og)});
+    sel.onchange=()=>{this.set({rid:sel.value,hr:R(sel.value).hr||60});this.o.onRhythm&&this.o.onRhythm(sel.value)}}
+   q('hr').oninput=e=>{this.st.hr=+e.target.value;this.draw()};
+   q('spd').onclick=e=>{const b=e.target.closest('button');if(b){this.st.speed=+b.dataset.v;this.draw()}};
+   q('gn').onclick=e=>{const b=e.target.closest('button');if(b){this.st.gain=+b.dataset.v;this.draw()}};
+   q('cal').onclick=()=>{this.cal=!this.cal;q('cal').setAttribute('aria-pressed',this.cal);this.wrap.classList.toggle('calipers',this.cal);this.c1=this.c2=null;this.drawOv();this.foot()};
+   q('new').onclick=()=>{this.st.seed=(this.st.seed*7+13)%9973;this.draw()};
+  }
+  this.wrap=document.createElement('div');this.wrap.className='ecgwrap';
+  this.cv=document.createElement('canvas');this.ov=document.createElement('canvas');this.ov.className='ov';
+  this.cv.setAttribute('role','img');
+  this.wrap.append(this.cv,this.ov);host.appendChild(this.wrap);
+  this.ft=document.createElement('div');this.ft.className='ecg-foot';host.appendChild(this.ft);
+  this.cal=false;
+  const pt=e=>{const r=this.ov.getBoundingClientRect();return e.clientX-r.left};
+  this.ov.addEventListener('pointerdown',e=>{if(!this.cal)return;this.ov.setPointerCapture(e.pointerId);this.c1=pt(e);this.c2=this.c1;this.drag=true;this.drawOv()});
+  this.ov.addEventListener('pointermove',e=>{if(this.drag){this.c2=pt(e);this.drawOv();this.foot()}});
+  this.ov.addEventListener('pointerup',()=>{this.drag=false});
+  new ResizeObserver(()=>this.draw()).observe(this.wrap);
+ }
+ set(p){Object.assign(this.st,p);this.c1=this.c2=null;this.draw()}
+ syncControls(){if(!this.tb)return;const r=R(this.st.rid),q=k=>this.tb.querySelector(`[data-k="${k}"]`);
+  const sel=q('sel');if(sel)sel.value=this.st.rid;
+  const fixed=!r.hr;q('hrbox').style.display=this.o.hideName?'none':'';q('hrbox').style.visibility=fixed?'hidden':'visible';
+  q('hr').value=this.st.hr;q('hrv').textContent=fixed?'':this.st.hr+'/min';
+  q('spd').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===this.st.speed));
+  q('gn').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===this.st.gain))}
+ draw(){
+  const L=LAYOUTS[this.o.layout],cssW=this.wrap.clientWidth;if(!cssW)return;this.syncControls();
+  const r=R(this.st.rid),dpr=Math.min(window.devicePixelRatio||1,2);
+  const mmW=258,pxmm=cssW/mmW,rowMm=this.o.layout==='12'?26:30,nRows=L.rows.length+(L.strip?1:0);
+  const cssH=Math.round((nRows*rowMm+4)*pxmm);
+  for(const c of[this.cv,this.ov]){c.width=Math.round(cssW*dpr);c.height=Math.round(cssH*dpr);c.style.height=cssH+'px'}
+  this.pxmm=pxmm;const ctx=this.cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.fillStyle='#FFF6F4';ctx.fillRect(0,0,cssW,cssH);
+  // grid
+  const minor=pxmm>=2.6;ctx.lineWidth=1;
+  for(let mm=0;mm<=mmW;mm++){const big=mm%5===0;if(!big&&!minor)continue;ctx.strokeStyle=big?'#E7A9A2':'#F6D8D3';ctx.beginPath();ctx.moveTo(mm*pxmm+.5,0);ctx.lineTo(mm*pxmm+.5,cssH);ctx.stroke()}
+  for(let mm=0;mm*pxmm<=cssH;mm++){const big=mm%5===0;if(!big&&!minor)continue;ctx.strokeStyle=big?'#E7A9A2':'#F6D8D3';ctx.beginPath();ctx.moveTo(0,mm*pxmm+.5);ctx.lineTo(cssW,mm*pxmm+.5);ctx.stroke()}
+  const spd=this.st.speed,gain=this.st.gain,cols=L.rows[0].length,leftMm=8,usable=250,secAcross=usable/spd;
+  const M=buildModel(r,this.st.hr,this.st.seed,secAcross,this.st.axis);this.model=M;this.secAcross=secAcross;this.leftMm=leftMm;
+  ctx.strokeStyle='#1B1F23';ctx.lineWidth=Math.max(1.1,pxmm*.32);ctx.lineJoin='round';
+  const label=(txt,x,y)=>{ctx.font=`700 ${Math.max(11,pxmm*3)}px "Instrument Sans",Arial,sans-serif`;ctx.fillStyle='#0B1726';ctx.fillText(txt,x,y)};
+  const calPulse=(yb)=>{const w=5*spd/25*pxmm,h=10*gain*pxmm,x=1.5*pxmm;ctx.beginPath();ctx.moveTo(x-pxmm,yb);ctx.lineTo(x,yb);ctx.lineTo(x,yb-h);ctx.lineTo(x+w,yb-h);ctx.lineTo(x+w,yb);ctx.lineTo(x+w+pxmm,yb);ctx.stroke()};
+  const trace=(lead,x0mm,t0,t1,yb)=>{ctx.beginPath();let first=true;for(let t=t0;t<=t1+1e-9;t+=.002){const x=(x0mm+(t-t0)*spd)*pxmm,y=yb-signal(lead,t,M)*10*gain*pxmm;if(first){ctx.moveTo(x,y);first=false}else ctx.lineTo(x,y)}ctx.stroke()};
+  const colSec=secAcross/cols;
+  L.rows.forEach((row,ri)=>{const top=(2+ri*rowMm)*pxmm,yb=top+rowMm*.62*pxmm;calPulse(yb);
+   row.forEach((lead,ci)=>{const x0=leftMm+ci*usable/cols;trace(lead,x0,ci*colSec,(ci+1)*colSec,yb);label(lead,(x0+1)*pxmm,top+4*pxmm);
+    if(ci>0){ctx.save();ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(x0*pxmm,yb-3*pxmm);ctx.lineTo(x0*pxmm,yb+3*pxmm);ctx.stroke();ctx.restore()}})});
+  if(L.strip){const top=(2+L.rows.length*rowMm)*pxmm,yb=top+rowMm*.62*pxmm;calPulse(yb);trace(L.strip,leftMm,0,secAcross,yb);label(L.strip+' rhythm strip',(leftMm+1)*pxmm,top+4*pxmm)}
+  this.cv.setAttribute('aria-label',this.o.hideName?'Unknown ECG tracing for practice':`Model ECG: ${r.name}`);
+  this.drawOv();this.foot()}
+ drawOv(){const c=this.ov.getContext('2d'),dpr=Math.min(window.devicePixelRatio||1,2);c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,this.ov.width,this.ov.height);
+  if(!this.cal||this.c1==null)return;const h=this.ov.height/dpr;c.strokeStyle='#0F6E63';c.lineWidth=2;
+  for(const x of[this.c1,this.c2]){c.beginPath();c.moveTo(x,0);c.lineTo(x,h);c.stroke()}
+  c.fillStyle='rgba(242,194,48,.18)';c.fillRect(Math.min(this.c1,this.c2),0,Math.abs(this.c2-this.c1),h)}
+ foot(){const r=R(this.st.rid),hide=this.o.hideName;
+  let cal='';if(this.cal){if(this.c1!=null&&Math.abs(this.c2-this.c1)>2){const ms=Math.abs(this.c2-this.c1)/this.pxmm/this.st.speed*1000;cal=`<b>Calipers: ${Math.round(ms)} ms</b> · ${Math.round(60000/ms)}/min if this is one R–R`}else cal='<b>Calipers on:</b> drag across the tracing to measure'}
+  const n=(v,u)=>v?`${v}${u}`:'—';
+  this.ft.innerHTML=`<span>${this.st.speed} mm/s · ${this.st.gain*10} mm/mV · school-age model${hide?'':` · <b>${r.name}</b>`}</span>${cal?`<span>${cal}</span>`:''}${hide?'':`<span class="nums"><div><b>${r.hr?this.st.hr:'—'}</b><span>HR /min</span></div><div><b>${n(r.pr,'')}</b><span>PR ms</span></div><div><b>${n(r.qrs,'')}</b><span>QRS ms</span></div><div><b>${n(r.qtc,'')}</b><span>QTc ms</span></div></span>`}`}
+}
+
+/* =========================================================
+   Axis widget
+   ========================================================= */
+const AGES=[['1 week to 1 month',30,180,110],['1 to 3 months',10,125,70],['3 months to 3 years',10,110,60],['Over 3 years',20,120,60],['Adult',-30,105,50]];
+const NS='http://www.w3.org/2000/svg';
+const el=(tag,attrs={},parent)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);parent&&parent.appendChild(e);return e};
+const norm=a=>{a=((a+180)%360+360)%360-180;return a===-180?180:a};
+const fmt=a=>(a>0?'+':a<0?'−':'')+Math.abs(Math.round(a))+'°';
+function quadrant(a){a=norm(a);if(a>=0&&a<=90)return'Normal';if(a<0&&a>=-90)return'Left axis deviation';if(a>90)return'Right axis deviation';return'Extreme axis ("northwest")'}
+function makeAxis(host,o){
+ const S=460,c=S/2,Rr=150;host.innerHTML='';
+ const svg=el('svg',{viewBox:`0 0 ${S} ${S}`,role:'group','aria-label':'Hexaxial reference system'},host);
+ const pt=(a,r)=>[c+r*Math.cos(rad(a)),c+r*Math.sin(rad(a))];
+ const sector=(a0,a1,fill)=>{const[x0,y0]=pt(a0,Rr),[x1,y1]=pt(a1,Rr);el('path',{d:`M${c} ${c}L${x0} ${y0}A${Rr} ${Rr} 0 0 1 ${x1} ${y1}Z`,fill},svg)};
+ sector(0,90,'#E5F1E9');sector(-90,0,'#F1F3F4');sector(90,180,'#F1F3F4');sector(-180,-90,'#FCEDEB');
+ [['Normal',45],['Left axis',-45],['Right axis',135],['Extreme',-135]].forEach(([t,a])=>{const[x,y]=pt(a,Rr*.62);el('text',{x,y,'text-anchor':'middle',class:'lbl'},svg).textContent=t});
+ const band=el('path',{fill:'none',stroke:'#6FD0BF','stroke-width':12,'stroke-linecap':'butt'},svg);
+ el('circle',{cx:c,cy:c,r:Rr,fill:'none',stroke:'#8C969E','stroke-width':1.2},svg);
+ for(let a=-150;a<=180;a+=30){const[x1,y1]=pt(a,Rr-5),[x2,y2]=pt(a,Rr+5);el('line',{x1,y1,x2,y2,stroke:'#8C969E'},svg)}
+ const leads=[['I',0],['II',60],['III',120],['aVF',90],['aVL',-30],['aVR',-150]];
+ const lines={};
+ leads.forEach(([n,a])=>{const[xp,yp]=pt(a,Rr),[xn,yn]=pt(a+180,Rr);const aug=n.startsWith('a');
+  el('line',{x1:c,y1:c,x2:xn,y2:yn,stroke:'#AEB8C1','stroke-width':1.2,'stroke-dasharray':'3 4'},svg);
+  lines[n]=el('line',{x1:c,y1:c,x2:xp,y2:yp,stroke:'#0B1726','stroke-width':aug?1.6:2.2},svg);
+  const[xl,yl]=pt(a,Rr+30);const t=el('text',{x:xl,y:yl+5,'text-anchor':'middle',class:'lbl b','font-size':13},svg);t.textContent=`${n} ${fmt(a)}`});
+ [[180,'±180°'],[-90,'−90°'],[150,'+150°'],[-60,'−60°'],[-120,'−120°'],[30,'+30°']].forEach(([a,t])=>{const[x,y]=pt(a,Rr+24);el('text',{x,y:y+4,'text-anchor':'middle',class:'lbl'},svg).textContent=t});
+ const truth=el('line',{stroke:'#2A7347','stroke-width':4,'stroke-dasharray':'8 5','stroke-linecap':'round',visibility:'hidden'},svg);
+ el('defs',{},svg).innerHTML='<marker id="ah'+o.id+'" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0F6E63"/></marker>';
+ const vec=el('line',{x1:c,y1:c,stroke:'#0F6E63','stroke-width':6,'stroke-linecap':'round','marker-end':`url(#ah${o.id})`},svg);
+ const handle=el('circle',{r:13,fill:'#6FD0BF',stroke:'#0B1726','stroke-width':2,tabindex:0,role:'slider','aria-label':'QRS axis','aria-valuemin':-180,'aria-valuemax':180,style:'cursor:grab'},svg);
+ el('circle',{cx:c,cy:c,r:4,fill:'#0B1726'},svg);
+ let ang=o.value??60,age=o.age??3;
+ function setBand(){const[,mn,mx]=AGES[age];const r2=Rr+11,[x0,y0]=pt(mn,r2),[x1,y1]=pt(mx,r2);band.setAttribute('d',`M${x0} ${y0}A${r2} ${r2} 0 ${mx-mn>180?1:0} 1 ${x1} ${y1}`);band.setAttribute('visibility',o.band===false?'hidden':'visible')}
+ function render(){const[x,y]=pt(ang,Rr-14),[hx,hy]=pt(ang,Rr-6);vec.setAttribute('x2',x);vec.setAttribute('y2',y);handle.setAttribute('cx',hx);handle.setAttribute('cy',hy);
+  handle.setAttribute('aria-valuenow',Math.round(ang));handle.setAttribute('aria-valuetext',fmt(ang)+', '+quadrant(ang));
+  o.onChange&&o.onChange(ang)}
+ const fromEvt=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const q=p.matrixTransform(svg.getScreenCTM().inverse());return Math.round(norm(Math.atan2(q.y-c,q.x-c)*180/Math.PI)/5)*5};
+ let drag=false;
+ svg.addEventListener('pointerdown',e=>{if(o.locked)return;drag=true;svg.setPointerCapture(e.pointerId);ang=fromEvt(e);render()});
+ svg.addEventListener('pointermove',e=>{if(drag){ang=fromEvt(e);render()}});
+ svg.addEventListener('pointerup',()=>drag=false);
+ handle.addEventListener('keydown',e=>{if(o.locked)return;const d={ArrowRight:5,ArrowDown:5,ArrowLeft:-5,ArrowUp:-5}[e.key];if(d){e.preventDefault();ang=norm(ang+d);render()}});
+ setBand();render();
+ return{get:()=>ang,set:a=>{ang=norm(a);render()},age:a=>{age=a;setBand()},
+  truth:a=>{if(a==null){truth.setAttribute('visibility','hidden');return}const[x,y]=pt(a,Rr-4);truth.setAttribute('x1',c);truth.setAttribute('y1',c);truth.setAttribute('x2',x);truth.setAttribute('y2',y);truth.setAttribute('visibility','visible')},
+  lock:v=>{o.locked=v}}}
+function miniComplex(lead,axis){const u=proj(axis,lead),mag=1.15,Rr=mag*Math.pow((1+u)/2,1.6)+.04,S=mag*Math.pow((1-u)/2,1.6)+.04,T=.3*Math.cos(rad(50-LEAD_ANG[lead]));
+ const k=26,b=34;return`M0 ${b}H38l4 ${-T*0}l8 ${0}l6 ${-Rr*k}l6 ${Rr*k+S*k}l5 ${-S*k}h14q12 ${-T*k*1.6} 24 0H160`}
+function renderMinis(host,axis){host.innerHTML=['I','II','III','aVR','aVL','aVF'].map(l=>{const u=proj(axis,l);const s=Math.abs(u)<.26?'≈ isoelectric':u>0?'mostly +':'mostly −';
+ return`<div class="mini"><div class="h">${l}<span>${s}</span></div><svg viewBox="0 0 160 64" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="34" x2="160" y2="34" stroke="#F0C9C3"/><path d="${miniComplex(l,axis)}" fill="none" stroke="#1B1F23" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg></div>`}).join('')}
+function isoLead(axis){let best='I',bv=9;for(const l in LEAD_ANG){const v=Math.abs(proj(axis,l));if(v<bv){bv=v;best=l}}return best}
+
+/* =========================================================
+   Body / electrode diagram
+   ========================================================= */
+const CX=220;
+const ribY=k=>86+(k-1)*26;
+const curve=x=>{const dx=Math.max(0,Math.abs(x-CX)-11);return .0012*dx*(70-dx)};
+const icsY=(k,x)=>ribY(k)+13+curve(x);
+const MCL=278,AAL=312,MAL=334;
+const T={V1:[207,icsY(4,207)],V2:[233,icsY(4,233)],V4:[MCL,icsY(5,MCL)]};
+T.V3=[(T.V2[0]+T.V4[0])/2,(T.V2[1]+T.V4[1])/2];T.V5=[AAL,T.V4[1]];T.V6=[MAL,T.V4[1]];T.V4R=[2*CX-MCL,T.V4[1]];
+T.RA=[57,420];T.LA=[383,420];T.RL=[158,664];T.LL=[282,664];
+const EL_ORDER=['V1','V2','V3','V4','V5','V6','RA','LA','RL','LL'];
+const ELC={RA:['#FFFFFF','#0B1726'],LA:['#0B1726','#FFFFFF'],RL:['#2E8B57','#FFFFFF'],LL:['#D33A2C','#FFFFFF']};
+const ELDESC={V1:'4th intercostal space, right sternal border',V2:'4th intercostal space, left sternal border',V3:'Midway between V2 and V4',V4:'5th intercostal space, left midclavicular line',V5:'Left anterior axillary line, level with V4',V6:'Left midaxillary line, level with V4',RA:'Right arm (white), distal forearm or wrist',LA:'Left arm (black), distal forearm or wrist',RL:'Right leg (green), lower leg',LL:'Left leg (red), lower leg',V4R:'Mirror of V4 on the right chest: 5th intercostal space, right midclavicular line'};
+// smooth curve through points (Catmull-Rom -> cubic Bezier), segments meet at sharp corners
+function spl(seg,move){let d=move?`M${seg[0][0]} ${seg[0][1]}`:'';for(let i=0;i<seg.length-1;i++){const p0=seg[i-1]||seg[i],p1=seg[i],p2=seg[i+1],p3=seg[i+2]||p2;
+ d+=`C${(p1[0]+(p2[0]-p0[0])/6).toFixed(1)} ${(p1[1]+(p2[1]-p0[1])/6).toFixed(1)} ${(p2[0]-(p3[0]-p1[0])/6).toFixed(1)} ${(p2[1]-(p3[1]-p1[1])/6).toFixed(1)} ${p2[0]} ${p2[1]}`}return d}
+const mir=seg=>seg.map(([x,y])=>[2*CX-x,y]).reverse();
+const BODY_L=[
+ [[250,0],[252,30],[262,56],[296,70],[332,84],[356,100],[374,116],[386,146],[390,190],[393,250],[397,300],[398,360],[395,418],[399,446],[402,476],[398,500]],
+ [[398,500],[386,507],[376,497],[372,470],[370,440],[368,400],[365,350],[361,300],[356,250],[352,205],[346,180]],
+ [[346,180],[341,200],[340,240],[336,290],[328,345],[328,400],[338,450],[342,490],[338,540],[330,590],[322,630],[320,665],[316,700]],
+ [[316,700],[250,700]],
+ [[250,700],[248,660],[244,615],[238,570],[232,530],[220,512]]];
+function bodyPath(){let d='';BODY_L.forEach((s,i)=>d+=spl(s,i===0));[...BODY_L].reverse().map(mir).forEach(s=>d+=spl(s,false));return d+'Z'}
+function makeBody(host,o={}){
+ host.innerHTML='';const id=o.id||'b';
+ const svg=el('svg',{viewBox:'0 0 440 700',role:'img','aria-label':o.aria||'Front view of a child from the neck to the lower legs, showing chest landmarks and ECG electrode positions'},host);
+ const defs=el('defs',{},svg);
+ defs.innerHTML=`<radialGradient id="sk${id}" gradientUnits="userSpaceOnUse" cx="220" cy="230" r="330"><stop offset="0" stop-color="#F3DCCB"/><stop offset=".62" stop-color="#E8C6B0"/><stop offset="1" stop-color="#D6AD94"/></radialGradient>
+ <linearGradient id="fd${id}" x1="0" y1="0" x2="0" y2="700" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".035" stop-color="#fff"/><stop offset=".95" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+ <mask id="mk${id}"><rect width="440" height="700" fill="url(#fd${id})"/></mask>
+ <filter id="bl${id}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3.5"/></filter>`;
+ const fig=el('g',{mask:`url(#mk${id})`},svg);
+ const line='#B88B73',soft='#C99C84';
+ el('path',{d:bodyPath(),fill:`url(#sk${id})`,stroke:line,'stroke-width':1.4,'stroke-linejoin':'round'},fig);
+ // soft edge shading (inner arms, flanks)
+ const shade=el('g',{filter:`url(#bl${id})`,opacity:.45},fig);
+ for(const s of[BODY_L[1],BODY_L[2].slice(0,7)]){el('path',{d:spl(s,true),fill:'none',stroke:'#B07E66','stroke-width':7},shade);el('path',{d:spl(mir(s),true),fill:'none',stroke:'#B07E66','stroke-width':7},shade)}
+ // anatomy detail
+ const det=(d,w=1.3,op=.75,c=soft)=>el('path',{d,fill:'none',stroke:c,'stroke-width':w,'stroke-linecap':'round',opacity:op},fig);
+ det('M246 6 Q241 48 229 76');det('M194 6 Q199 48 211 76');                      // sternocleidomastoids
+ det('M211 77 Q220 88 229 77',1.6,.9);                                              // suprasternal notch
+ det('M227 84 C248 77 272 93 296 89 C316 86 334 91 350 99',1.6,.85);                // clavicles
+ det('M213 84 C192 77 168 93 144 89 C124 86 106 91 90 99',1.6,.85);
+ det('M300 206 Q326 200 343 182',1.2,.55);det('M140 206 Q114 200 97 182',1.2,.55); // lower pectoral contour
+ det('M220 262 Q250 282 284 312 Q304 330 320 352',1.1,.5);det('M220 262 Q190 282 156 312 Q136 330 120 352',1.1,.5); // costal margins
+ det('M220 268 V350',1,.35);                                                         // linea alba
+ el('ellipse',{cx:220,cy:372,rx:3.2,ry:4.5,fill:'#C9967E',opacity:.8},fig);            // umbilicus
+ for(const x of[284,156]){el('circle',{cx:x,cy:176,r:7.5,fill:'#DDAA94',opacity:.75},fig);el('circle',{cx:x,cy:176,r:2.6,fill:'#C88B74'},fig)} // nipples
+ det('M372 300 Q380 306 388 300',1.1,.5);det('M68 300 Q60 306 52 300',1.1,.5);       // elbow creases
+ det('M378 482 L377 500M385 484 L385 503M392 482 L393 500',1,.5);det('M62 482 L63 500M55 484 L55 503M48 482 L47 500',1,.5); // fingers
+ det('M268 618 Q284 626 300 618',1.1,.5);det('M172 618 Q156 626 140 618',1.1,.5);    // knees
+ // shorts
+ const SH=[[328,398],[338,450],[343,492],[348,528],[290,535],[234,532],[220,516]];
+ el('path',{d:spl(SH,true)+spl(mir(SH),false)+'Z',fill:'#66727E',stroke:'#4A5560','stroke-width':1.2},fig);
+ el('path',{d:'M112 408 Q220 418 328 408',fill:'none',stroke:'#37404A','stroke-width':1.4},fig);
+ el('path',{d:'M220 420 V512',fill:'none',stroke:'#37404A','stroke-width':1,opacity:.6},fig);
+ const G={};const hg=k=>(G[k]=el('g',{class:'hlable'},svg));
+ // x-ray rib layer
+ let g_=hg('ribs');const CC=[0,22,26,30,34,40,52,66];
+ for(let k=1;k<=7;k++)for(const sd of[-1,1]){const pts=[];for(let dx=12;dx<=112;dx+=4){const x=CX+sd*dx;pts.push([x,ribY(k)+curve(x)])}
+  const cc=pts.filter(p=>Math.abs(p[0]-CX)<=CC[k]),bone=pts.filter(p=>Math.abs(p[0]-CX)>=CC[k]);
+  const pl=a=>'M'+a.map(p=>p.join(' ')).join('L');
+  el('path',{d:pl(bone),fill:'none',stroke:'rgba(95,110,122,.22)','stroke-width':8,'stroke-linecap':'round'},g_);
+  el('path',{d:pl(bone),fill:'none',stroke:'rgba(255,255,255,.55)','stroke-width':5.5,'stroke-linecap':'round'},g_);
+  el('path',{d:pl(cc),fill:'none',stroke:'rgba(255,255,255,.35)','stroke-width':4,'stroke-linecap':'round','stroke-dasharray':'1 0'},g_)}
+ el('path',{d:'M209 78 H231 V110 L229 113 L231 116 V246 L220 266 L209 246 V116 L211 113 L209 110 Z',fill:'rgba(255,255,255,.45)',stroke:'rgba(95,110,122,.35)','stroke-width':1.2},g_);
+ g_=hg('notch');el('circle',{cx:220,cy:80,r:6,fill:'none',stroke:'#0F6E63','stroke-width':2.5},g_);el('text',{x:238,y:66,class:'lbl b'},g_).textContent='Sternal notch';
+ g_=hg('louis');el('line',{x1:198,y1:ribY(2),x2:242,y2:ribY(2),stroke:'#0F6E63','stroke-width':3},g_);el('text',{x:248,y:ribY(2)-3,class:'lbl b'},g_).textContent='Sternal angle';el('text',{x:248,y:ribY(2)+10,class:'lbl'},g_).textContent='= 2nd rib';
+ g_=hg('ics');[2,3,4,5].forEach(k=>{const sides=k>=4?[-1,1]:[-1];sides.forEach(sd=>{let d='';for(let x=10;x<=(sd<0?62:112);x+=4){const X=CX+sd*x;d+=(x===10?'M':'L')+X+' '+icsY(k,X)}el('path',{d,fill:'none',stroke:'#0F6E63','stroke-width':1.5,'stroke-dasharray':'2 3'},g_)});
+  el('text',{x:CX-121,y:icsY(k,CX-121)+4,class:'lbl b','font-size':10.5},g_).textContent=`${k}${k===2?'nd':k===3?'rd':'th'} ICS`});
+ g_=hg('lines');[[MCL,'MCL',390],[AAL,'AAL',378],[MAL,'MAL',390]].forEach(([x,t,ty])=>{el('line',{x1:x,y1:96,x2:x,y2:ty-12,stroke:'#0F6E63','stroke-width':1.4,'stroke-dasharray':'5 4'},g_);el('text',{x,y:ty,'text-anchor':'middle',class:'lbl b'},g_).textContent=t});
+ g_=hg('level');el('line',{x1:MCL-8,y1:T.V4[1],x2:MAL+16,y2:T.V4[1],stroke:'#2A7347','stroke-width':2,'stroke-dasharray':'6 4'},g_);el('text',{x:MAL+12,y:T.V4[1]-12,class:'lbl b'},g_).textContent='same level';
+ const ELs={};const elg=el('g',{},svg);
+ function drawEl(name,cls=''){const[x,y]=T[name],limb=name in ELC,[f,tc]=limb?ELC[name]:['#FFFFFF','#0B1726'];
+  const gg=el('g',{class:'el '+cls,transform:`translate(${x} ${y})`},elg);
+  el('circle',{r:limb?13:9.5,fill:f,stroke:'#0B1726','stroke-width':2,...(name==='V4R'?{'stroke-dasharray':'3 2'}:{})},gg);
+  const t=el('text',{y:limb?4:3.5,'text-anchor':'middle',fill:tc},gg);t.textContent=name;ELs[name]=gg;return gg}
+ const api={svg,G,ELs,
+  show(keys){for(const k in G){G[k].classList.toggle('on',keys.includes(k));G[k].style.visibility=''}},
+  guides(on){for(const k of['ribs','ics','lines','louis','notch','level'])if(G[k]){G[k].classList.toggle('on',on);G[k].style.visibility=on?'':'hidden'}},
+  place(name,cls){if(ELs[name])ELs[name].remove();return drawEl(name,cls)},
+  clear(){elg.innerHTML='';for(const k in ELs)delete ELs[k]},
+  highlight(names){for(const n in ELs){const c=ELs[n].querySelector('circle');const on=names.includes(n);c.setAttribute('stroke',on?'#0F6E63':'#0B1726');c.setAttribute('stroke-width',on?4:2);ELs[n].classList.toggle('pulse',on)}},
+  toSvg(e){const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}};
+ return api}
+
+/* =========================================================
+   Mode + tab plumbing
+   ========================================================= */
+const $=id=>document.getElementById(id);
+const views={};
+function setMode(m){document.querySelectorAll('.toolnav button').forEach(b=>b.toggleAttribute('aria-current',b.dataset.mode===m));
+ ['teach','practice','assess'].forEach(k=>$('mode-'+k).hidden=k!==m);history.replaceState(null,'','#'+m);refreshVisible()}
+document.querySelectorAll('.toolnav button').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+function setPanel(group,id){const nav=document.querySelector(`.subnav[data-group="${group}"]`);nav.querySelectorAll('button').forEach(b=>{const on=b.dataset.panel===id;b.setAttribute('aria-selected',on);$(b.dataset.panel).hidden=!on});refreshVisible()}
+document.querySelectorAll('.subnav').forEach(nav=>{nav.onclick=e=>{const b=e.target.closest('button');if(b)setPanel(nav.dataset.group,b.dataset.panel)};
+ nav.addEventListener('keydown',e=>{if(!['ArrowRight','ArrowLeft'].includes(e.key))return;const bs=[...nav.querySelectorAll('button')],i=bs.indexOf(document.activeElement);if(i<0)return;const n=bs[(i+(e.key==='ArrowRight'?1:bs.length-1))%bs.length];n.focus();n.click()})});
+function refreshVisible(){requestAnimationFrame(()=>Object.values(views).forEach(v=>v.draw()))}
+
+/* ---------- T1: read a tracing ---------- */
+const READ=[['Confirm the tracing','Start with the patient, date/time, symptoms, and clinical context. Check the standardization mark, calibration, paper speed, artifact, and lead labels before interpreting.','Standard settings are commonly 25 mm/s and 10 mm/mV. At this speed, one small horizontal box is 0.04 s; one large box is 0.20 s.'],['Calculate the rate','For a regular rhythm, count the small boxes between adjacent R waves: 1500 ÷ small boxes. Or count large boxes: 300 ÷ large boxes. For irregular rhythms, count QRS complexes in a 6-second strip × 10 and describe variability.','Example: 18 small boxes = 3.6 large boxes. 1500 ÷ 18 ≈ 83 bpm; 300 ÷ 3.6 ≈ 83 bpm. Pediatric heart rate must be interpreted by age and state.'],['Assess regularity','Compare consecutive R–R intervals. Decide whether the rhythm is regular, regularly irregular, or irregularly irregular. Also compare P–P intervals when atrial activity is visible.','A regular R–R interval does not by itself prove sinus rhythm. Atrial flutter with fixed block and some junctional rhythms can also be regular.'],['Find the P waves','The P wave represents atrial depolarization. Inspect its shape and axis, then ask whether each P is followed by a QRS and each QRS is preceded by a P. Look for hidden, premature, inverted, or marching P waves.','Sinus rhythm usually has consistent sinus P waves with a stable relationship to QRS complexes. P waves may be buried in the QRS or T wave during tachycardia.'],['Measure PR and QRS','PR is measured from the beginning of the P wave to the beginning of the QRS; it reflects atrial-to-ventricular conduction. QRS represents ventricular depolarization. Measure from the first Q/R deflection to the end of S.','At standard speed, 1 small box = 40 ms. Pediatric intervals are age- and rate-dependent; do not apply adult cutoffs as universal pediatric normal values.'],['Determine axis and morphology','Use frontal limb leads to estimate the mean QRS axis. Review QRS width, bundle-branch patterns, R-wave progression, voltage, and Q waves in the appropriate leads.','A Q wave is an initial negative deflection before the first R wave. A delta wave is a slurred initial QRS upstroke associated with ventricular pre-excitation.'],['Review ST, T, and QT','The ST segment follows ventricular depolarization; the T wave represents ventricular repolarization. Inspect ST elevation/depression, T-wave direction and shape, then measure QT from QRS onset to T-wave end and review QTc.','QTc varies with rate and correction method. Verify the measurement manually when it matters; age, lead, medications, electrolytes, and clinical context affect interpretation.'],['Synthesize and compare','State the rate, rhythm, axis, intervals, QRS findings, and ST–T findings. Compare with prior ECGs and age-specific reference ranges. Correlate every pattern with symptoms, perfusion, anatomy, and the reason the ECG was obtained.','A single ECG finding rarely establishes a diagnosis. Escalate concerning changes and follow current clinical pathways.']];
+function stepper(listId,bodyId,prevId,nextId,steps,onShow){let i=0;const list=$(listId),body=$(bodyId);
+ function show(){list.innerHTML=steps.map((s,k)=>`<li><button data-i="${k}" ${k===i?'aria-current="step"':''}><span class="k">${k+1}</span>${s.title||s[0]}</button></li>`).join('');
+  body.innerHTML=onShow(steps[i],i);$(prevId).disabled=i===0;$(nextId).textContent=i===steps.length-1?'Start again ↺':'Next step →'}
+ list.onclick=e=>{const b=e.target.closest('button');if(b){i=+b.dataset.i;show()}};
+ $(prevId).onclick=()=>{if(i>0){i--;show()}};$(nextId).onclick=()=>{i=(i+1)%steps.length;show()};show()}
+stepper('readSteps','readBody','readPrev','readNext',READ,(s,i)=>`<h3>Step ${i+1} · ${s[0]}</h3><p>${s[1]}</p><p class="tip">${s[2]}</p>${i===1?'<p class="tip"><b>Try it:</b> turn on the calipers below and drag from one R wave to the next.</p>':''}`);
+function renderBox(){const n=+$('boxN').value,svg=$('boxSvg'),x0=50,step=Math.min(25,640/n),x1=x0+n*step,out=[];
+ for(let k=-Math.ceil(x0/step);x0+k*step<=800;k++){const x=x0+k*step,major=((k%5)+5)%5===0;out.push(`<line x1="${x}" y1="0" x2="${x}" y2="150" stroke="${major?'#E7A9A2':'#F6D8D3'}" stroke-width="${major?1.2:.7}"/>`)}
+ for(let k=0;k*step<=150;k++){const y=k*step,major=k%5===0;out.push(`<line x1="0" y1="${y}" x2="800" y2="${y}" stroke="${major?'#E7A9A2':'#F6D8D3'}" stroke-width="${major?1.2:.7}"/>`)}
+ const cx=x=>`H${x-10}l3 4 4 -58 5 70 4 -16`;
+ out.push(`<path d="M0 100 ${cx(x0)} H${x1-10} l3 4 4 -58 5 70 4 -16 H800" fill="none" stroke="#1B1F23" stroke-width="2.2" stroke-linejoin="round"/>`);
+ out.push(`<line x1="${x0-3}" y1="22" x2="${x1-3}" y2="22" stroke="#0F6E63" stroke-width="2"/><path d="M${x0-3} 15v14M${x1-3} 15v14" stroke="#0F6E63" stroke-width="2"/><rect x="${(x0+x1)/2-110}" y="0" width="220" height="16" fill="#FFF6F4"/><text x="${(x0+x1)/2}" y="13" text-anchor="middle" font-size="13" font-weight="700" fill="#0B1726" font-family="Instrument Sans,Arial">${n} small = ${(n/5).toFixed(1)} large boxes</text>`);
+ svg.innerHTML=out.join('');$('boxNv').textContent=n;$('boxR1').textContent=Math.round(1500/n)+' bpm';$('boxR2').textContent=Math.round(300/(n/5))+' bpm';$('boxR3').textContent=(n*.04).toFixed(2)+' s'}
+$('boxN').oninput=renderBox;renderBox();
+(function exampleWaves(){const grid=(id)=>{let s='';for(let x=0;x<=300;x+=10)s+=`<line x1="${x}" y1="0" x2="${x}" y2="90" stroke="${x%50?'#F6D8D3':'#E7A9A2'}"/>`;for(let y=0;y<=90;y+=10)s+=`<line x1="0" y1="${y}" x2="300" y2="${y}" stroke="${y%50?'#F6D8D3':'#E7A9A2'}"/>`;return s};
+ const lab=(x,y,t)=>`<text x="${x}" y="${y}" font-size="13" font-weight="800" fill="#0F6E63" font-family="Instrument Sans,Arial">${t}</text>`;
+ $('exQ').innerHTML=grid()+`<path d="M0 60H40q8 -8 16 0H90l5 9 9 -56 9 62 6 -15H160q18 -22 36 0H300" fill="none" stroke="#1B1F23" stroke-width="2.2" stroke-linejoin="round"/>`+lab(86,84,'Q')+lab(100,11,'R')+lab(116,86,'S');
+ $('exD').innerHTML=grid()+`<path d="M0 60H34q8 -8 16 0H62q14 -2 26 -14l7 -33 9 62 6 -15H160q18 -22 36 0H300" fill="none" stroke="#1B1F23" stroke-width="2.2" stroke-linejoin="round"/><path d="M62 60q14 -2 26 -14" fill="none" stroke="#6FD0BF" stroke-width="7" opacity=".6"/>`+lab(56,40,'delta')+lab(42,84,'short PR')})();
+views.read=new ECGView($('ecgReadCard'),{rid:'nsr'});
+
+/* ---------- T2: placement teach ---------- */
+const bodyT=makeBody($('bodyTeach'),{id:'t'});EL_ORDER.forEach(n=>bodyT.place(n));
+const PLACE=[
+ {title:'Find the sternal notch',txt:'Feel for the dip at the top of the sternum, between the clavicles. Everything starts here.',show:['notch'],hl:[]},
+ {title:'Slide to the sternal angle',txt:'Walk your fingers down the sternum to the ridge where the manubrium meets the body: the sternal angle (angle of Louis). The 2nd rib attaches here.',show:['notch','louis','ribs'],hl:[]},
+ {title:'Count down to the 4th space',txt:'The space just below the 2nd rib is the 2nd intercostal space. Count down two more spaces to the 4th.',tip:'In infants the spaces are narrow. Count with a fingertip, not by eye.',show:['louis','ics','ribs'],hl:[]},
+ {title:'V1 and V2',txt:'V1: 4th intercostal space, right sternal border. V2: 4th intercostal space, left sternal border.',show:['louis','ics','ribs'],hl:['V1','V2']},
+ {title:'V4 before V3',txt:'Drop one more space to the 5th intercostal space and slide out to the left midclavicular line. That is V4.',tip:'Place V4 before V3, because V3 is defined by V2 and V4.',show:['ics','lines','ribs'],hl:['V4']},
+ {title:'V3',txt:'V3 goes midway between V2 and V4.',show:['ics','lines','ribs'],hl:['V2','V3','V4']},
+ {title:'V5 and V6',txt:'V5 on the left anterior axillary line and V6 on the left midaxillary line, both at the same horizontal level as V4. Do not follow the rib up into the armpit.',show:['lines','level','ribs'],hl:['V4','V5','V6']},
+ {title:'Limb electrodes',txt:'RA white, LA black, RL green, LL red. "White on the right, smoke (black) over fire (red), snow (white) over grass (green)."',tip:'Place on the limbs, avoiding bony prominences. Follow local policy for modified placement in infants.',show:[],hl:['RA','LA','RL','LL']},
+ {title:'Optional: V4R',txt:'Many pediatric 12-leads add a right-sided lead. V4R is the mirror image of V4: 5th intercostal space, right midclavicular line. Use your unit\'s standard for which right-sided lead to record and where its cable goes.',show:['ics','lines','ribs'],hl:['V4R'],v4r:true}];
+stepper('placeSteps','placeBody','placePrev','placeNext',PLACE,(s,i)=>{bodyT.show(s.show);
+ if(s.v4r||$('v4rTeach').checked)bodyT.place('V4R');else if(bodyT.ELs.V4R){bodyT.ELs.V4R.remove();delete bodyT.ELs.V4R}
+ bodyT.highlight(s.hl);return`<h3>Step ${i+1} · ${s.title}</h3><p>${s.txt}</p>${s.tip?`<p class="tip">${s.tip}</p>`:''}`});
+$('v4rTeach').onchange=e=>{if(e.target.checked)bodyT.place('V4R');else if(bodyT.ELs.V4R){bodyT.ELs.V4R.remove();delete bodyT.ELs.V4R}};
+
+/* ---------- T3: axis teach ---------- */
+$('ageSel').innerHTML=AGES.map((a,i)=>`<option value="${i}">${a[0]} (${fmt(a[1])} to ${fmt(a[2])})</option>`).join('');$('ageSel').value=3;
+const Q4=[['+','+','Normal'],['+','−','Left axis deviation'],['−','+','Right axis deviation'],['−','−','Extreme axis ("northwest")']];
+const axT=makeAxis($('axisTeach'),{id:'t',value:60,age:3,onChange:a=>{
+ $('axRead').textContent=fmt(a);$('axQuad').textContent=quadrant(a);const iso=isoLead(a);const[,mn,mx]=AGES[+$('ageSel').value];const inR=a>=mn&&a<=mx;
+ $('axIso').innerHTML=`Most isoelectric lead: <b>${iso}</b>. For this age the axis is <b>${inR?'within':'outside'}</b> the normal range.`;
+ renderMinis($('axMinis'),a);const qd=quadrant(a);$('qBody').innerHTML=Q4.map(r=>`<tr class="${r[2]===qd?'on':''}"><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}});
+$('ageSel').onchange=e=>{axT.age(+e.target.value);axT.set(axT.get())};
+
+/* ---------- T4: library ---------- */
+function showLib(id){const r=R(id);$('libTitle').textContent=r.find;$('libTag').textContent=r.tag;$('libShort').textContent=r.short;
+ $('libFeat').innerHTML=r.features.map(f=>`<li>${f}</li>`).join('');$('libRisk').textContent=r.risk;
+ $('libCmp').innerHTML=(CONFUSE[id]||[]).map(c=>`<button data-r="${c}">${R(c).name}</button>`).join('')}
+views.lib=new ECGView($('ecgLibCard'),{rid:'nsr',select:true,onRhythm:showLib});
+$('libCmp').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.r;views.lib.set({rid:id,hr:R(id).hr||60});showLib(id)};
+showLib('nsr');
+function openLib(id){setMode('teach');setPanel('teach','t-lib');views.lib.set({rid:id,hr:R(id).hr||60});showLib(id);window.scrollTo({top:0,behavior:'smooth'})}
+
+/* ---------- P1: place electrodes ---------- */
+const bodyP=makeBody($('bodyPractice'),{id:'p',aria:'Front view of a child. Tap to place the selected electrode.'});
+let pick=null,placed={},misses={};
+function trayRender(){$('tray').innerHTML=EL_ORDER.map(n=>{const c=ELC[n];return`<button data-e="${n}" aria-pressed="${pick===n}" class="${placed[n]?'done':''}" ${placed[n]?'disabled':''}>${c?`<i style="background:${c[0]}"></i>`:''}${n}</button>`}).join('');
+ const n=Object.keys(placed).length;$('placeProg').style.width=n*10+'%';
+ const first=Object.values(placed).filter(v=>v===1).length;$('placeScore').textContent=`${n} of 10 placed${n?` · ${first} on the first try`:''}`}
+$('tray').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;pick=b.dataset.e;trayRender();$('placeFb').className='fb';$('placeFb').textContent=`${pick}: tap where it goes.`};
+function hint(n,p){const[tx,ty]=T[n];const dx=p.x-tx,dy=p.y-ty;
+ if(n in ELC){const side=n[0]==='R'?'right':'left';const limb=n[1]==='A'?'arm':'leg';return`${n} goes on the patient's ${side} ${limb}. The patient's right is on your left.`}
+ if(n==='V3'&&!placed.V4)return'V3 is defined by V2 and V4. Place V4 first, then come back.';
+ if(Math.abs(dy)>13&&(n==='V5'||n==='V6'))return`Too ${dy>0?'low':'high'}. ${n} stays at the same horizontal level as V4; don't follow the rib.`;
+ if(Math.abs(dy)>13){const sp=Math.max(1,Math.round(Math.abs(dy)/26));return`About ${sp} intercostal space${sp>1?'s':''} too ${dy>0?'low':'high'}. Find the sternal angle (2nd rib) and count down.`}
+ const where={V1:'the right sternal border',V2:'the left sternal border',V3:'midway between V2 and V4',V4:'the left midclavicular line',V5:'the left anterior axillary line',V6:'the left midaxillary line'}[n];
+ return`Right level, wrong spot: ${n} sits on ${where}.`}
+bodyP.svg.addEventListener('click',e=>{if(!pick)return;const p=bodyP.toSvg(e),n=pick,[tx,ty]=T[n],tol=n in ELC?42:12,ok=Math.hypot(p.x-tx,p.y-ty)<=tol;
+ const fb=$('placeFb');if(ok){placed[n]=misses[n]?2:1;bodyP.place(n);fb.className='fb ok';fb.textContent=`✓ ${n}: ${ELDESC[n]}.`;pick=EL_ORDER.find(k=>!placed[k])||null;
+  if(!pick){fb.textContent=`All 10 placed. ${Object.values(placed).filter(v=>v===1).length} of 10 on the first try. Turn the guides off and try again.`}
+ }else{misses[n]=(misses[n]||0)+1;fb.className='fb no';fb.textContent=hint(n,p)+(misses[n]>=2?' Stuck? Use "Show me".':'');
+  const m=el('circle',{cx:p.x,cy:p.y,r:6,fill:'none',stroke:'#B3261E','stroke-width':2.5},bodyP.svg);setTimeout(()=>m.remove(),900)}
+ trayRender()});
+$('placeShow').onclick=()=>{const n=pick||EL_ORDER.find(k=>!placed[k]);if(!n)return;misses[n]=(misses[n]||0)+1;const g2=bodyP.place(n);g2.classList.add('pulse');g2.querySelector('circle').setAttribute('stroke','#0F6E63');g2.querySelector('circle').setAttribute('stroke-width',4);
+ $('placeFb').className='fb';$('placeFb').textContent=`${n}: ${ELDESC[n]}. Try placing it yourself now.`;setTimeout(()=>{if(!placed[n]&&bodyP.ELs[n]){bodyP.ELs[n].remove();delete bodyP.ELs[n]}},2200);pick=n;trayRender()};
+$('placeReset').onclick=()=>{placed={};misses={};pick='V1';bodyP.clear();trayRender();$('placeFb').className='fb';$('placeFb').textContent='Pick V1 to start.'};
+$('guidesOn').onchange=e=>bodyP.guides(e.target.checked);
+bodyP.guides(true);pick='V1';trayRender();
+
+/* ---------- P2: axis practice ---------- */
+const AX_POOL=[-150,-120,-90,-75,-60,-45,-30,-15,0,15,30,45,60,75,90,105,120,135,150,165,180];
+let paTruth=60,paTries=0,paOk=0,paDone=false;
+views.pax=new ECGView($('ecgAxisCard'),{rid:'nsr',layout:'limb',hideName:true,controls:true});
+const axP=makeAxis($('axisPractice'),{id:'p',value:0,age:3,band:false,onChange:a=>$('paRead').textContent=fmt(a)});
+function paNew(){paTruth=AX_POOL[Math.floor(Math.random()*AX_POOL.length)];paDone=false;views.pax.set({rid:'nsr',hr:90+Math.round(Math.random()*40),axis:paTruth,seed:Math.floor(Math.random()*999)});axP.truth(null);axP.set(0);$('paFb').className='fb';$('paFb').textContent='';}
+$('paNext').onclick=paNew;
+$('paCheck').onclick=()=>{if(paDone)return;paDone=true;paTries++;const g_=axP.get(),diff=Math.abs(norm(g_-paTruth)),ok=diff<=30;if(ok)paOk++;axP.truth(paTruth);
+ const iso=isoLead(paTruth),sI=proj(paTruth,'I')>0?'positive':'negative',sF=proj(paTruth,'aVF')>0?'positive':'negative';
+ $('paFb').className='fb '+(ok?'ok':'no');$('paFb').innerHTML=`${ok?'✓ Within 30°.':'Not quite.'} The model axis is <b>${fmt(paTruth)}</b> (${quadrant(paTruth)}), shown as the green dashed line. Lead I is ${sI} and aVF is ${sF}; ${iso} is closest to isoelectric, so the axis runs about 90° from ${iso}.`;
+ $('paTally').textContent=`${paOk} of ${paTries} within 30° this session`};
+paNew();
+
+/* ---------- P3: rhythm practice ---------- */
+const PR_POOL=rhythms.filter(r=>!['pea','asoinj','myocarditis','alcapa'].includes(r.id)).map(r=>r.id);
+views.prh=new ECGView($('ecgRhythmCard'),{rid:'nsr',hideName:true});
+let prId='nsr',prDone=false,prOk=0,prN=0;
+const regOf=id=>['vf','asystole'].includes(id)?'none':['af','pac','pvc','mobitz1','mobitz2','torsades'].includes(id)?'irregular':'regular';
+const qrsOf=id=>['vf','asystole'].includes(id)?'none':(R(id).qrs>90?'wide':'narrow');
+const CHK=[['reg','Ventricular rhythm',[['regular','Regular'],['irregular','Irregular'],['none','No organized QRS']]],['qrs','QRS width',[['narrow','Narrow'],['wide','Wide (>90 ms)'],['none','No QRS']]]];
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function prNew(){prId=PR_POOL[Math.floor(Math.random()*PR_POOL.length)];prDone=false;const r=R(prId);views.prh.set({rid:prId,hr:r.hr||60,seed:Math.floor(Math.random()*999)});
+ $('prCheck').innerHTML=CHK.map(([k,q,opts])=>`<div><div class="q">${q}</div><div class="seg" data-c="${k}">${opts.map(([v,t])=>`<button data-v="${v}" aria-pressed="false">${t}</button>`).join('')}</div></div>`).join('');
+ const opts=shuffle([prId,...shuffle((CONFUSE[prId]||[]).filter(x=>x!=='pea')).slice(0,3)]);
+ $('prAns').innerHTML=opts.map((o,i)=>`<button class="answer" data-a="${o}"><span class="L">${'ABCD'[i]}</span><span>${R(o).name}</span></button>`).join('');$('prFb').className='fb';$('prFb').innerHTML=''}
+$('prCheck').onclick=e=>{const b=e.target.closest('button');if(!b||prDone)return;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
+$('prAns').onclick=e=>{const b=e.target.closest('.answer');if(!b||prDone)return;prDone=true;prN++;const ok=b.dataset.a===prId;if(ok)prOk++;
+ $('prAns').querySelectorAll('.answer').forEach(x=>{x.disabled=true;if(x.dataset.a===prId)x.classList.add('correct');else if(x===b)x.classList.add('wrong')});
+ const r=R(prId),mine={};$('prCheck').querySelectorAll('[data-c]').forEach(s=>{const p=s.querySelector('[aria-pressed="true"]');mine[s.dataset.c]=p?p.dataset.v:null});
+ const truth={reg:regOf(prId),qrs:qrsOf(prId)},lbl={regular:'regular',irregular:'irregular',none:'none',narrow:'narrow',wide:'wide'};
+ const cmp=CHK.map(([k,q])=>mine[k]?`<div>${mine[k]===truth[k]?'✓':'✗'} ${q}: you said <b>${lbl[mine[k]]}</b>, model is <b>${lbl[truth[k]]}</b></div>`:`<div>· ${q}: model is <b>${lbl[truth[k]]}</b> (you skipped this)</div>`).join('');
+ $('prFb').className='fb '+(ok?'ok':'no');
+ $('prFb').innerHTML=`<b>${ok?'✓ Correct':'Not this time'}: ${r.name}.</b> ${r.short}<div class="cmpres">${cmp}</div><ul style="margin:8px 0 0;padding-left:20px;color:var(--ink)">${r.features.slice(0,2).map(f=>`<li>${f}</li>`).join('')}</ul><button class="btn sec" style="margin-top:8px" onclick="openLib('${prId}')">Open in the rhythm library</button>`;
+ $('prTally').textContent=`${prOk} of ${prN} this session`};
+$('prNext').onclick=prNew;prNew();
+
+/* ---------- Assess ---------- */
+const QUESTIONS=[
+{id:'svt',topic:'svt',q:'A regular narrow-complex tachycardia begins abruptly. P waves are not clearly visible. Which interpretation best fits this pattern?',a:['Re-entrant SVT is likely; assess pulse and perfusion','Sinus tachycardia from fever or pain','Atrial flutter with 2:1 conduction','Junctional ectopic tachycardia'],correct:0,why:'Abrupt onset, marked regularity, and hidden P waves support re-entrant SVT. Confirm clinical status and use the current PALS pathway. Sinus tachycardia has visible sinus P waves and changes gradually; flutter shows flutter waves; JET is usually postoperative with AV dissociation.'},
+{id:'jet',topic:'jet',q:'After congenital heart surgery, the ventricular rate exceeds the atrial rate and P waves dissociate from a narrow QRS tachycardia. What rhythm is a key consideration?',a:['Sinus tachycardia','JET','Atrial flutter with 1:1 conduction','Ectopic atrial tachycardia'],correct:1,why:'Postoperative JET is an automatic junctional tachycardia; AV dissociation or retrograde/hidden P waves may be seen. In EAT and flutter the atrial rate is equal to or faster than the ventricular rate.'},
+{id:'alcapa',topic:'alcapa',q:'An infant has LV dysfunction and abnormal Q waves in I, aVL, V5, and V6. What should the ECG prompt?',a:['Imaging of the coronary origins to evaluate for ALCAPA','Repeat the ECG in one week; lateral Q waves are expected in infants','Treat as pericarditis','Treat as viral myocarditis without further imaging'],correct:0,why:'Lateral pathological Q waves with ST–T abnormalities can be a clue to ALCAPA, but ECG is not diagnostic. Coronary origins need imaging.'},
+{id:'asoinj',topic:'asoinj',q:'A post-ASO patient develops new ST–T changes and worsening perfusion. What is the safest interpretation?',a:['Expected postoperative change; recheck in the morning','Possible coronary ischemia requiring immediate postoperative team escalation','Likely lead misplacement; reposition and repeat before escalating','A definitive ECG diagnosis of coronary obstruction'],correct:1,why:'New ECG changes with clinical deterioration after coronary transfer are time-sensitive. ECG alone cannot diagnose or exclude obstruction; escalate and correlate urgently.'},
+{id:'pericarditis',topic:'pericarditis',q:'Which ECG pattern can support acute pericarditis but requires clinical correlation?',a:['Diffuse ST elevation with PR depression','Regional ST elevation with reciprocal ST depression','Short PR with a delta wave','Deep lateral Q waves with T inversion'],correct:0,why:'Diffuse ST elevation and PR depression are classic teaching features, but pediatric patterns vary and ischemia can overlap. Regional ST elevation with reciprocal change points more toward ischemia.'},
+{id:'sinus-brady',topic:'sinus-brady',q:'A child is bradycardic at 48/min with poor perfusion despite effective oxygenation and ventilation. What should guide next steps?',a:['Obtain a 12-lead and wait for the cardiology read before acting','Start CPR and follow the PALS bradycardia algorithm','Observe, because bradycardia is common during sleep','Give atropine first, then reassess before starting CPR'],correct:1,why:'In PALS, a heart rate below 60/min with poor perfusion despite effective oxygenation and ventilation is an indication to start CPR, then continue the bradycardia algorithm (epinephrine; atropine for increased vagal tone or primary AV block; pacing in selected cases). Care is driven by cardiopulmonary compromise, not the tracing alone.'},
+{id:'vf',topic:'vf',q:'The tracing is chaotic with no identifiable QRS complexes. What must be done first in a real situation?',a:['Verify patient/lead and rapidly assess pulse; activate arrest response if pulseless','Synchronized cardioversion','Print another strip before assessing the patient','Give adenosine'],correct:0,why:'Confirm the patient and leads while immediately assessing the patient. If pulseless, activate the resuscitation response and follow the PALS arrest algorithm.'},
+{id:'myocarditis',topic:'myocarditis',q:'Which statement about an ECG in possible pediatric myocarditis is accurate?',a:['A normal ECG excludes myocarditis','ECG changes can include ST–T abnormalities, AV block, ectopy, or be normal','Diffuse ST elevation is required for the diagnosis','ECG alone confirms myocarditis'],correct:1,why:'Myocarditis ECG findings vary; some children have a normal ECG. Correlate with clinical status, biomarkers, imaging, and serial findings.'},
+{id:'mi',topic:'mi',q:'Regional ST changes in contiguous leads with reciprocal changes should prompt which response?',a:['Treat the pattern as time-sensitive possible ischemia and escalate','Assume adult-type atherosclerotic MI','Attribute it to early repolarization and recheck at the next visit','Repeat the ECG in 24 hours before escalating'],correct:0,why:'Pediatric ischemia has uncommon and varied causes. A concerning ECG plus symptoms/hemodynamics requires urgent clinical escalation and confirmatory evaluation.'},
+{id:'block',topic:'block',q:'P waves and QRS complexes occur at independent rates with no stable PR relationship. What rhythm pattern is present?',a:['First-degree AV block','Complete AV block','Second-degree AV block, Mobitz II','Second-degree AV block, Mobitz I'],correct:1,why:'AV dissociation without a fixed PR relationship is the defining recognition pattern of complete AV block. In both types of second-degree block, conducted beats keep a relationship to the P waves.'},
+{id:'nsr',topic:'axis',axis:-60,layout:'limb',q:'Look at the limb leads. Lead I is positive and aVF is negative. How do you describe the QRS axis?',a:['Left (superior) axis deviation','Normal axis','Right axis deviation','Indeterminate axis'],correct:0,why:'Positive I with negative aVF puts the axis between 0° and −90°: left axis deviation. In an infant, a superior axis is a classic clue to an AV septal defect or tricuspid atresia.'},
+{id:null,topic:'place',body:true,q:'Where does V4 belong on a standard 12-lead?',a:['5th intercostal space, left midclavicular line','4th intercostal space, left sternal border','5th intercostal space, left anterior axillary line','4th intercostal space, left midclavicular line'],correct:0,why:'V4 is at the 5th intercostal space on the left midclavicular line. V2 is the 4th space at the left sternal border; V5 is level with V4 on the anterior axillary line.'}
+];
+views.as=new ECGView($('ecgAssessCard'),{rid:'nsr',hideName:true});
+const bodyA=makeBody($('bodyAssess'),{id:'a'});
+let asOrder=[],asI=0,asScore=0,asMissed=[],asDone=false;
+$('ecgAssessCard').hidden=true;
+function asRender(){asDone=false;const q=QUESTIONS[asOrder[asI]];
+ $('ecgAssessCard').hidden=!q.id;$('asBodyCard').hidden=!q.body;
+ if(q.id){const L=q.layout||'12';if(views.as.o.layout!==L){views.as.o.layout=L}views.as.set({rid:q.id,hr:R(q.id).hr||60,axis:q.axis??null,seed:Math.floor(Math.random()*999)})}
+ if(q.body){bodyA.clear();bodyA.guides(true)}
+ $('asMeta').textContent=`Case ${asI+1} of ${asOrder.length}`;$('asProg').textContent=`Score ${asScore} / ${asI}`;$('asStem').textContent=q.q;
+ const ord=shuffle(q.a.map((_,i)=>i));
+ $('asAns').innerHTML=ord.map((k,i)=>`<button class="answer" data-k="${k}"><span class="L">${'ABCD'[i]}</span><span>${q.a[k]}</span></button>`).join('');
+ $('asFb').className='fb';$('asFb').textContent='';$('asNext').disabled=true;$('asSummary').innerHTML=''}
+$('asAns').onclick=e=>{const b=e.target.closest('.answer');if(!b||asDone)return;asDone=true;const q=QUESTIONS[asOrder[asI]],k=+b.dataset.k,ok=k===q.correct;if(ok)asScore++;else asMissed.push(q);
+ $('asAns').querySelectorAll('.answer').forEach(x=>{x.disabled=true;if(+x.dataset.k===q.correct)x.classList.add('correct');else if(x===b)x.classList.add('wrong')});
+ $('asFb').className='fb '+(ok?'ok':'no');$('asFb').innerHTML=`<b>${ok?'Correct.':'Review this one.'}</b> ${q.why}`;$('asProg').textContent=`Score ${asScore} / ${asI+1}`;
+ if(q.body){bodyA.place('V4').classList.add('pulse')}
+ $('asNext').disabled=false;$('asNext').textContent=asI===asOrder.length-1?'See results':'Next case →'};
+$('asStart').onclick=()=>{asOrder=shuffle(QUESTIONS.map((_,i)=>i));asI=0;asScore=0;asMissed=[];$('asStart').textContent='Restart';asRender()};
+$('asNext').onclick=()=>{if(asI<asOrder.length-1){asI++;asRender();return}
+ $('ecgAssessCard').hidden=true;$('asBodyCard').hidden=true;$('asMeta').textContent='Complete';$('asStem').textContent=`You answered ${asScore} of ${asOrder.length} correctly.`;$('asAns').innerHTML='';$('asNext').disabled=true;$('asProg').textContent=`Final ${asScore} / ${asOrder.length}`;
+ $('asFb').className='fb';$('asFb').innerHTML=asMissed.length?'Review the cases you missed, then try again. Explain each one aloud: the rhythm, how the patient looks, and your next escalation step.':'Nice work. Keep the skill fresh by coming back in a week.';
+ $('asSummary').innerHTML=asMissed.length?`<h4 style="margin-top:12px">Revisit</h4><ul class="summary">${asMissed.map(q=>`<li>${q.q.slice(0,90)}${q.q.length>90?'…':''} <button class="btn sec" style="padding:4px 10px;font-size:14px" data-go="${q.topic}">Review</button></li>`).join('')}</ul>`:'';
+ $('asSummary').querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const t=b.dataset.go;if(t==='axis'){setMode('teach');setPanel('teach','t-axis')}else if(t==='place'){setMode('teach');setPanel('teach','t-place')}else openLib(t)})};
+
+/* ---------- start ---------- */
+const start=(location.hash||'').slice(1);setMode(['teach','practice','assess'].includes(start)?start:'teach');
+</script>
+</body>
+</html>
