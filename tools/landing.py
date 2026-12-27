@@ -142,8 +142,9 @@ section{scroll-margin-top:16px}
 .paths{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;padding-bottom:80px}
 .paths ol{list-style:none;margin:0;padding:0}
 .paths li{border-top:1px solid var(--rule)}
-.paths li a{display:flex;justify-content:space-between;gap:16px;padding:14px 0;text-decoration:none;font-weight:600}
-.paths li a span{color:var(--muted);font-weight:400;text-align:right}
+.paths li a,.paths .wait{display:flex;justify-content:space-between;gap:16px;padding:14px 0;text-decoration:none;font-weight:600}
+.paths .wait{color:var(--muted)}
+.paths li a span,.paths .wait span{color:var(--muted);font-weight:400;text-align:right}
 .paths li a:hover{color:var(--accent)}
 footer{border-top:1px solid var(--rule);color:var(--muted);font-size:.875rem;padding-block:32px 48px}
 footer p{max-width:72ch}
@@ -189,6 +190,10 @@ LIBRARY = [("cicu-waveform-lab","Cardiac"),("temporary-pacing-lab","Cardiac"),("
 STUDENT_PATH = [("cicu-waveform-lab",1),("pediatric-ekg-lab",0),("cicu-ventilation-lab",1),("cicu-tpn-lab",1)]
 PRACTICE_PATH = [("temporary-pacing-lab",2),("cicu-waveform-lab",2),("cicu-ventilation-lab",2),("cicu-tpn-lab",2),("pediatric-ekg-lab",2)]
 
+# Labs without a public link yet: listed on the hub as "Link coming". The EKG lab's repo is private
+# until its clinical sign-off (see REVIEW.md there). Remove it here once its site is published.
+COMING = {"pediatric-ekg-lab"}
+
 def header():
     return (f'<header><div class="wrap"><a class="name" href="{HUB}">Pediatric APP Academy</a>'
             f'<nav aria-label="Academy"><a href="{HUB}#students">APP students</a><a href="{HUB}#practicing">Practicing APPs</a><a href="{HUB}#library">Library</a></nav></div></header>')
@@ -207,6 +212,10 @@ def hub():
     extra = {M['folder']: M for M in MORE}
     for key, system in LIBRARY:
         L = by.get(key) or extra[key]
+        if key in COMING:
+            cards += (f'<article class="card"><div class="soon">Link coming</div><h3>{html.escape(L["title"])}</h3><p class="sys">{system}</p>'
+                      f'<p class="desc">{html.escape(L["card"].replace(chr(8211), "-"))}</p></article>')
+            continue
         base = GH + key + '/' if key in by else f'{HUB}labs/{key}/'
         modes = ''.join(f'<a href="{base}{h}">{html.escape(n)}</a>' for n, h, _ in L['modes']) if key in by else f'<a href="{base}">Open the lab</a>'
         cards += (f'<article class="card"><a href="{base}" tabindex="-1" aria-hidden="true">{shot(*SHOTS[key], "thumb")}</a>'
@@ -215,7 +224,8 @@ def hub():
     cards += ('<article class="card"><div class="soon">Link coming</div><h3>Rounding Simulator</h3><p class="sys">For everyone</p>'
               '<p class="desc">Pre-round on a patient, present on rounds and get coaching feedback.</p></article>')
     def steps(path):
-        return ''.join(f'<li><a href="{GH}{r}/{by[r]["modes"][i][1]}">{html.escape(by[r]["title"])} <span>{html.escape(by[r]["modes"][i][0])}</span></a></li>' for r, i in path)
+        return ''.join(f'<li><span class="wait">{html.escape(by[r]["title"])} <span>Link coming</span></span></li>' if r in COMING else
+                       f'<li><a href="{GH}{r}/{by[r]["modes"][i][1]}">{html.escape(by[r]["title"])} <span>{html.escape(by[r]["modes"][i][0])}</span></a></li>' for r, i in path)
     body = (header() + '<main>'
       + '<div class="wrap hero"><div><h1>Practice pediatric acute care before the bedside</h1>'
       + '<p class="lede">Simulation and orientation for APP students and practicing APPs.</p>'
