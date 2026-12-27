@@ -7,7 +7,7 @@
 <meta name="claude:search" content="A practice simulator for pediatric nurse practitioners, physician assistants, and students. Pick cardiac ICU, acute care cardiology, heart surgery, PICU, NICU, general pediatrics, pediatric surgery, or subspecialty rounds, present systems- or problem-based out loud from a Wellsheet-style chart, answer spoken questions from the team, and get structured feedback. Faculty can build a reviewed case library from their own mock cases. Also called a rounds presentation trainer.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <meta name="description" content="Rounding Simulator: practice pre-rounding and presenting a pediatric cardiac ICU patient on rounds, with coaching feedback.">
 <meta name="theme-color" content="#232A30">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 width='36' height='36' viewBox='0 0 48 48'><path d='M8 42 L24 6 L40 42' fill='none' stroke='%23232A30' stroke-width='4.5' stroke-linejoin='round' stroke-linecap='round'/><path d='M12.5 30 H19.5 L21.75 24 L25 36 L27.25 30 H35.5' fill='none' stroke='%23A57A00' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'/></svg>">
@@ -15,15 +15,15 @@
 /* Pediatric APP Academy, quiet clinical edition.
    White page, hairline rules instead of floating cards, one ink colour for action,
    Academy gold kept to the masthead rule, the active step and focus. Teal marks selection.
-   Type: Atkinson Hyperlegible Next throughout (original Academy look), for everything you read and press. */
+   Type: Instrument Sans throughout (original Academy look), for everything you read and press. */
 :root{
-  --paper:#F4F5F6; --surface:#FFFFFF; --sunken:#E9ECEE; --ink:#232A30; --ink-2:#5A646C; --line:#DADFE3; --line-strong:#C3CBD2;
-  --action:#232A30; --on-action:#FFFFFF; --tint:#E6E9EC; --soft-gold:#FBF0CC; --soft-gold-ink:#232A30; --rung-bg:rgba(255,255,255,.55); --select:#EAF3F1;
-  --deep:#232A30; --deep-ink:#F4F5F6; --deep-muted:#AEB8C1; --hl:#F2C230; --hl-deep:#A57A00; --hl-tint:#FBF0CC; --teal:#0E6B66; --teal-tint:#EAF3F1;
-  --rep:#8C99A4; --int:#0E6B66; --man:#232A30; --ok:#2A7347; --part:#9A5F00;
-  --focus:#0E6B66;
-  --sans:"Atkinson Hyperlegible Next","Segoe UI","Helvetica Neue",Arial,sans-serif;
-  --serif:"Atkinson Hyperlegible Next","Segoe UI","Helvetica Neue",Arial,sans-serif;
+  --paper:#FFFFFF; --surface:#FFFFFF; --sunken:#F4F6F8; --ink:#0B1726; --ink-2:#52606D; --line:#DDE2E7; --line-strong:#C3CBD2;
+  --action:#0B1726; --on-action:#FFFFFF; --tint:#E6E9EC; --soft-gold:#E3F2EF; --soft-gold-ink:#0B1726; --rung-bg:rgba(255,255,255,.55); --select:#EAF3F1;
+  --deep:#0B1726; --deep-ink:#FFFFFF; --deep-muted:#AEB8C1; --hl:#0F6E63; --hl-deep:#0F6E63; --hl-tint:#E3F2EF; --teal:#0F6E63; --teal-tint:#EAF3F1;
+  --rep:#8C99A4; --int:#0F6E63; --man:#0B1726; --ok:#2A7347; --part:#9A5F00;
+  --focus:#0F6E63;
+  --sans:"Instrument Sans","Segoe UI","Helvetica Neue",Arial,sans-serif;
+  --serif:"Instrument Sans","Segoe UI","Helvetica Neue",Arial,sans-serif;
   --r:6px; --r-sm:6px;
   --t:150ms ease-out;
   color-scheme: light;
@@ -31,8 +31,8 @@
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --paper:#14191E; --surface:#1C232A; --sunken:#232B33; --ink:#E8ECEF; --ink-2:#9FAAB4; --line:#313B45; --line-strong:#46525E;
-    --action:#E8ECEF; --on-action:#14191E; --tint:#2A3239; --soft-gold:#3A3424; --soft-gold-ink:#F4F5F6; --rung-bg:rgba(0,0,0,.22); --select:#16302E;
-    --deep:#0F1316; --hl-deep:#F2C230; --hl-tint:#2A2618; --teal:#5CC3B8; --teal-tint:#16302E;
+    --action:#E8ECEF; --on-action:#14191E; --tint:#2A3239; --soft-gold:#163B37; --soft-gold-ink:#FFFFFF; --rung-bg:rgba(0,0,0,.22); --select:#16302E;
+    --deep:#0F1316; --hl-deep:#0F6E63; --hl-tint:#2A2618; --teal:#5CC3B8; --teal-tint:#16302E;
     --rep:#8C99A4; --int:#5CC3B8; --man:#E6E9EC; --ok:#6FCF97; --part:#F2B84B;
     --focus:#5CC3B8;
     color-scheme: dark;
@@ -40,8 +40,8 @@
 }
 :root[data-theme="dark"]{
   --paper:#14191E; --surface:#1C232A; --sunken:#232B33; --ink:#E8ECEF; --ink-2:#9FAAB4; --line:#313B45; --line-strong:#46525E;
-  --action:#E8ECEF; --on-action:#14191E; --tint:#2A3239; --soft-gold:#3A3424; --soft-gold-ink:#F4F5F6; --rung-bg:rgba(0,0,0,.22); --select:#16302E;
-  --deep:#0F1316; --hl-deep:#F2C230; --hl-tint:#2A2618; --teal:#5CC3B8; --teal-tint:#16302E;
+  --action:#E8ECEF; --on-action:#14191E; --tint:#2A3239; --soft-gold:#163B37; --soft-gold-ink:#FFFFFF; --rung-bg:rgba(0,0,0,.22); --select:#16302E;
+  --deep:#0F1316; --hl-deep:#0F6E63; --hl-tint:#2A2618; --teal:#5CC3B8; --teal-tint:#16302E;
   --rep:#8C99A4; --int:#5CC3B8; --man:#E6E9EC; --ok:#6FCF97; --part:#F2B84B;
   --focus:#5CC3B8;
   color-scheme: dark;
@@ -314,12 +314,35 @@ details.fb-sec>summary{font-size:17px}
 @media (max-width:700px){.pb{grid-template-columns:44px minmax(0,1fr) 84px} .pb .ev{grid-column:2 / 4}}
 .two .panel h2{font-size:19px}
 </style>
+<style id="paa-theme">
+/* PAA-THEME:BEGIN — generated by pediatric-app-academy/tools/reskin.py */
+:root{--paper:#FFFFFF;--surface:#FFFFFF;--sunken:#F4F6F8;--panel2:#F8F9FB;--ink:#0B1726;--muted:#52606D;--line:#DDE2E7;--action:#0B1726;--on-action:#FFFFFF;--tint:#EEF1F4;--deep:#FFFFFF;--deep-ink:#0B1726;--deep-muted:#52606D;--hl:#0F6E63;--hl-deep:#0F6E63;--on-hl:#FFFFFF;--good:#2A7347;--goodbg:#E5F1E9;--warn:#9A5F00;--bad:#B3261E;--badbg:#FCEDEB;--sans:"Instrument Sans", "Segoe UI", "Helvetica Neue", Arial, sans-serif;--paa-deep:#FFFFFF;--paa-deep-ink:#0B1726;--paa-deep-muted:#52606D;--paa-hl:#0F6E63;--paa-hl-deep:#0F6E63;--paa-on-hl:#FFFFFF;--paa-ink:#0B1726;--paa-line:#DDE2E7;--paa-action:#0B1726;--paa-on-action:#FFFFFF;}@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--paper:#0C1218;--surface:#141C24;--sunken:#1B252F;--panel2:#1B252F;--ink:#EAF0F4;--muted:#9DABB8;--line:#2A3742;--action:#EAF0F4;--on-action:#0C1218;--tint:#22303C;--deep:#0C1218;--deep-ink:#EAF0F4;--deep-muted:#9DABB8;--hl:#6FD0BF;--hl-deep:#6FD0BF;--on-hl:#0C1218;--good:#6FCF97;--goodbg:#17301F;--warn:#F2B84B;--bad:#FF8A80;--badbg:#3A1D1A;--paa-deep:#0C1218;--paa-deep-ink:#EAF0F4;--paa-deep-muted:#9DABB8;--paa-hl:#6FD0BF;--paa-hl-deep:#6FD0BF;--paa-on-hl:#0C1218;--paa-ink:#EAF0F4;--paa-line:#2A3742;--paa-action:#EAF0F4;--paa-on-action:#0C1218;}}:root[data-theme="dark"]{--paper:#0C1218;--surface:#141C24;--sunken:#1B252F;--panel2:#1B252F;--ink:#EAF0F4;--muted:#9DABB8;--line:#2A3742;--action:#EAF0F4;--on-action:#0C1218;--tint:#22303C;--deep:#0C1218;--deep-ink:#EAF0F4;--deep-muted:#9DABB8;--hl:#6FD0BF;--hl-deep:#6FD0BF;--on-hl:#0C1218;--good:#6FCF97;--goodbg:#17301F;--warn:#F2B84B;--bad:#FF8A80;--badbg:#3A1D1A;--paa-deep:#0C1218;--paa-deep-ink:#EAF0F4;--paa-deep-muted:#9DABB8;--paa-hl:#6FD0BF;--paa-hl-deep:#6FD0BF;--paa-on-hl:#0C1218;--paa-ink:#EAF0F4;--paa-line:#2A3742;--paa-action:#EAF0F4;--paa-on-action:#0C1218;}
+/* --- Academy chrome --- */
+body{font-family:"Instrument Sans", "Segoe UI", "Helvetica Neue", Arial, sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3,h4{font-family:"Instrument Sans", "Segoe UI", "Helvetica Neue", Arial, sans-serif;letter-spacing:-.01em}
+.top,.topbar{background:var(--paa-deep)!important;border-bottom:1px solid var(--paa-line)!important;color:var(--paa-deep-ink)!important}
+:is(.top,.topbar) :is(h1,h2,p,span,small,label,a,button,select,b,strong,div){color:var(--paa-deep-ink)!important}
+:is(.top,.topbar) :is(a,button,select){background-color:transparent!important;border-color:var(--paa-line)!important}
+.top h1,.topbar h1,.brand h1{font-family:"Instrument Sans", "Segoe UI", "Helvetica Neue", Arial, sans-serif!important;font-weight:600}
+.paa-home{display:inline-flex;align-items:center;color:var(--paa-deep-ink)!important;border:0;text-decoration:none;padding:4px 16px 4px 0;margin-right:4px;border-right:1px solid var(--paa-line)!important;flex:none;line-height:1.2}
+.paa-home b{font-size:15px;font-weight:700}
+.paa-home:hover b{text-decoration:underline;text-underline-offset:3px}
+.paa-hdr{display:flex;align-items:center;gap:14px;min-width:0}
+.toolnav a,.toolnav span,.top nav a,.sibs a{border-radius:6px!important}
+.toolnav a:hover,.top nav a:hover{border-color:var(--paa-hl)!important}
+:is(.top,.topbar) .toolnav button[aria-current],:is(.top,.topbar) .toolnav button[aria-pressed=true],:is(.top,.topbar) .toolnav button[aria-selected=true],.toolnav span[aria-current],.toolnav a[aria-current],.top nav a[aria-current=page],.toolnav button[aria-current],.toolnav button[aria-pressed=true],.toolnav button[aria-selected=true],.sibs a[aria-current="page"]{background-color:var(--paa-hl)!important;color:var(--paa-on-hl)!important;border-color:var(--paa-hl)!important;opacity:1}
+.brand>svg{display:none}
+:focus-visible{outline-color:var(--paa-action)}
+@media (max-width:640px){.paa-hdr{flex-direction:column!important;align-items:flex-start!important;gap:4px!important}.paa-hdr>*{max-width:100%!important;min-width:0}.paa-home{padding:0!important;border:0!important}.paa-home b{font-size:13px}}
+
+/* PAA-THEME:END */
+</style>
 </head>
 <body>
 <header class="topbar">
   <div class="topbar-in">
     <div class="paa-hdr">
-      <a class="paa-home" href="https://kayleighatodd-88.github.io/pediatric-app-academy/" target="_blank" rel="noopener" ><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 42 L24 6 L40 42" fill="none" stroke="#F4F5F6" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M12.5 30 H19.5 L21.75 24 L25 36 L27.25 30 H35.5" fill="none" stroke="#F2C230" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg><span class="t"><small>The Pediatric</small><b>APP Academy</b></span><span class="sr-only"> (opens in a new tab)</span></a>
+      <!--paa-home--><a class="paa-home" href="https://kayleighatodd-88.github.io/pediatric-app-academy/" aria-label="Pediatric APP Academy home"><b>Pediatric APP Academy</b></a><!--/paa-home-->
       <button class="brand" id="brand" type="button">
         <span class="name">Rounding Simulator</span>
         <span class="unit">Rounds presentation practice</span><span class="sr-only">, home</span>

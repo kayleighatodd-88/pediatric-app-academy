@@ -6,7 +6,7 @@
 <title>Immunology Laboratory · Pediatric APP Academy</title>
 <meta name="claude:search" content="An immunology teaching lab with a lesson on innate and adaptive defenses, a cell explorer of illustrated immune cells with animated walk-throughs, a sorting drill and an objective-based check-off. Warm cream pages with a dark masthead and serif headings. Also called an immune cell explorer.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <meta name="description" content="Immunology lab for pediatric APPs: the immune cells and what they do, innate and adaptive immunity, and which immune defects lead to which infections.">
 <meta name="theme-color" content="#232A30">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 width='36' height='36' viewBox='0 0 48 48'><path d='M8 42 L24 6 L40 42' fill='none' stroke='%23232A30' stroke-width='4.5' stroke-linejoin='round' stroke-linecap='round'/><path d='M12.5 30 H19.5 L21.75 24 L25 36 L27.25 30 H35.5' fill='none' stroke='%23A57A00' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'/></svg>">
@@ -14,18 +14,18 @@
 <style>
 :root{
   color-scheme: light;
-  --glass:#F4F5F6; --surface:#FFFFFF; --ink:#232A30; --ink2:#5A646C; --line:#DADFE3;
-  --hema:#232A30; --eosin:#A3352B; --on-accent:#ffffff; --sel:#0E6B66; --soft-gold:#FBF0CC; --soft-gold-ink:#232A30;
+  --glass:#FFFFFF; --surface:#FFFFFF; --ink:#0B1726; --ink2:#52606D; --line:#DDE2E7;
+  --hema:#0B1726; --eosin:#A3352B; --on-accent:#ffffff; --sel:#0F6E63; --soft-gold:#E3F2EF; --soft-gold-ink:#0B1726;
   --gran:#b8386a; --phago:#9a6008; --nk:#16796f; --bl:#2c5fc0; --tc:#3a7f2c;
-  --field:#EEF0F2; --field-line:#DADFE3;
-  --serif:"Atkinson Hyperlegible Next","Segoe UI","Helvetica Neue",Arial,sans-serif;
-  --sans:"Atkinson Hyperlegible Next","Segoe UI","Helvetica Neue",Arial,sans-serif;
+  --field:#EEF0F2; --field-line:#DDE2E7;
+  --serif:"Instrument Sans","Segoe UI","Helvetica Neue",Arial,sans-serif;
+  --sans:"Instrument Sans","Segoe UI","Helvetica Neue",Arial,sans-serif;
 }
 @media (prefers-color-scheme: dark){
   :root{
     color-scheme: dark;
     --glass:#14191E; --surface:#1C232A; --ink:#E8ECEF; --ink2:#9FAAB4; --line:#313B45;
-    --hema:#E8ECEF; --eosin:#FF948B; --on-accent:#14191E; --sel:#5CC3B8; --soft-gold:#3A3424; --soft-gold-ink:#F4F5F6;
+    --hema:#E8ECEF; --eosin:#FF948B; --on-accent:#14191E; --sel:#5CC3B8; --soft-gold:#163B37; --soft-gold-ink:#FFFFFF;
     --gran:#f07aa0; --phago:#e0a24a; --nk:#4fc2b4; --bl:#7da6f5; --tc:#86cc74;
   }
 }
@@ -41,7 +41,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.15;margin:0}
 .top p{margin:0;color:var(--ink2);max-width:52ch}
 .nav{display:flex;gap:4px;padding:16px clamp(16px,4vw,48px) 0;border-bottom:1px solid var(--line);overflow-x:auto}
 .nav button{background:none;border:0;border-bottom:3px solid transparent;padding:8px 14px;color:var(--ink2);font-weight:600;flex:none}
-.nav button[aria-current="page"]{color:var(--ink);border-bottom-color:#F2C230}
+.nav button[aria-current="page"]{color:var(--ink);border-bottom-color:#0F6E63}
 main{padding:28px clamp(16px,4vw,48px) 64px;max-width:1280px}
 
 /* hub */
@@ -74,7 +74,7 @@ h2.sec{font-size:22px;margin-bottom:6px}
 .progress{margin-left:auto;font-size:14px;color:var(--ink2)}
 .field{background:var(--field);border:1px solid var(--field-line);border-radius:6px;padding:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px;
   background-image:radial-gradient(circle at 20% 30%,rgba(170,150,115,.16) 0 1px,transparent 2px),radial-gradient(circle at 70% 60%,rgba(170,150,115,.12) 0 1.5px,transparent 2.5px);background-size:34px 34px,47px 47px}
-.tile{background:transparent;border:2px solid transparent;border-radius:8px;padding:4px 4px 6px;text-align:center;color:#232A30;position:relative}
+.tile{background:transparent;border:2px solid transparent;border-radius:8px;padding:4px 4px 6px;text-align:center;color:#0B1726;position:relative}
 .tile:hover{border-color:#C3CBD2}
 .tile[aria-pressed="true"]{border-color:var(--sel);background:rgba(255,255,255,.8)}
 .tile svg{width:100%;height:auto;display:block;max-width:116px;margin:0 auto}
@@ -194,16 +194,16 @@ details p{margin:6px 0}
 }
 
 /* ---- Pediatric APP Academy masthead + warm edition (added 2026-12) ---- */
-.paa-mast{background:#232A30;color:#F4F5F6;border-bottom:2px solid #F2C230}
+.paa-mast{background:#0B1726;color:#FFFFFF;border-bottom:2px solid #0F6E63}
 .paa-mast-in{max-width:var(--paa-max,1180px);margin:0 auto;padding:8px 24px;display:flex;align-items:center;gap:14px;min-height:60px;flex-wrap:wrap}
-.paa-home{display:inline-flex;align-items:center;gap:9px;color:#F4F5F6;text-decoration:none;padding:2px 14px 2px 0;border-right:1px solid rgba(244,245,246,.2);line-height:1}
+.paa-home{display:inline-flex;align-items:center;gap:9px;color:#FFFFFF;text-decoration:none;padding:2px 14px 2px 0;border-right:1px solid rgba(244,245,246,.2);line-height:1}
 .paa-home svg{width:28px;height:28px;flex:none}
 .paa-home .t{display:flex;flex-direction:column}
 .paa-home small{font-size:11px;color:#AEB8C1}
 .paa-home b{font-size:14px;font-weight:700;margin-top:2px}
 .paa-home:hover b{text-decoration:underline;text-underline-offset:3px}
-.paa-home:focus-visible{outline:2px solid #F2C230;outline-offset:3px;border-radius:2px}
-.paa-lab{font-family:"Atkinson Hyperlegible Next","Segoe UI","Helvetica Neue",Arial,sans-serif;font-weight:600;font-size:17px}
+.paa-home:focus-visible{outline:2px solid #0F6E63;outline-offset:3px;border-radius:2px}
+.paa-lab{font-family:"Instrument Sans","Segoe UI","Helvetica Neue",Arial,sans-serif;font-weight:600;font-size:17px}
 @media (max-width:560px){.paa-lab{display:none}}
 @media print{.paa-mast{display:none!important}}
 
@@ -212,19 +212,30 @@ details p{margin:6px 0}
 .btn{border-radius:6px;font-weight:700;min-height:40px}
 .btn.ghost{background:var(--surface);border-color:#C3CBD2}
 .chip[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
-.cert{border-color:#A57A00}
-@media (prefers-color-scheme: dark){.btn.ghost{border-color:#46525E}.nav button[aria-current="page"]{border-bottom-color:#F2C230}}
+.cert{border-color:#0F6E63}
+@media (prefers-color-scheme: dark){.btn.ghost{border-color:#46525E}.nav button[aria-current="page"]{border-bottom-color:#0F6E63}}
 
-.paa-skip{position:absolute;left:-999px;top:0}.paa-skip:focus{left:12px;top:8px;background:#FFFFFF;color:#232A30;padding:6px 10px;z-index:100;outline:2px solid #0E6B66}
+.paa-skip{position:absolute;left:-999px;top:0}.paa-skip:focus{left:12px;top:8px;background:#FFFFFF;color:#0B1726;padding:6px 10px;z-index:100;outline:2px solid #0F6E63}
 
 /* Academy standard footer */
-.paa-foot{max-width:none;border-top:1px solid #DADFE3;color:#5A646C;font-size:13.5px;background:#E9ECEE;margin-top:32px}.paa-foot .in{max-width:1180px;margin:0 auto;padding:22px 24px 36px}.paa-foot p{margin:0 0 6px;max-width:90ch}.paa-foot a{color:inherit}@media print{.paa-foot{display:none!important}}
+.paa-foot{max-width:none;border-top:1px solid #DDE2E7;color:#52606D;font-size:13.5px;background:#F4F6F8;margin-top:32px}.paa-foot .in{max-width:1180px;margin:0 auto;padding:22px 24px 36px}.paa-foot p{margin:0 0 6px;max-width:90ch}.paa-foot a{color:inherit}@media print{.paa-foot{display:none!important}}
 .paa-foot .in{max-width:none;padding:22px clamp(16px,4vw,48px) 36px}
+</style>
+<style id="paa-theme">
+/* PAA-THEME:BEGIN — generated by pediatric-app-academy/tools/reskin.py */
+
+.paa-mast{background:#FFFFFF!important;color:#0B1726!important;border-bottom:1px solid #DDE2E7!important}
+.paa-mast :is(a,span,b,div,p,button){color:#0B1726!important}
+.paa-home{border-right:1px solid #DDE2E7!important}
+.paa-home b{font-size:15px;font-weight:700}
+@media (prefers-color-scheme:dark){.paa-mast{background:#0C1218!important;border-bottom-color:#2A3742!important}.paa-mast :is(a,span,b,div,p,button){color:#EAF0F4!important}}
+
+/* PAA-THEME:END */
 </style>
 </head>
 <body>
 <a class="paa-skip" href="#app">Skip to content</a>
-<header class="paa-mast"><div class="paa-mast-in"><a class="paa-home" href="https://kayleighatodd-88.github.io/pediatric-app-academy/" aria-label="Pediatric APP Academy home"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 42 L24 6 L40 42" fill="none" stroke="#F4F5F6" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M12.5 30 H19.5 L21.75 24 L25 36 L27.25 30 H35.5" fill="none" stroke="#F2C230" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg><span class="t"><small>The Pediatric</small><b>APP Academy</b></span></a><span class="paa-lab">Immunology Lab</span></div></header>
+<header class="paa-mast"><div class="paa-mast-in"><!--paa-home--><a class="paa-home" href="https://kayleighatodd-88.github.io/pediatric-app-academy/" aria-label="Pediatric APP Academy home"><b>Pediatric APP Academy</b></a><!--/paa-home--><span class="paa-lab">Immunology Lab</span></div></header>
 
 <header>
   <div class="top">

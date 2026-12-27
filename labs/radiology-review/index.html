@@ -8,10 +8,10 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#232A30">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 width='36' height='36' viewBox='0 0 48 48'><path d='M8 42 L24 6 L40 42' fill='none' stroke='%23232A30' stroke-width='4.5' stroke-linejoin='round' stroke-linecap='round'/><path d='M12.5 30 H19.5 L21.75 24 L25 36 L27.25 30 H35.5' fill='none' stroke='%23A57A00' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'/></svg>">
 <style>
-  :root{color-scheme:light;--paper:#F4F5F6;--card:#fff;--ink:#232A30;--muted:#5A646C;--line:#DADFE3;--accent:#0E6B66;--tip:#74dfd5;--finding:#ffcd6e;--reference:#e9e0ff;--black:#0b0d0e;font-family:"Atkinson Hyperlegible Next","Segoe UI","Helvetica Neue",Arial,sans-serif}
+  :root{color-scheme:light;--paper:#FFFFFF;--card:#fff;--ink:#0B1726;--muted:#52606D;--line:#DDE2E7;--accent:#0F6E63;--tip:#74dfd5;--finding:#ffcd6e;--reference:#e9e0ff;--black:#0b0d0e;font-family:"Instrument Sans","Segoe UI","Helvetica Neue",Arial,sans-serif}
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
   body{margin:0;color:var(--ink);background:var(--paper)}
@@ -25,7 +25,7 @@
   .toolbar{position:sticky;top:0;z-index:2;background:#fff;border-bottom:1px solid var(--line)}
   .toolbar .shell{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-block:10px;flex-wrap:wrap}
   nav,.actions{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
-  nav a,.actions button,.close{display:inline-flex;align-items:center;justify-content:center;min-height:39px;padding:5px 13px;border-radius:7px;border:1px solid var(--line);background:#fff;color:var(--ink);font:600 .89rem "Atkinson Hyperlegible Next","Segoe UI","Helvetica Neue",Arial,sans-serif;text-decoration:none;cursor:pointer}
+  nav a,.actions button,.close{display:inline-flex;align-items:center;justify-content:center;min-height:39px;padding:5px 13px;border-radius:7px;border:1px solid var(--line);background:#fff;color:var(--ink);font:600 .89rem "Instrument Sans","Segoe UI","Helvetica Neue",Arial,sans-serif;text-decoration:none;cursor:pointer}
   nav a:hover,.actions button:hover,.close:hover{background:#e5f3f0;border-color:#6aa297}
   .nav-label,.marker-toggle{font-size:.88rem;font-weight:600}
   .marker-toggle{display:flex;gap:7px;align-items:center;padding:4px 7px}
@@ -46,7 +46,7 @@
   .clinical .viewer-image{max-width:548px}
   .viewer-image img{position:relative;z-index:0}
   .ref-overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-  .enlarge{position:absolute;z-index:1;right:8px;bottom:8px;padding:4px 8px;border:1px solid #aab4bb;border-radius:5px;background:#162128;color:#fff;font:600 .75rem "Atkinson Hyperlegible Next","Segoe UI","Helvetica Neue",Arial,sans-serif}
+  .enlarge{position:absolute;z-index:1;right:8px;bottom:8px;padding:4px 8px;border:1px solid #aab4bb;border-radius:5px;background:#162128;color:#fff;font:600 .75rem "Instrument Sans","Segoe UI","Helvetica Neue",Arial,sans-serif}
   figcaption{margin-top:10px}
   .reference-list{display:grid;gap:17px}
   .reference-list.multi{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -54,7 +54,7 @@
   .reference-list.multi .clinical:first-child .viewer-image{max-width:440px}
   .key{margin:0 0 8px;padding:0;list-style:none;display:grid;gap:6px;font-size:.91rem;line-height:1.37}
   .key li{display:flex;align-items:flex-start;gap:8px}
-  .badge{flex:0 0 auto;min-width:23px;padding:3px 5px;border:1px solid #62707b;border-radius:5px;background:var(--marker);color:#0a181b;font:700 .73rem/1.15 "Atkinson Hyperlegible Next","Segoe UI","Helvetica Neue",Arial,sans-serif;text-align:center}
+  .badge{flex:0 0 auto;min-width:23px;padding:3px 5px;border:1px solid #62707b;border-radius:5px;background:var(--marker);color:#0a181b;font:700 .73rem/1.15 "Instrument Sans","Segoe UI","Helvetica Neue",Arial,sans-serif;text-align:center}
   .tip{--marker:var(--tip)}
   .finding{--marker:var(--finding)}
   .reference{--marker:var(--reference)}
@@ -62,7 +62,7 @@
   .annot .endpoint{stroke:var(--marker);stroke-width:1.35;fill:#14191e;vector-effect:non-scaling-stroke}
   .annot.tip .endpoint{fill:var(--marker);stroke:#111a20;stroke-width:1}
   .annot .marker-badge{fill:var(--marker);stroke:#161e22;stroke-width:1.15}
-  .annot text{fill:#0c1417;font:700 8px "Atkinson Hyperlegible Next","Segoe UI","Helvetica Neue",Arial,sans-serif}
+  .annot text{fill:#0c1417;font:700 8px "Instrument Sans","Segoe UI","Helvetica Neue",Arial,sans-serif}
   .caption,.source,.related{font-size:.842rem;line-height:1.48;color:var(--muted)}
   .source{margin-top:7px}
   .related-label{font-weight:650;font-size:.85rem;margin-top:11px}
@@ -116,34 +116,44 @@
   }
 
 /* Academy standard chrome: masthead, skip link, title, tabs, footer */
-.paa-mast{background:#232A30;color:#F4F5F6;border-bottom:2px solid #F2C230}
+.paa-mast{background:#0B1726;color:#FFFFFF;border-bottom:2px solid #0F6E63}
 .paa-mast-in{max-width:var(--paa-max,1180px);margin:0 auto;padding:8px 24px;display:flex;align-items:center;gap:14px;min-height:60px;flex-wrap:wrap}
-.paa-home{display:inline-flex;align-items:center;gap:9px;color:#F4F5F6;text-decoration:none;padding:2px 14px 2px 0;border-right:1px solid rgba(244,245,246,.2);line-height:1}
+.paa-home{display:inline-flex;align-items:center;gap:9px;color:#FFFFFF;text-decoration:none;padding:2px 14px 2px 0;border-right:1px solid rgba(244,245,246,.2);line-height:1}
 .paa-home svg{width:28px;height:28px;flex:none}
 .paa-home .t{display:flex;flex-direction:column}
 .paa-home small{font-size:11px;color:#AEB8C1}
 .paa-home b{font-size:14px;font-weight:700;margin-top:2px}
 .paa-home:hover b{text-decoration:underline;text-underline-offset:3px}
-.paa-home:focus-visible{outline:2px solid #F2C230;outline-offset:3px;border-radius:2px}
-.paa-lab{font-family:"Atkinson Hyperlegible Next","Segoe UI","Helvetica Neue",Arial,sans-serif;font-weight:600;font-size:17px}
+.paa-home:focus-visible{outline:2px solid #0F6E63;outline-offset:3px;border-radius:2px}
+.paa-lab{font-family:"Instrument Sans","Segoe UI","Helvetica Neue",Arial,sans-serif;font-weight:600;font-size:17px}
 @media (max-width:560px){.paa-lab{display:none}}
 @media print{.paa-mast{display:none!important}}
-.paa-skip{position:absolute;left:-999px;top:0}.paa-skip:focus{left:12px;top:8px;background:#FFFFFF;color:#232A30;padding:6px 10px;z-index:100;outline:2px solid #0E6B66}
-.paa-foot{max-width:none;border-top:1px solid #DADFE3;color:#5A646C;font-size:13.5px;background:#E9ECEE;margin-top:32px}.paa-foot .in{max-width:var(--paa-max,1180px);margin:0 auto;padding:22px 24px 36px}.paa-foot p{margin:0 0 6px;max-width:90ch}.paa-foot a{color:inherit}@media print{.paa-foot{display:none!important}}
+.paa-skip{position:absolute;left:-999px;top:0}.paa-skip:focus{left:12px;top:8px;background:#FFFFFF;color:#0B1726;padding:6px 10px;z-index:100;outline:2px solid #0F6E63}
+.paa-foot{max-width:none;border-top:1px solid #DDE2E7;color:#52606D;font-size:13.5px;background:#F4F6F8;margin-top:32px}.paa-foot .in{max-width:var(--paa-max,1180px);margin:0 auto;padding:22px 24px 36px}.paa-foot p{margin:0 0 6px;max-width:90ch}.paa-foot a{color:inherit}@media print{.paa-foot{display:none!important}}
 body{font-size:16.5px;line-height:1.55}
 :root{--paa-max:1320px}
 .top{background:none;color:var(--ink);border:0;padding:34px 0 20px}.top p{color:var(--muted);line-height:1.55;margin-top:8px}
 h1{font-size:clamp(25px,3.4vw,35px);font-weight:600;letter-spacing:-.01em;line-height:1.2}
 h2{font-size:23px;font-weight:600;letter-spacing:-.01em}h3,h4{font-weight:600}
-.top .paa-draft{background:#FBF0CC;color:#232A30;border-radius:8px;padding:10px 16px;margin-top:14px;max-width:none}
+.top .paa-draft{background:#E3F2EF;color:#0B1726;border-radius:8px;padding:10px 16px;margin-top:14px;max-width:none}
 .case{border-radius:8px}nav a,.actions button,.close{border-radius:6px;min-height:40px}
 .review-note{border-left:4px solid var(--accent);background:#DDEFEC;border-radius:0 6px 6px 0}
 .badge{font-size:13px}.caption,.source,.related{font-size:14px}
 </style>
+<style id="paa-theme">
+/* PAA-THEME:BEGIN — generated by pediatric-app-academy/tools/reskin.py */
+
+.paa-mast{background:#FFFFFF!important;color:#0B1726!important;border-bottom:1px solid #DDE2E7!important}
+.paa-mast :is(a,span,b,div,p,button){color:#0B1726!important}
+.paa-home{border-right:1px solid #DDE2E7!important}
+.paa-home b{font-size:15px;font-weight:700}
+
+/* PAA-THEME:END */
+</style>
 </head>
 <body>
 <a class="paa-skip" href="#app">Skip to content</a>
-<header class="paa-mast"><div class="paa-mast-in"><a class="paa-home" href="https://kayleighatodd-88.github.io/pediatric-app-academy/" aria-label="Pediatric APP Academy home"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 42 L24 6 L40 42" fill="none" stroke="#F4F5F6" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M12.5 30 H19.5 L21.75 24 L25 36 L27.25 30 H35.5" fill="none" stroke="#F2C230" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg><span class="t"><small>The Pediatric</small><b>APP Academy</b></span></a><span class="paa-lab">Pediatric Radiology Review</span></div></header>
+<header class="paa-mast"><div class="paa-mast-in"><!--paa-home--><a class="paa-home" href="https://kayleighatodd-88.github.io/pediatric-app-academy/" aria-label="Pediatric APP Academy home"><b>Pediatric APP Academy</b></a><!--/paa-home--><span class="paa-lab">Pediatric Radiology Review</span></div></header>
 <div class="shell top"><h1>Pediatric radiology review</h1><p>Nine case-based teaching composites paired with published radiographs. Numbered leaders end at scored device tips. Lettered markers identify simulated findings. R1 and R2 identify the areas to compare on the published films.</p><p class="paa-draft"><strong>Faculty copy.</strong> This page shows the answers to the Chest Radiograph and Lines Lab cases.</p></div>
 <div class="toolbar">
   <div class="shell">

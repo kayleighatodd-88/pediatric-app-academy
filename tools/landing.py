@@ -5,7 +5,6 @@ Usage: python3 tools/landing.py /path/to/Claude
 import sys, pathlib, html
 GH = "https://kayleighatodd-88.github.io/"
 HUB = GH + "pediatric-app-academy/"
-FONT = "https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700;800&display=swap"
 
 LABS = [
  dict(code="CICU 01", repo="temporary-pacing-lab", title="Temporary Pacing Lab",
@@ -75,62 +74,8 @@ def mark(legs, blip, size=36):
     return (f'<svg width="{size}" height="{size}" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 42 L24 6 L40 42" fill="none" stroke="{legs}" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>'
             f'<path d="M12.5 30 H19.5 L21.75 24 L25 36 L27.25 30 H35.5" fill="none" stroke="{blip}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>')
 
-CSS = """
-:root{--paper:#F4F5F6;--surface:#FFFFFF;--sunken:#E9ECEE;--ink:#232A30;--muted:#5A646C;--line:#DADFE3;--action:#232A30;--on-action:#FFFFFF;--tint:#E6E9EC;
---deep:#232A30;--deep-ink:#F4F5F6;--deep-muted:#AEB8C1;--hl:#F2C230;--hl-deep:#A57A00;--hl-tint:#FBF0CC;--cicu:#0E6B66;--cicu-tint:#DDEFEC;color-scheme:light}
-@media (prefers-color-scheme:dark){:root{--paper:#14191E;--surface:#1C232A;--sunken:#232B33;--ink:#E8ECEF;--muted:#9FAAB4;--line:#313B45;--action:#F2C230;--on-action:#14191E;--tint:#2A3239;
---deep:#26313B;--hl-deep:#F2C230;--hl-tint:#3A3424;--cicu:#4CC2B6;--cicu-tint:#163B39;color-scheme:dark}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible Next","Segoe UI","Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums}
-a{color:inherit}
-:focus-visible{outline:2px solid var(--action);outline-offset:3px}
-.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
-.mast{background:var(--deep);color:var(--deep-ink);border-bottom:3px solid var(--hl)}
-.mast .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:68px;flex-wrap:wrap}
-.lock{display:inline-flex;align-items:center;gap:12px;text-decoration:none;color:var(--deep-ink);line-height:1}
-.lock .t{display:flex;flex-direction:column}.lock small{font-size:12px;font-weight:500;color:var(--deep-muted)}.lock b{font-size:20px;font-weight:800;letter-spacing:-.015em;margin-top:3px}
-.prog{font-size:14px;font-weight:700;color:var(--deep-ink);border-left:1px solid rgba(244,245,246,.25);padding-left:14px;margin-left:2px}
-.mast nav a{color:var(--deep-muted);text-decoration:none;font-weight:700;font-size:14px}.mast nav a:hover{color:var(--deep-ink);text-decoration:underline;text-decoration-color:var(--hl);text-decoration-thickness:2px;text-underline-offset:4px}
-.hero{padding:56px 0 40px}
-.code{display:inline-block;font-weight:700;font-size:14px;color:var(--cicu);margin-bottom:10px}
-h1{font-size:clamp(36px,6vw,56px);line-height:1.02;letter-spacing:-.025em;font-weight:800;margin:0 0 14px;max-width:16ch}
-.lede{font-size:18px;line-height:1.55;color:var(--muted);margin:0;max-width:60ch}
-.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;padding-bottom:56px}
-a.mode{display:flex;flex-direction:column;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:22px 24px 24px;text-decoration:none;transition:border-color .15s}
-a.mode .n{font-weight:700;font-size:14px;color:var(--muted)}
-a.mode h2{margin:0;font-size:24px;line-height:1.15;font-weight:800;letter-spacing:-.015em;display:flex;justify-content:space-between;gap:12px}
-a.mode h2 .ar{color:var(--muted);transition:transform .15s,color .15s}
-a.mode p{margin:0;color:var(--muted);font-size:15px}
-a.mode:hover{border-color:var(--ink)}a.mode:hover h2 .ar{transform:translateX(4px);color:var(--ink)}
-a.mode:hover h2 span:first-child{text-decoration:underline;text-decoration-color:var(--hl);text-decoration-thickness:3px;text-underline-offset:5px}
-footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px;padding:24px 0 40px}
-footer p{margin:0 0 6px;max-width:80ch}
-/* hub */
-.hubhero{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;padding:56px 0 48px;align-items:stretch}
-.hubhero h1{font-size:clamp(40px,7vw,72px);max-width:12ch}
-.pearl{background:var(--hl);color:#232A30;border-radius:16px;padding:28px;display:flex;flex-direction:column;justify-content:space-between;gap:24px}
-.pearl b{font-size:22px;line-height:1.25;font-weight:800;letter-spacing:-.01em}
-.pearl span{font-size:14px;font-weight:700}
-.track{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;background:var(--cicu-tint);border-radius:10px;padding:16px 22px;margin-bottom:20px}
-.track h2{margin:0;font-size:22px;font-weight:800;color:var(--cicu);letter-spacing:-.01em}
-.track p{margin:0;color:var(--ink);font-size:15px}
-.labs{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;padding-bottom:56px}
-.lab{background:var(--surface);border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;overflow:hidden}
-.lab .hd{padding:20px 24px 16px}
-.lab .hd .code{margin-bottom:6px}
-.lab h3{margin:0 0 8px;font-size:26px;line-height:1.1;font-weight:800;letter-spacing:-.015em}
-.lab h3 a{text-decoration:none}.lab h3 a:hover{text-decoration:underline;text-decoration-color:var(--hl);text-decoration-thickness:3px;text-underline-offset:5px}
-.lab .hd p{margin:0;color:var(--muted);font-size:15px}
-.lab ul{list-style:none;margin:auto 0 0;padding:0;border-top:1px solid var(--line)}
-.lab li+li{border-top:1px solid var(--line)}
-.lab li a{display:grid;grid-template-columns:34px 1fr auto;align-items:center;padding:12px 24px;text-decoration:none;font-weight:700;font-size:15px}
-.lab li a .n{color:var(--muted);font-size:13px}.lab li a .ar{color:var(--muted);transition:transform .15s}
-.lab li a:hover{background:var(--tint)}.lab li a:hover .ar{transform:translateX(3px);color:var(--ink)}
-@media (max-width:720px){.wrap{padding:0 16px}.hubhero{grid-template-columns:1fr;padding:40px 0 32px}.hero{padding:40px 0 28px}.lock .t small{display:none}.prog{display:none}}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
-"""
-
-def page(title, desc, body):
+def page(title, desc, body, css=None, font=None):
+    css, font = css or HUB_CSS, font or HUB_FONT
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -138,12 +83,12 @@ def page(title, desc, body):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)}</title>
 <meta name="description" content="{html.escape(desc)}">
-<meta name="theme-color" content="#232A30">
-<link rel="icon" href="data:image/svg+xml,{mark('%23232A30','%23A57A00').replace('"',"'").replace('<svg ','<svg xmlns=%27http://www.w3.org/2000/svg%27 ')}">
+<meta name="theme-color" content="#FFFFFF">
+<link rel="icon" href="data:image/svg+xml,{mark('%230B1726','%230F6E63').replace('"',"'").replace('<svg ','<svg xmlns=%27http://www.w3.org/2000/svg%27 ')}">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="{FONT}" rel="stylesheet">
+<link href="{font}" rel="stylesheet">
 <!-- Generated by pediatric-app-academy/tools/landing.py — edit there, not here. -->
-<style>{CSS}</style>
+<style>{css}</style>
 </head>
 <body>
 {body}
@@ -151,40 +96,139 @@ def page(title, desc, body):
 </html>
 """
 
-def mast(program=True, nav=''):
-    return (f'<header class="mast"><div class="wrap"><div style="display:flex;align-items:center;gap:14px">'
-            f'<a class="lock" href="{HUB}" aria-label="Pediatric APP Academy home">{mark("#F4F5F6","#F2C230",38)}<span class="t"><small>The Pediatric</small><b>APP Academy</b></span></a>'
-            + ('<span class="prog">CICU Academy</span>' if program else '') + f'</div>{nav}</div></header>')
+HUB_FONT = "https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap"
+
+HUB_CSS = """/* Academy hub: clean white. Real lab screens, hairline rules, one teal accent. */
+:root{--paper:#FFFFFF;--ink:#0B1726;--muted:#52606D;--rule:#E6E9EC;--accent:#0F6E63;--action:#0B1726;--on-action:#FFFFFF;--action-hover:#22344B;
+--font:"Instrument Sans","Segoe UI","Helvetica Neue",Arial,sans-serif;--gutter:56px;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--paper:#0C1218;--ink:#EAF0F4;--muted:#9DABB8;--rule:#24303B;--accent:#6FD0BF;--action:#EAF0F4;--on-action:#0C1218;--action-hover:#C9D5DE;color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{overflow-x:clip}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 var(--font)}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+h1,h2,h3{margin:0;letter-spacing:-.025em;text-wrap:balance;min-width:0}
+h1{font-size:clamp(2.375rem,4vw,3.5rem);font-weight:500;line-height:1.08}
+h2{font-size:clamp(1.75rem,2.6vw,2.25rem);font-weight:500;line-height:1.15}
+h3{font-size:1.1875rem;font-weight:600;line-height:1.3}
+p{margin:0;text-wrap:pretty}
+img{display:block;width:100%;height:100%;object-fit:cover;object-position:top left}
+.wrap{max-width:1360px;margin-inline:auto;padding-inline:var(--gutter)}
+header{border-bottom:1px solid var(--rule)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 32px;min-height:72px;padding-block:12px}
+.name{font-weight:700;font-size:1.125rem;text-decoration:none}
+nav{display:flex;flex-wrap:wrap;gap:28px;font-size:.9375rem}
+nav a{text-decoration:none;padding-block:4px}
+nav a:hover,h3 a:hover{text-decoration:underline;text-underline-offset:4px}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px;align-items:center;padding-block:64px}
+.lede{font-size:1.1875rem;color:var(--muted);margin-top:22px;max-width:34ch}
+.acts{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;margin-top:30px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:6px;background:var(--action);color:var(--on-action);font-weight:600;text-decoration:none}
+.btn:hover{background:var(--action-hover)}
+.more{color:var(--accent);font-weight:600;text-underline-offset:4px}
+.screen{aspect-ratio:1600/900;border:1px solid var(--rule);border-radius:8px;overflow:hidden;box-shadow:0 24px 48px -30px rgba(11,23,38,.4)}
+section{scroll-margin-top:16px}
+.head{border-top:1px solid var(--ink);padding-top:22px;margin-bottom:32px}
+.head p{color:var(--muted);margin-top:6px}
+.library{padding-bottom:80px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:48px 32px}
+.sys{font-size:.875rem;color:var(--accent);margin:2px 0 0}
+.thumb{display:block;aspect-ratio:16/9;border:1px solid var(--rule);border-radius:6px;overflow:hidden;margin-bottom:16px}
+.card .desc{color:var(--muted);font-size:.9375rem;margin-top:8px}
+.modes{display:flex;flex-wrap:wrap;gap:0 20px;margin-top:6px;font-size:.9375rem;font-weight:600}
+.modes a{display:inline-block;padding-block:10px;text-underline-offset:4px}
+.soon{display:flex;align-items:center;justify-content:center;aspect-ratio:16/9;border:1px dashed var(--rule);border-radius:6px;margin-bottom:16px;color:var(--muted)}
+.paths{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;padding-bottom:80px}
+.paths ol{list-style:none;margin:0;padding:0}
+.paths li{border-top:1px solid var(--rule)}
+.paths li a{display:flex;justify-content:space-between;gap:16px;padding:14px 0;text-decoration:none;font-weight:600}
+.paths li a span{color:var(--muted);font-weight:400;text-align:right}
+.paths li a:hover{color:var(--accent)}
+footer{border-top:1px solid var(--rule);color:var(--muted);font-size:.875rem;padding-block:32px 48px}
+footer p{max-width:72ch}
+.intro{padding-block:56px 40px}
+.intro .sys{margin:0 0 10px}
+.intro p.lede{max-width:60ch}
+.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;padding-bottom:80px}
+.choice{display:block;border-top:1px solid var(--ink);padding-top:20px;text-decoration:none}
+.choice h2{font-size:1.5rem}
+.choice p{color:var(--muted);margin-top:8px}
+.choice:hover h2{color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+@media (max-width:760px){.choices{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:1000px){.hero{grid-template-columns:minmax(0,1fr);gap:40px;padding-block:40px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){:root{--gutter:20px}.grid,.paths{grid-template-columns:minmax(0,1fr)}.paths{gap:56px}nav{gap:20px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+"""
+
+# Real screens from each lab, in brand/shots/: (file, width, height, what it shows).
+SHOTS = {
+ "temporary-pacing-lab": ("pacing", 1600, 815, "Pacing generator set to DDD beside a bedside monitor showing ECG, atrial ECG and arterial line"),
+ "cicu-ventilation-lab": ("ventilation", 1600, 922, "Ventilator screen in SIMV with pressure, flow and volume waveforms"),
+ "cicu-waveform-lab": ("waveform", 1600, 784, "Learn mode: module list, bedside monitor and the first lesson"),
+ "cicu-tpn-lab": ("tpn", 1600, 563, "TPN order for a 3.4 kg infant with calories broken down by source"),
+ "pediatric-ekg-lab": ("ekg", 1600, 675, "Lesson on reading a tracing, with rate counted from the boxes between R waves"),
+ "echo": ("echo", 1600, 900, "Echo lesson with the probe position and the view it produces"),
+ "va-ecmo": ("va-ecmo", 1600, 900, "VA-ECMO circuit diagram lesson"),
+ "chest-tube": ("chest-tube", 1600, 900, "Chest tube cut-away with the drainage unit and wall regulator"),
+ "imaging": ("imaging", 1600, 900, "Pediatric chest film lesson"),
+ "micro-stewardship": ("micro", 1600, 900, "Microbiology lab report lesson"),
+ "immunology": ("immunology", 1600, 900, "Immune cells lesson"),
+}
+
+def shot(name, w, h, alt, cls, load='loading="lazy"'):
+    return f'<div class="{cls}"><img src="brand/shots/{name}.jpg" width="{w}" height="{h}" alt="{html.escape(alt)}" {load}></div>'
+
+# Library order (grouped by body system) and each lab's system. A key is a lab repo or a folder in labs/.
+LIBRARY = [("cicu-waveform-lab","Cardiac"),("temporary-pacing-lab","Cardiac"),("pediatric-ekg-lab","Cardiac"),
+           ("echo","Cardiac"),("va-ecmo","Cardiac"),
+           ("cicu-ventilation-lab","Respiratory"),("chest-tube","Respiratory"),("imaging","Respiratory"),
+           ("micro-stewardship","Infectious disease"),("immunology","Allergy and immunology"),
+           ("cicu-tpn-lab","GI and nutrition")]
+# Suggested order for each path: (lab, index into that lab's modes).
+STUDENT_PATH = [("cicu-waveform-lab",1),("pediatric-ekg-lab",0),("cicu-ventilation-lab",1),("cicu-tpn-lab",1)]
+PRACTICE_PATH = [("temporary-pacing-lab",2),("cicu-waveform-lab",2),("cicu-ventilation-lab",2),("cicu-tpn-lab",2),("pediatric-ekg-lab",2)]
+
+def header():
+    return (f'<header><div class="wrap"><a class="name" href="{HUB}">Pediatric APP Academy</a>'
+            f'<nav aria-label="Academy"><a href="{HUB}#students">APP students</a><a href="{HUB}#practicing">Practicing APPs</a><a href="{HUB}#library">Library</a></nav></div></header>')
 
 def lab_page(L):
-    cards = ''.join(f'<a class="mode" href="{h}"><span class="n">0{i+1}</span><h2><span>{html.escape(n)}</span><span class="ar" aria-hidden="true">→</span></h2><p>{html.escape(d)}</p></a>'
-                    for i, (n, h, d) in enumerate(L['modes']))
-    foot = f'<p>{html.escape(L["foot"])}</p>' if L['foot'] else ''
-    body = (mast(nav=f'<nav aria-label="Academy"><a href="{HUB}">All CICU labs</a></nav>')
-            + f'<main class="wrap"><section class="hero"><span class="code">{L["code"]}</span><h1>{html.escape(L["title"])}</h1><p class="lede">{html.escape(L["lede"])}</p></section>'
-            + f'<section class="modes" aria-label="Modes">{cards}</section></main>'
-            + f'<footer><div class="wrap">{foot}<p>Part of the <a href="{HUB}">Pediatric APP Academy</a>. Educational simulation only.</p></div></footer>')
+    system = dict(LIBRARY)[L['repo']]
+    cards = ''.join(f'<a class="choice" href="{h}"><h2>{html.escape(n)}</h2><p>{html.escape(d)}</p></a>' for n, h, d in L['modes'])
+    body = (header() + f'<main class="wrap"><div class="intro"><p class="sys">{system}</p><h1>{html.escape(L["title"])}</h1><p class="lede">{html.escape(L["lede"])}</p></div>'
+            + f'<section class="choices" aria-label="Modes">{cards}</section></main>'
+            + f'<footer><div class="wrap"><p>{html.escape(L["foot"])}</p><p>Part of the <a href="{HUB}">Pediatric APP Academy</a>. Educational simulation only.</p></div></footer>')
     return page(f'{L["title"]} · Pediatric APP Academy', L['lede'], body)
 
 def hub():
+    by = {L['repo']: L for L in LABS}
     cards = ''
-    for L in LABS:
-        base = GH + L['repo'] + '/'
-        modes = ''.join(f'<li><a href="{base}{h}"><span class="n">0{i+1}</span><span>{html.escape(n)}</span><span class="ar" aria-hidden="true">→</span></a></li>' for i, (n, h, _) in enumerate(L['modes']))
-        cards += (f'<article class="lab"><div class="hd"><span class="code">{L["code"]}</span><h3><a href="{base}">{html.escape(L["title"])}</a></h3>'
-                  f'<p>{html.escape(L["card"])}</p></div><ul>{modes}</ul></article>')
-    more = ''.join(f'<article class="lab"><div class="hd"><h3><a href="{HUB}labs/{M["folder"]}/">{html.escape(M["title"])}</a></h3>'
-                   f'<p>{html.escape(M["card"])}</p></div><ul><li><a href="{HUB}labs/{M["folder"]}/"><span class="n"></span><span>Open the lab</span><span class="ar" aria-hidden="true">→</span></a></li></ul></article>'
-                   for M in MORE if M['hub'])
-    body = (mast(program=False)
-      + '<main class="wrap"><section class="hubhero"><div><h1>Pediatric APP Academy</h1><p class="lede">Orientation, simulation and competency for acute care pediatric APPs. Each lab has a Teach mode for the classroom, a self-paced mode for practice, and an assessment.</p></div>'
-      + f'<aside class="pearl"><b>Start with Teach, practice on your own, then check off with your preceptor.</b><span>{len(LABS)} CICU labs · {sum(len(L["modes"]) for L in LABS)} modes</span></aside></section>'
-      + '<section aria-labelledby="cicu"><div class="track"><h2 id="cicu">CICU Academy</h2><p>Pediatric cardiac ICU simulators</p></div>'
-      + f'<div class="labs">{cards}</div></section>'
-      + '<section aria-labelledby="more"><div class="track"><h2 id="more">More Academy labs</h2><p>Bedside skills, imaging and foundational sciences</p></div>'
-      + f'<div class="labs">{more}</div></section></main>'
+    extra = {M['folder']: M for M in MORE}
+    for key, system in LIBRARY:
+        L = by.get(key) or extra[key]
+        base = GH + key + '/' if key in by else f'{HUB}labs/{key}/'
+        modes = ''.join(f'<a href="{base}{h}">{html.escape(n)}</a>' for n, h, _ in L['modes']) if key in by else f'<a href="{base}">Open the lab</a>'
+        cards += (f'<article class="card"><a href="{base}" tabindex="-1" aria-hidden="true">{shot(*SHOTS[key], "thumb")}</a>'
+                  f'<h3><a href="{base}">{html.escape(L["title"])}</a></h3><p class="sys">{system}</p>'
+                  f'<p class="desc">{html.escape(L["card"].replace(chr(8211), "-"))}</p><p class="modes">{modes}</p></article>')
+    cards += ('<article class="card"><div class="soon">Link coming</div><h3>Rounding Simulator</h3><p class="sys">For everyone</p>'
+              '<p class="desc">Pre-round on a patient, present on rounds and get coaching feedback.</p></article>')
+    def steps(path):
+        return ''.join(f'<li><a href="{GH}{r}/{by[r]["modes"][i][1]}">{html.escape(by[r]["title"])} <span>{html.escape(by[r]["modes"][i][0])}</span></a></li>' for r, i in path)
+    body = (header() + '<main>'
+      + '<div class="wrap hero"><div><h1>Practice pediatric acute care before the bedside</h1>'
+      + '<p class="lede">Simulation and orientation for APP students and practicing APPs.</p>'
+      + '<p class="acts"><a class="btn" href="#library">Start a lab</a><a class="more" href="#students">See the student path</a></p></div>'
+      + shot(*SHOTS["cicu-waveform-lab"], "screen", 'fetchpriority="high"') + '</div>'
+      + '<section class="wrap library" id="library" aria-labelledby="library-h"><div class="head"><h2 id="library-h">Library</h2><p>Every lab, grouped by body system.</p></div>'
+      + f'<div class="grid">{cards}</div></section>'
+      + '<div class="wrap paths">'
+      + '<section id="students" aria-labelledby="students-h"><div class="head"><h2 id="students-h">APP students</h2><p>Build the foundations, in this order.</p></div>' + f'<ol>{steps(STUDENT_PATH)}</ol></section>'
+      + '<section id="practicing" aria-labelledby="practicing-h"><div class="head"><h2 id="practicing-h">Practicing APPs</h2><p>Check off what you use at the bedside.</p></div>' + f'<ol>{steps(PRACTICE_PATH)}</ol></section>'
+      + '</div></main>'
       + '<footer><div class="wrap"><p>Educational simulations only. Not connected to any medical device and not a substitute for manufacturer instructions, local policy, supervision or clinical judgment.</p></div></footer>')
-    return page('Pediatric APP Academy', 'Orientation, simulation and competency for acute care pediatric APPs.', body)
+    return page('Pediatric APP Academy', 'Simulation and orientation for APP students and practicing APPs.', body, HUB_CSS, HUB_FONT)
 
 def main(root):
     R = pathlib.Path(root)

@@ -7,15 +7,15 @@
 <meta name="description" content="Systematic pediatric chest film reading and the position of every tube, line and drain in the PICU and CICU.">
 <meta name="theme-color" content="#232A30">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 width='36' height='36' viewBox='0 0 48 48'><path d='M8 42 L24 6 L40 42' fill='none' stroke='%23232A30' stroke-width='4.5' stroke-linejoin='round' stroke-linecap='round'/><path d='M12.5 30 H19.5 L21.75 24 L25 36 L27.25 30 H35.5' fill='none' stroke='%23A57A00' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'/></svg>">
 <style>
 :root{
   color-scheme: light;
-  --nav:#232A30; --gold:#F2C230; --bg:#F4F5F6; --ink:#232A30; --ink2:#5A646C; --line:#DADFE3; --card:#FFFFFF;
-  --teal:#0E6B66; --tealbg:#DDEFEC; --ok:#2A7347; --okbg:#E3F1E8; --bad:#B3261E; --badbg:#F8E4E1; --warn:#8A5F00; --warnbg:#FBF0CC;
-  --sans:"Atkinson Hyperlegible Next","Segoe UI","Helvetica Neue",Arial,sans-serif;
-  --mono:"Atkinson Hyperlegible Next","Segoe UI","Helvetica Neue",Arial,sans-serif;
+  --nav:#0B1726; --gold:#0F6E63; --bg:#FFFFFF; --ink:#0B1726; --ink2:#52606D; --line:#DDE2E7; --card:#FFFFFF;
+  --teal:#0F6E63; --tealbg:#DDEFEC; --ok:#2A7347; --okbg:#E3F1E8; --bad:#B3261E; --badbg:#F8E4E1; --warn:#8A5F00; --warnbg:#E3F2EF;
+  --sans:"Instrument Sans","Segoe UI","Helvetica Neue",Arial,sans-serif;
+  --mono:"Instrument Sans","Segoe UI","Helvetica Neue",Arial,sans-serif;
 }
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -106,7 +106,7 @@ svg.film.pick{cursor:crosshair}
 .note.good{border-left-color:var(--ok);background:var(--okbg)}
 .vars{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
 .vars button{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-weight:600;text-align:left}
-.vars button[aria-pressed="true"]{border-color:var(--ink);background:#F4F5F6;box-shadow:inset 0 0 0 1px var(--ink)}
+.vars button[aria-pressed="true"]{border-color:var(--ink);background:#FFFFFF;box-shadow:inset 0 0 0 1px var(--ink)}
 .vars .ok::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ok);margin-right:8px}
 .vars .no::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--bad);margin-right:8px}
 .cases{display:grid;gap:12px}
@@ -114,14 +114,14 @@ svg.film.pick{cursor:crosshair}
 .casebtn:hover{border-color:var(--ink)}
 .casebtn b{display:block;font-size:19px;letter-spacing:-.01em}
 .casebtn span{font-size:14px;color:var(--ink2)}
-.stem{background:#F4F5F6;border-radius:14px;padding:14px 16px;margin:10px 0 18px}
+.stem{background:#FFFFFF;border-radius:14px;padding:14px 16px;margin:10px 0 18px}
 .dev{border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:10px 0}
 .dev[data-cur="1"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
 .dev header{display:flex;justify-content:space-between;gap:10px;align-items:center;font-weight:800;font-size:18px}
 .dev .pts{font-family:var(--mono);font-size:14px;font-weight:600;color:var(--ink2)}
 .opt{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 13px;margin:6px 0}
 .opt:hover:not(:disabled){border-color:var(--ink)}
-.opt[aria-pressed="true"]{border-color:var(--ink);background:#F4F5F6}
+.opt[aria-pressed="true"]{border-color:var(--ink);background:#FFFFFF}
 .opt.right{border-color:var(--ok);background:var(--okbg)}
 .opt.wrong{border-color:var(--bad);background:var(--badbg)}
 .opt:disabled{cursor:default}
@@ -210,20 +210,20 @@ table.key th,table.key td{border-bottom:1px solid var(--line);padding:7px 8px 7p
 @media (prefers-reduced-motion:no-preference){.btn,.chip,.opt,.casebtn,.entry{transition:background .15s,border-color .15s}}
 
 /* Academy standard chrome: masthead, skip link, title, tabs, footer */
-.paa-mast{background:#232A30;color:#F4F5F6;border-bottom:2px solid #F2C230}
+.paa-mast{background:#0B1726;color:#FFFFFF;border-bottom:2px solid #0F6E63}
 .paa-mast-in{max-width:var(--paa-max,1180px);margin:0 auto;padding:8px 24px;display:flex;align-items:center;gap:14px;min-height:60px;flex-wrap:wrap}
-.paa-home{display:inline-flex;align-items:center;gap:9px;color:#F4F5F6;text-decoration:none;padding:2px 14px 2px 0;border-right:1px solid rgba(244,245,246,.2);line-height:1}
+.paa-home{display:inline-flex;align-items:center;gap:9px;color:#FFFFFF;text-decoration:none;padding:2px 14px 2px 0;border-right:1px solid rgba(244,245,246,.2);line-height:1}
 .paa-home svg{width:28px;height:28px;flex:none}
 .paa-home .t{display:flex;flex-direction:column}
 .paa-home small{font-size:11px;color:#AEB8C1}
 .paa-home b{font-size:14px;font-weight:700;margin-top:2px}
 .paa-home:hover b{text-decoration:underline;text-underline-offset:3px}
-.paa-home:focus-visible{outline:2px solid #F2C230;outline-offset:3px;border-radius:2px}
-.paa-lab{font-family:"Atkinson Hyperlegible Next","Segoe UI","Helvetica Neue",Arial,sans-serif;font-weight:600;font-size:17px}
+.paa-home:focus-visible{outline:2px solid #0F6E63;outline-offset:3px;border-radius:2px}
+.paa-lab{font-family:"Instrument Sans","Segoe UI","Helvetica Neue",Arial,sans-serif;font-weight:600;font-size:17px}
 @media (max-width:560px){.paa-lab{display:none}}
 @media print{.paa-mast{display:none!important}}
-.paa-skip{position:absolute;left:-999px;top:0}.paa-skip:focus{left:12px;top:8px;background:#FFFFFF;color:#232A30;padding:6px 10px;z-index:100;outline:2px solid #0E6B66}
-.paa-foot{max-width:none;border-top:1px solid #DADFE3;color:#5A646C;font-size:13.5px;background:#E9ECEE;margin-top:32px}.paa-foot .in{max-width:var(--paa-max,1180px);margin:0 auto;padding:22px 24px 36px}.paa-foot p{margin:0 0 6px;max-width:90ch}.paa-foot a{color:inherit}@media print{.paa-foot{display:none!important}}
+.paa-skip{position:absolute;left:-999px;top:0}.paa-skip:focus{left:12px;top:8px;background:#FFFFFF;color:#0B1726;padding:6px 10px;z-index:100;outline:2px solid #0F6E63}
+.paa-foot{max-width:none;border-top:1px solid #DDE2E7;color:#52606D;font-size:13.5px;background:#F4F6F8;margin-top:32px}.paa-foot .in{max-width:var(--paa-max,1180px);margin:0 auto;padding:22px 24px 36px}.paa-foot p{margin:0 0 6px;max-width:90ch}.paa-foot a{color:inherit}@media print{.paa-foot{display:none!important}}
 body{font-size:16.5px;line-height:1.55;font-variant-numeric:tabular-nums}
 :focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 h1,h2,h3{font-weight:600;letter-spacing:-.01em;line-height:1.2}
@@ -236,12 +236,22 @@ h1,h2,h3{font-weight:600;letter-spacing:-.01em;line-height:1.2}
 .opt,.vars button,.steps button,select,.libtools input,.fields input,.fields textarea{border-radius:6px}.vars button,.steps button,.chip{min-height:36px}
 .note{border-radius:0 6px 6px 0}.score{font-size:32px}
 .lib>*,.libtools input{min-width:0}.chd-intro .btn{margin:0 6px 8px 0}
-.film-missing{display:grid;gap:4px;place-content:center;text-align:center;min-height:240px;padding:24px;background:#E9ECEE;color:#232A30;border-radius:6px;font-size:15px}.film-missing b{font-size:17px}
+.film-missing{display:grid;gap:4px;place-content:center;text-align:center;min-height:240px;padding:24px;background:#F4F6F8;color:#0B1726;border-radius:6px;font-size:15px}.film-missing b{font-size:17px}
+</style>
+<style id="paa-theme">
+/* PAA-THEME:BEGIN — generated by pediatric-app-academy/tools/reskin.py */
+
+.paa-mast{background:#FFFFFF!important;color:#0B1726!important;border-bottom:1px solid #DDE2E7!important}
+.paa-mast :is(a,span,b,div,p,button){color:#0B1726!important}
+.paa-home{border-right:1px solid #DDE2E7!important}
+.paa-home b{font-size:15px;font-weight:700}
+
+/* PAA-THEME:END */
 </style>
 </head>
 <body>
 <a class="paa-skip" href="#app">Skip to content</a>
-<header class="paa-mast"><div class="paa-mast-in"><a class="paa-home" href="https://kayleighatodd-88.github.io/pediatric-app-academy/" aria-label="Pediatric APP Academy home"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 42 L24 6 L40 42" fill="none" stroke="#F4F5F6" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M12.5 30 H19.5 L21.75 24 L25 36 L27.25 30 H35.5" fill="none" stroke="#F2C230" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg><span class="t"><small>The Pediatric</small><b>APP Academy</b></span></a><span class="paa-lab">Chest Radiograph and Lines Lab</span></div></header>
+<header class="paa-mast"><div class="paa-mast-in"><!--paa-home--><a class="paa-home" href="https://kayleighatodd-88.github.io/pediatric-app-academy/" aria-label="Pediatric APP Academy home"><b>Pediatric APP Academy</b></a><!--/paa-home--><span class="paa-lab">Chest Radiograph and Lines Lab</span></div></header>
 <main id="app" tabindex="-1"></main>
 <footer class="paa-foot"><div class="in"><p>Texas Center for Pediatric and Congenital Heart Disease · APP education. Radiographs and simulated overlays are for education. Targets for tubes and lines vary by unit. Follow your institution's policy.</p><p>Part of the <a href="https://kayleighatodd-88.github.io/pediatric-app-academy/">Pediatric APP Academy</a>. Educational simulation only; patients are fictional.</p></div></footer>
 

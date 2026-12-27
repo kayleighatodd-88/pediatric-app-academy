@@ -7,17 +7,17 @@ Usage: python3 tools/reskin.py /path/to/Claude   (folder holding the lab repos)
 import re, sys, pathlib
 
 HUB = "https://kayleighatodd-88.github.io/pediatric-app-academy/"
-FONT_HREF = "https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700;800&display=swap"
-SANS = '"Atkinson Hyperlegible Next", "Segoe UI", "Helvetica Neue", Arial, sans-serif'
+FONT_HREF = "https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap"
+SANS = '"Instrument Sans", "Segoe UI", "Helvetica Neue", Arial, sans-serif'
 
 # Academy tokens (light, dark) — mirror of the design system's tokens.json
 T = {
- 'paper': ('#F4F5F6', '#14191E'), 'surface': ('#FFFFFF', '#1C232A'), 'sunken': ('#E9ECEE', '#232B33'),
- 'panel2': ('#F9FAFA', '#232B33'),
- 'ink': ('#232A30', '#E8ECEF'), 'muted': ('#5A646C', '#9FAAB4'), 'line': ('#DADFE3', '#313B45'),
- 'action': ('#232A30', '#F2C230'), 'on-action': ('#FFFFFF', '#14191E'), 'tint': ('#E6E9EC', '#2A3239'),
- 'deep': ('#232A30', '#26313B'), 'deep-ink': ('#F4F5F6', '#F4F5F6'), 'deep-muted': ('#AEB8C1', '#AEB8C1'),
- 'hl': ('#F2C230', '#F2C230'), 'hl-deep': ('#A57A00', '#F2C230'),
+ 'paper': ('#FFFFFF', '#0C1218'), 'surface': ('#FFFFFF', '#141C24'), 'sunken': ('#F4F6F8', '#1B252F'),
+ 'panel2': ('#F8F9FB', '#1B252F'),
+ 'ink': ('#0B1726', '#EAF0F4'), 'muted': ('#52606D', '#9DABB8'), 'line': ('#DDE2E7', '#2A3742'),
+ 'action': ('#0B1726', '#EAF0F4'), 'on-action': ('#FFFFFF', '#0C1218'), 'tint': ('#EEF1F4', '#22303C'),
+ 'deep': ('#FFFFFF', '#0C1218'), 'deep-ink': ('#0B1726', '#EAF0F4'), 'deep-muted': ('#52606D', '#9DABB8'),
+ 'hl': ('#0F6E63', '#6FD0BF'), 'hl-deep': ('#0F6E63', '#6FD0BF'), 'on-hl': ('#FFFFFF', '#0C1218'),
  'good': ('#2A7347', '#6FCF97'), 'goodbg': ('#E5F1E9', '#17301F'), 'warn': ('#9A5F00', '#F2B84B'),
  'bad': ('#B3261E', '#FF8A80'), 'badbg': ('#FCEDEB', '#3A1D1A'),
 }
@@ -30,46 +30,44 @@ MAPS = {
  'waveform': {'bg':'paper','panel':'surface','panel2':'panel2','ink':'ink','muted':'muted','line':'line',
             'orange':'action','on-accent':'on-action','good':'good','goodbg':'goodbg','red':'bad','redbg':'badbg','chip':'tint','focus':'action',
             'hdr':'deep','hdr-ink':'deep-ink','hdr-muted':'deep-muted','w-lv':'ink','w-cursor':'hl-deep','w-axis':'line',
-            'w-band1':('rgba(242,194,48,.16)','rgba(242,194,48,.12)')},
+            'w-band1':('rgba(15,110,99,.10)','rgba(111,208,191,.12)')},
  'vent': {'room':'paper','room2':'surface','panel':'surface','panel2':'sunken','ink':'ink','ink2':'muted','line':'line',
-            'accent':'action','accent-ink':'on-action','accent-soft':'tint','charcoal':('#232A30','#232A30'),'limestone':('#DADFE3','#DADFE3'),
+            'accent':'action','accent-ink':'on-action','accent-soft':'tint','charcoal':('#0B1726','#0B1726'),'limestone':('#DADFE3','#DADFE3'),
             'shade':('#AEB8C1','#AEB8C1'),'head':'deep','head-ink':'deep-ink'},
  'tpn': {'room':'paper','panel':'surface','panel2':'sunken','ink':'ink','ink2':'muted','line':'line',
-            'accent':'action','accent-ink':'on-action','charcoal':'deep','shade':('#AEB8C1','#AEB8C1')},
+            'accent':'action','accent-ink':'on-action','charcoal':('#0B1726','#2A3742'),'shade':('#AEB8C1','#AEB8C1')},
 }
-FONTVARS = {'pacing':['sans'], 'waveform':['sans'], 'vent':['font','serif'], 'tpn':['font','serif','mono']}
+MAPS['ekg'] = {k: k for k in T}
+FONTVARS = {'ekg':['sans'], 'pacing':['sans'], 'waveform':['sans'], 'vent':['font','serif'], 'tpn':['font','serif','mono']}
 
 def val(v, i): return v[i] if isinstance(v, tuple) else T[v][i]
 def decl(lab, i):
     d = ''.join(f'--{k}:{val(v,i)};' for k, v in MAPS[lab].items())
     d += ''.join(f'--{k}:{SANS};' for k in FONTVARS[lab]) if i == 0 else ''
-    d += ''.join(f'--paa-{k}:{T[k][i]};' for k in ('deep','deep-ink','deep-muted','hl','hl-deep','ink','line','action','on-action'))
+    d += ''.join(f'--paa-{k}:{T[k][i]};' for k in ('deep','deep-ink','deep-muted','hl','hl-deep','on-hl','ink','line','action','on-action'))
     return d
 
 CHROME = """
 /* --- Academy chrome --- */
 body{font-family:%(sans)s;font-variant-numeric:tabular-nums}
 h1,h2,h3,h4{font-family:%(sans)s;letter-spacing:-.01em}
-.top,.topbar{background:var(--paa-deep)!important;border-bottom:3px solid var(--paa-hl)!important;color:var(--paa-deep-ink)}
-.top h1,.topbar h1,.brand h1{font-family:%(sans)s!important;font-weight:800}
-.paa-home{display:inline-flex;align-items:center;gap:10px;color:var(--paa-deep-ink)!important;text-decoration:none;padding:4px 16px 4px 0;margin-right:4px;border-right:1px solid rgba(244,245,246,.22);flex:none;line-height:1}
-.paa-home svg{width:30px;height:30px;flex:none}
-.paa-home .t{display:flex;flex-direction:column}
-.paa-home small{font-size:11px;font-weight:500;color:var(--paa-deep-muted)}
-.paa-home b{font-size:16px;font-weight:800;letter-spacing:-.01em;margin-top:2px}
-.paa-home:hover b{text-decoration:underline;text-decoration-color:var(--paa-hl);text-decoration-thickness:2px;text-underline-offset:3px}
+.top,.topbar{background:var(--paa-deep)!important;border-bottom:1px solid var(--paa-line)!important;color:var(--paa-deep-ink)!important}
+:is(.top,.topbar) :is(h1,h2,p,span,small,label,a,button,select,b,strong,div){color:var(--paa-deep-ink)!important}
+:is(.top,.topbar) :is(a,button,select){background-color:transparent!important;border-color:var(--paa-line)!important}
+.top h1,.topbar h1,.brand h1{font-family:%(sans)s!important;font-weight:600}
+.paa-home{display:inline-flex;align-items:center;color:var(--paa-deep-ink)!important;border:0;text-decoration:none;padding:4px 16px 4px 0;margin-right:4px;border-right:1px solid var(--paa-line)!important;flex:none;line-height:1.2}
+.paa-home b{font-size:15px;font-weight:700}
+.paa-home:hover b{text-decoration:underline;text-underline-offset:3px}
 .paa-hdr{display:flex;align-items:center;gap:14px;min-width:0}
 .toolnav a,.toolnav span,.top nav a,.sibs a{border-radius:6px!important}
 .toolnav a:hover,.top nav a:hover{border-color:var(--paa-hl)!important}
-.toolnav span[aria-current],.toolnav a[aria-current],.top nav a[aria-current=page],.sibs a[aria-current="page"]{background:var(--paa-hl)!important;color:#232A30!important;border-color:var(--paa-hl)!important;opacity:1}
+:is(.top,.topbar) .toolnav button[aria-current],:is(.top,.topbar) .toolnav button[aria-pressed=true],:is(.top,.topbar) .toolnav button[aria-selected=true],.toolnav span[aria-current],.toolnav a[aria-current],.top nav a[aria-current=page],.toolnav button[aria-current],.toolnav button[aria-pressed=true],.toolnav button[aria-selected=true],.sibs a[aria-current="page"]{background-color:var(--paa-hl)!important;color:var(--paa-on-hl)!important;border-color:var(--paa-hl)!important;opacity:1}
 .brand>svg{display:none}
 :focus-visible{outline-color:var(--paa-action)}
-@media (max-width:640px){.paa-home .t{display:none}.paa-home{padding-right:10px}}
+@media (max-width:640px){.paa-hdr{flex-direction:column!important;align-items:flex-start!important;gap:4px!important}.paa-hdr>*{max-width:100%%!important;min-width:0}.paa-home{padding:0!important;border:0!important}.paa-home b{font-size:13px}}
 """
 
-MARK = ('<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 42 L24 6 L40 42" fill="none" stroke="#F4F5F6" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>'
-        '<path d="M12.5 30 H19.5 L21.75 24 L25 36 L27.25 30 H35.5" fill="none" stroke="#F2C230" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>')
-HOME = f'<!--paa-home--><a class="paa-home" href="{HUB}" aria-label="Pediatric APP Academy home">{MARK}<span class="t"><small>The Pediatric</small><b>APP Academy</b></span></a><!--/paa-home-->'
+HOME = f'<!--paa-home--><a class="paa-home" href="{HUB}" aria-label="Pediatric APP Academy home"><b>Pediatric APP Academy</b></a><!--/paa-home-->'
 
 def theme_css(lab, dark_selector_style):
     light, dark = decl(lab, 0), decl(lab, 1)
@@ -88,10 +86,13 @@ def strip_old(s):
     return re.sub(r'<!--paa-home-->.*?<!--/paa-home-->', '', s, flags=re.S)
 
 def fix_literals(s):
-    s = re.sub(r'#BF5700', '#A57A00', s, flags=re.I)
-    s = re.sub(r'#F8971F', '#F2C230', s, flags=re.I)
-    s = s.replace('Libre Franklin, Arial', 'Atkinson Hyperlegible Next, Arial').replace('"Libre Franklin"', '"Atkinson Hyperlegible Next"').replace("'Libre Franklin'", "'Atkinson Hyperlegible Next'")
-    return s
+    for old, new in (('#BF5700', '#0F6E63'), ('#A57A00', '#0F6E63'), ('#F8971F', '#6FD0BF'), ('#F2C230', '#6FD0BF'), ('#232A30', '#0B1726')):
+        s = re.sub(old, new, s, flags=re.I)
+    s = re.sub(r'https://fonts\.googleapis\.com/css2\?family=Atkinson[^"\']+', FONT_HREF, s)
+    for old in ('Atkinson Hyperlegible Next', 'Libre Franklin'):
+        s = s.replace(old, 'Instrument Sans')
+    s = s.replace('The Pediatric APP Academy', 'Pediatric APP Academy')
+    return re.sub(r'(<meta name="theme-color" content=")#[0-9A-Fa-f]{6}', r'\g<1>#FFFFFF', s)
 
 def fonts(s, keep_cond=False):
     href = FONT_HREF if not keep_cond else FONT_HREF.replace('&display', '&family=Barlow+Semi+Condensed:wght@400;500;600;700&display')
@@ -129,7 +130,59 @@ def main(root):
         old = '<div class="in"><a class="brand" href="index.html">TPN Lab</a>'
         assert old in s; s = s.replace(old, '<div class="in">' + SLOT + '<a class="brand" href="index.html">TPN Lab</a>', 1)
     s = s.replace(SLOT, SLOT + HOME, 1)
-    sh.write_text(s, encoding='utf-8'); print('themed', sh)
+    sh.write_text(fix_literals(s), encoding='utf-8'); print('themed', sh)
+    for f in [*(R/'cicu-tpn-lab'/'src').glob('*.js'), R/'cicu-tpn-lab'/'build.py']:
+        t = f.read_text(encoding='utf-8'); f.write_text(fix_literals(t), encoding='utf-8')
+    ekg(R/'pediatric-ekg-lab'/'lab.html')
+
+def ekg(path):
+    """The EKG lab has its own stylesheet, light only: retheme it and swap its mark-and-lockup home link for the name."""
+    s = path.read_text(encoding='utf-8')
+    s = re.sub(re.escape('<style id="paa-theme">') + r'.*?</style>\n?', '', s, flags=re.S)
+    s, n = re.subn(r'(?:<!--paa-home-->)?<a class="paa-home".*?</a>(?:<!--/paa-home-->)?', lambda m: HOME, fix_literals(s), count=1, flags=re.S)
+    assert n == 1, (path, 'no home link')
+    block = f':root{{{decl("ekg", 0)}}}' + CHROME % {'sans': SANS}
+    s = s.replace('</head>', f'<style id="paa-theme">\n{BEGIN}\n{block}\n{END}\n</style>\n</head>', 1)
+    path.write_text(s, encoding='utf-8'); print('themed', path)
+
+# Single-page labs under labs/<folder>/ in this repo. Only their stylesheets and masthead change,
+# so colours drawn into diagrams and films stay as their authors set them.
+LAB_COLORS = {'#232A30': '#0B1726', '#F4F5F6': '#FFFFFF', '#E9ECEE': '#F4F6F8', '#DADFE3': '#DDE2E7', '#5A646C': '#52606D',
+              '#F2C230': '#0F6E63', '#A57A00': '#0F6E63', '#0E6B66': '#0F6E63', '#FBF0CC': '#E3F2EF', '#3A3424': '#163B37'}
+LAB_CHROME = """
+.paa-mast{background:#FFFFFF!important;color:#0B1726!important;border-bottom:1px solid #DDE2E7!important}
+.paa-mast :is(a,span,b,div,p,button){color:#0B1726!important}
+.paa-home{border-right:1px solid #DDE2E7!important}
+.paa-home b{font-size:15px;font-weight:700}
+@media (prefers-color-scheme:dark){%s.paa-mast{background:#0C1218!important;border-bottom-color:#2A3742!important}.paa-mast :is(a,span,b,div,p,button){color:#EAF0F4!important}}
+"""
+
+def lab_colors(css):
+    for old, new in LAB_COLORS.items():
+        css = re.sub(old, new, css, flags=re.I)
+    return css.replace('Atkinson Hyperlegible Next', 'Instrument Sans').replace('"Atkinson Hyperlegible"', '"Instrument Sans"')
+
+def single_page_labs(labs):
+    for path in sorted(labs.glob('*/index.html')):
+        s = path.read_text(encoding='utf-8')
+        s = re.sub(re.escape('<style id="paa-theme">') + r'.*?</style>\n?', '', s, flags=re.S)
+        s = re.sub(r'(<style[^>]*>)(.*?)(</style>)', lambda m: m[1] + lab_colors(m[2]) + m[3], s, flags=re.S)
+        s = re.sub(r'https://fonts\.googleapis\.com/css2\?family=Atkinson[^"\']+', FONT_HREF, s)
+        s = s.replace('The Pediatric APP Academy', 'Pediatric APP Academy')
+        s, n = re.subn(r'(?:<!--paa-home-->)?<a class="paa-home".*?</a>(?:<!--/paa-home-->)?', lambda m: HOME, s, count=1, flags=re.S)
+        assert n == 1, (path, 'no home link')
+        dark = 'prefers-color-scheme' in s
+        if 'class="paa-mast"' in s:
+            chrome = LAB_CHROME % '' if dark else LAB_CHROME.split('@media')[0]
+        else:   # the Rounding Simulator uses the same header and tokens as the standalone simulators
+            chrome = theme_css('ekg', 'attr')
+        s = s.replace('</head>', f'<style id="paa-theme">\n{BEGIN}\n{chrome}\n{END}\n</style>\n</head>', 1)
+        path.write_text(s, encoding='utf-8'); print('themed', path)
+    for css in labs.glob('*/*.css'):
+        css.write_text(lab_colors(css.read_text(encoding='utf-8')), encoding='utf-8')
 
 if __name__ == '__main__':
-    main(sys.argv[1] if len(sys.argv) > 1 else '..')
+    if '--labs' in sys.argv:   # just the labs that live in this repo
+        single_page_labs(pathlib.Path(__file__).resolve().parent.parent/'labs')
+    else:
+        main(sys.argv[1] if len(sys.argv) > 1 else '..')
