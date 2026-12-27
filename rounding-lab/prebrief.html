@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rounding Lab: Prebrief · Pediatric APP Academy</title>
+<meta name="description" content="Prebrief for the Rounding Lab.">
+<meta name="theme-color" content="#232A30">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 width='36' height='36' viewBox='0 0 48 48' aria-hidden='true'><path d='M8 42 L24 6 L40 42' fill='none' stroke='%23232A30' stroke-width='4.5' stroke-linejoin='round' stroke-linecap='round'/><path d='M12.5 30 H19.5 L21.75 24 L25 36 L27.25 30 H35.5' fill='none' stroke='%23A57A00' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700;800&display=swap" rel="stylesheet">
+<!-- Draft shell for the Rounding Lab. Not linked from the hub yet. -->
+<style>
+:root{--paper:#F4F5F6;--surface:#FFFFFF;--sunken:#E9ECEE;--ink:#232A30;--muted:#5A646C;--line:#DADFE3;--action:#232A30;--on-action:#FFFFFF;--tint:#E6E9EC;
+--deep:#232A30;--deep-ink:#F4F5F6;--deep-muted:#AEB8C1;--hl:#F2C230;--hl-deep:#A57A00;--hl-tint:#FBF0CC;--cicu:#0E6B66;--cicu-tint:#DDEFEC;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--paper:#14191E;--surface:#1C232A;--sunken:#232B33;--ink:#E8ECEF;--muted:#9FAAB4;--line:#313B45;--action:#F2C230;--on-action:#14191E;--tint:#2A3239;
+--deep:#26313B;--hl-deep:#F2C230;--hl-tint:#3A3424;--cicu:#4CC2B6;--cicu-tint:#163B39;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible Next","Segoe UI","Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--action);outline-offset:3px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+.mast{background:var(--deep);color:var(--deep-ink);border-bottom:3px solid var(--hl)}
+.mast .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:68px;flex-wrap:wrap}
+.lock{display:inline-flex;align-items:center;gap:12px;text-decoration:none;color:var(--deep-ink);line-height:1}
+.lock .t{display:flex;flex-direction:column}.lock small{font-size:12px;font-weight:500;color:var(--deep-muted)}.lock b{font-size:20px;font-weight:800;letter-spacing:-.015em;margin-top:3px}
+.prog{font-size:14px;font-weight:700;color:var(--deep-ink);border-left:1px solid rgba(244,245,246,.25);padding-left:14px;margin-left:2px}
+.mast nav a{color:var(--deep-muted);text-decoration:none;font-weight:700;font-size:14px}.mast nav a:hover{color:var(--deep-ink);text-decoration:underline;text-decoration-color:var(--hl);text-decoration-thickness:2px;text-underline-offset:4px}
+.hero{padding:56px 0 40px}
+.code{display:inline-block;font-weight:700;font-size:14px;color:var(--cicu);margin-bottom:10px}
+h1{font-size:clamp(36px,6vw,56px);line-height:1.02;letter-spacing:-.025em;font-weight:800;margin:0 0 14px;max-width:16ch}
+.lede{font-size:18px;line-height:1.55;color:var(--muted);margin:0;max-width:60ch}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;padding-bottom:56px}
+a.mode{display:flex;flex-direction:column;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:22px 24px 24px;text-decoration:none;transition:border-color .15s}
+a.mode .n{font-weight:700;font-size:14px;color:var(--muted)}
+a.mode h2{margin:0;font-size:24px;line-height:1.15;font-weight:800;letter-spacing:-.015em;display:flex;justify-content:space-between;gap:12px}
+a.mode h2 .ar{color:var(--muted);transition:transform .15s,color .15s}
+a.mode p{margin:0;color:var(--muted);font-size:15px}
+a.mode:hover{border-color:var(--ink)}a.mode:hover h2 .ar{transform:translateX(4px);color:var(--ink)}
+a.mode:hover h2 span:first-child{text-decoration:underline;text-decoration-color:var(--hl);text-decoration-thickness:3px;text-underline-offset:5px}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px;padding:24px 0 40px}
+footer p{margin:0 0 6px;max-width:80ch}
+/* hub */
+.hubhero{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;padding:56px 0 48px;align-items:stretch}
+.hubhero h1{font-size:clamp(40px,7vw,72px);max-width:12ch}
+.pearl{background:var(--hl);color:#232A30;border-radius:16px;padding:28px;display:flex;flex-direction:column;justify-content:space-between;gap:24px}
+.pearl b{font-size:22px;line-height:1.25;font-weight:800;letter-spacing:-.01em}
+.pearl span{font-size:14px;font-weight:700}
+.track{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;background:var(--cicu-tint);border-radius:10px;padding:16px 22px;margin-bottom:20px}
+.track h2{margin:0;font-size:22px;font-weight:800;color:var(--cicu);letter-spacing:-.01em}
+.track p{margin:0;color:var(--ink);font-size:15px}
+.labs{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;padding-bottom:56px}
+.lab{background:var(--surface);border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;overflow:hidden}
+.lab .hd{padding:20px 24px 16px}
+.lab .hd .code{margin-bottom:6px}
+.lab h3{margin:0 0 8px;font-size:26px;line-height:1.1;font-weight:800;letter-spacing:-.015em}
+.lab h3 a{text-decoration:none}.lab h3 a:hover{text-decoration:underline;text-decoration-color:var(--hl);text-decoration-thickness:3px;text-underline-offset:5px}
+.lab .hd p{margin:0;color:var(--muted);font-size:15px}
+.lab ul{list-style:none;margin:auto 0 0;padding:0;border-top:1px solid var(--line)}
+.lab li+li{border-top:1px solid var(--line)}
+.lab li a{display:grid;grid-template-columns:34px 1fr auto;align-items:center;padding:12px 24px;text-decoration:none;font-weight:700;font-size:15px}
+.lab li a .n{color:var(--muted);font-size:13px}.lab li a .ar{color:var(--muted);transition:transform .15s}
+.lab li a:hover{background:var(--tint)}.lab li a:hover .ar{transform:translateX(3px);color:var(--ink)}
+@media (max-width:720px){.wrap{padding:0 16px}.hubhero{grid-template-columns:1fr;padding:40px 0 32px}.hero{padding:40px 0 28px}.lock .t small{display:none}.prog{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.note{background:var(--hl-tint);border-left:4px solid var(--hl-deep);border-radius:8px;padding:14px 18px;margin:0 0 28px;font-size:15px}
+a.mode.soon{opacity:.72;pointer-events:none}
+a.mode .tag{font-size:12px;font-weight:700;color:var(--hl-deep);text-transform:uppercase;letter-spacing:.04em}
+.doc{max-width:760px;padding:8px 0 56px}
+.doc h2{font-size:26px;font-weight:800;letter-spacing:-.015em;margin:40px 0 10px}
+.doc p,.doc li{font-size:17px;line-height:1.6}
+.doc ol,.doc ul{padding-left:22px}
+.doc li+li{margin-top:6px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:16px 0}
+.steps div{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.steps b{display:block;font-size:18px;font-weight:800}.steps span{color:var(--muted);font-size:14px}
+.ladder{display:grid;gap:10px;margin:16px 0}
+.ladder div{display:grid;grid-template-columns:130px 1fr;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 18px}
+.ladder b{color:var(--cicu);font-weight:800}
+.cta{display:inline-block;background:var(--action);color:var(--on-action);text-decoration:none;font-weight:700;padding:12px 20px;border-radius:8px;margin-top:20px}
+</style>
+</head>
+<body>
+<header class="mast"><div class="wrap"><div style="display:flex;align-items:center;gap:14px"><a class="lock" href="https://kayleighatodd-88.github.io/pediatric-app-academy/" aria-label="Pediatric APP Academy home"><svg width="38" height="38" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 42 L24 6 L40 42" fill="none" stroke="#F4F5F6" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M12.5 30 H19.5 L21.75 24 L25 36 L27.25 30 H35.5" fill="none" stroke="#F2C230" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg><span class="t"><small>The Pediatric</small><b>APP Academy</b></span></a><span class="prog">Heart Center</span></div><nav aria-label="Academy"><a href="https://kayleighatodd-88.github.io/pediatric-app-academy/">All labs</a></nav></div></header><main class="wrap"><section class="hero"><span class="code">Rounding Lab · Teach</span><h1>Prebrief</h1><p class="lede">Read this before your first case. It takes about five minutes.</p></section>
+<section class="doc">
+<h2>What this lab is for</h2>
+<p>New APPs often start by reading the chart aloud. Rounds go better when you sort what matters, say what it means and come with a plan. This lab gives you a safe place to practice that move, from reporting to interpreting to managing, before you do it with the team.</p>
+<p>By the end of a case you should be able to:</p>
+<ol>
+<li>Give a one-liner that tells the team who the patient is and why they are here today.</li>
+<li>Present each system with the findings that change care, not every value in the chart.</li>
+<li>Connect findings across systems and say what you think is going on.</li>
+<li>Offer a plan and what you would do if things change overnight.</li>
+<li>Adjust what you say for who is listening: the attending, the bedside nurse, the surgeon and the family.</li>
+</ol>
+
+<h2>How a case runs</h2>
+<div class="steps"><div><b>1. Pre-round</b><span>Review the chart and build your presentation.</span></div><div><b>2. Present</b><span>Present out loud. A timer runs, as it would on rounds.</span></div><div><b>3. Rounds</b><span>The team asks questions. Answer as you would at the bedside.</span></div><div><b>4. Feedback</b><span>See your level, notes on each part and what each listener needed.</span></div></div>
+<p>Plan on about 20 to 30 minutes per case. You can stop between steps.</p>
+
+<h2>Building your presentation</h2>
+<p>Presentations follow a systems-based order:</p>
+<ul>
+<li>One-liner</li>
+<li>Vital signs and trends</li>
+<li>Medications and drips</li>
+<li>Echo, imaging and devices</li>
+<li>Labs</li>
+<li>Bedside assessment</li>
+<li>Assessment and plan by system</li>
+<li>Contingencies: what you watch for and what you would do</li>
+</ul>
+<p>Lead each system with what changed and what it means. Leave out normal values unless they answer a question someone will ask.</p>
+
+<h2>How you'll be scored</h2>
+<p>Feedback places your presentation on a three-step ladder, adapted from the RIME framework used in clinical teaching:</p>
+<div class="ladder"><div><b>Reporter</b><span>Gives accurate facts from the chart in an order the team can follow.</span></div><div><b>Interpreter</b><span>Says what the facts mean and links findings across systems.</span></div><div><b>Manager</b><span>Turns that into a plan with priorities and contingencies.</span></div></div>
+<p>You'll also see notes on each part of your presentation and whether you covered what each listener needed. Scoring is done by a computer and can be wrong. If something seems off, use Report a problem so it gets checked.</p>
+
+<h2>Ground rules</h2>
+<ul>
+<li>The patients are fictional. Treat them as real, and expect them to behave like real patients.</li>
+<li>This is practice. Mistakes here are expected and are how the lab teaches.</li>
+<li>Practice results are private to you. Only Check-off results are shared with your educator.</li>
+<li>Nothing here replaces your team's protocols or your attending's judgment.</li>
+</ul>
+<a class="cta" href="index.html">Back to the Rounding Lab</a>
+</section></main><footer><div class="wrap"><p>Cases are fictional and written for teaching. Not for patient care decisions.</p><p>Part of the <a href="https://kayleighatodd-88.github.io/pediatric-app-academy/">Pediatric APP Academy</a>. Educational simulation only.</p></div></footer>
+</body>
+</html>
