@@ -50,11 +50,20 @@ LABS = [
 # so it is kept here as source and is not listed on the hub (hub=False).
 MORE = [
  dict(folder="chest-tube", title="Chest Tube Management Simulator", hub=True,
-      card="Chest cut-away with a wet suction, wet seal drainage unit and wall regulator: set up, assess, troubleshoot, strip and remove."),
+      card="Chest cut-away with a wet suction, wet seal drainage unit and wall regulator, and Mia, a patient who answers questions: set up, assess, troubleshoot, strip and remove."),
  dict(folder="micro-stewardship", title="Microbiology and Antimicrobial Stewardship Lab", hub=True,
       card="Reading the micro lab, susceptibility reports, choosing an antibiotic, and stewardship cases with a preceptor check-off."),
  dict(folder="immunology", title="Immunology Lab", hub=True,
       card="The immune cells and what they do, innate versus adaptive immunity, and which immune defects lead to which infections."),
+ dict(folder="imaging", title="Chest Radiograph and Lines Lab", hub=True,
+      card="Read a pediatric chest film in order, find the tip of every tube, line and drain, judge its position and choose the action, then check off."),
+ dict(folder="echo", title="Cardiac Echo Imaging", hub=True,
+      card="Place, rotate and tilt the probe to find the standard pediatric cardiac views, and see where pericardial fluid collects. Schematic drawings, awaiting clinical review."),
+ dict(folder="va-ecmo", title="Pediatric Cardiac VA-ECMO", hub=True,
+      card="Trace the circuit, compare cannulation patterns, connect flow to congenital anatomy, and practice recognizing and escalating a change."),
+ # Answer key for the Chest Radiograph and Lines Lab cases, so it is for faculty and is not listed.
+ dict(folder="radiology-review", title="Pediatric Radiology Review", hub=False,
+      card="Nine imaging cases with answers beside published radiographs, for faculty and radiology review."),
  dict(folder="rounding-simulator", title="Rounding Simulator", hub=False,
       card="Pre-round on a patient and present on rounds, with RIME-framed coaching feedback. Runs in claude.ai."),
 ]
@@ -169,7 +178,7 @@ def hub():
       + f'<aside class="pearl"><b>Start with Teach, practice on your own, then check off with your preceptor.</b><span>{len(LABS)} CICU labs · {sum(len(L["modes"]) for L in LABS)} modes</span></aside></section>'
       + '<section aria-labelledby="cicu"><div class="track"><h2 id="cicu">CICU Academy</h2><p>Pediatric cardiac ICU simulators</p></div>'
       + f'<div class="labs">{cards}</div></section>'
-      + '<section aria-labelledby="more"><div class="track"><h2 id="more">More Academy labs</h2><p>Bedside skills and foundational sciences</p></div>'
+      + '<section aria-labelledby="more"><div class="track"><h2 id="more">More Academy labs</h2><p>Bedside skills, imaging and foundational sciences</p></div>'
       + f'<div class="labs">{more}</div></section></main>'
       + '<footer><div class="wrap"><p>Educational simulations only. Not connected to any medical device and not a substitute for manufacturer instructions, local policy, supervision or clinical judgment.</p></div></footer>')
     return page('Pediatric APP Academy', 'Orientation, simulation and competency for acute care pediatric APPs.', body)

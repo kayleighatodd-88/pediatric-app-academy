@@ -1,0 +1,2121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chest Radiograph and Lines Lab · Pediatric APP Academy</title>
+<meta name="description" content="Systematic pediatric chest film reading and the position of every tube, line and drain in the PICU and CICU.">
+<meta name="theme-color" content="#232A30">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%27http://www.w3.org/2000/svg%27 width='36' height='36' viewBox='0 0 48 48'><path d='M8 42 L24 6 L40 42' fill='none' stroke='%23232A30' stroke-width='4.5' stroke-linejoin='round' stroke-linecap='round'/><path d='M12.5 30 H19.5 L21.75 24 L25 36 L27.25 30 H35.5' fill='none' stroke='%23A57A00' stroke-width='3' stroke-linejoin='round' stroke-linecap='round'/></svg>">
+<style>
+:root{
+  color-scheme: light;
+  --nav:#232A30; --gold:#F2C230; --bg:#F4F5F6; --ink:#232A30; --ink2:#5A646C; --line:#DADFE3; --card:#FFFFFF;
+  --teal:#0E6B66; --tealbg:#DDEFEC; --ok:#2A7347; --okbg:#E3F1E8; --bad:#B3261E; --badbg:#F8E4E1; --warn:#8A5F00; --warnbg:#FBF0CC;
+  --sans:"Atkinson Hyperlegible Next","Segoe UI","Helvetica Neue",Arial,sans-serif;
+  --mono:"Atkinson Hyperlegible Next","Segoe UI","Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans)}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.015em;line-height:1.05}
+p{margin:0 0 10px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+
+/* header */
+.nav{background:var(--nav);border-bottom:4px solid var(--gold);color:#fff}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:76px}
+.brand{display:flex;align-items:center;gap:14px;background:none;border:0;color:#fff;text-align:left;padding:0}
+.brand small{display:block;font-size:14px;font-weight:600;color:#C9CED6;line-height:1.1}
+.brand b{display:block;font-size:26px;font-weight:800;letter-spacing:-.01em;line-height:1.05}
+.navlinks{display:flex;gap:22px;font-weight:700;font-size:18px}
+.navlinks button{background:none;border:0;color:#E4E7EB;padding:6px 0}
+.navlinks button:hover{color:var(--gold)}
+
+/* hub */
+.hero{display:grid;grid-template-columns:1.5fr 1fr;gap:48px;align-items:start;padding:56px 0 44px}
+@media(max-width:860px){.hero{grid-template-columns:1fr;gap:28px;padding:36px 0 28px}}
+.hero h1{font-size:clamp(46px,8vw,92px);line-height:.95;letter-spacing:-.025em}
+.hero p.lede{color:var(--ink2);font-size:19px;max-width:44ch;margin-top:26px;line-height:1.6}
+.cta{background:var(--gold);border-radius:28px;padding:34px 36px;min-height:260px;display:flex;flex-direction:column;justify-content:space-between}
+.cta h2{font-size:clamp(24px,3vw,32px);line-height:1.2;letter-spacing:-.01em}
+.cta span{font-weight:700;font-size:15px}
+.band{background:var(--tealbg);border-radius:18px;padding:22px 28px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:26px}
+.band h2{font-size:34px;color:var(--teal)}
+.band span{font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:24px;padding-bottom:64px}
+.labcard{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column}
+.labcard .top{padding:26px 28px 22px;flex:1}
+.code{font-family:var(--mono);font-weight:700;font-size:15px;color:var(--teal);letter-spacing:.02em}
+.labcard h3{font-size:34px;margin:8px 0 12px}
+.labcard .top p{color:var(--ink2);font-size:17px;line-height:1.55}
+.modes{list-style:none;margin:0;padding:0}
+.modes li button{width:100%;display:flex;align-items:center;gap:22px;background:none;border:0;border-top:1px solid var(--line);padding:19px 28px;font-weight:700;font-size:20px;text-align:left}
+.modes li button:hover:not(:disabled){background:#FAFBFC}
+.modes li button:disabled{color:#9AA2AD;cursor:default}
+.modes .n{font-family:var(--mono);font-size:16px;color:var(--ink2);width:26px}
+.modes .go{margin-left:auto;font-weight:400}
+.labcard.soon{background:#FBFBFC}
+.labcard.soon h3{color:#59616D}
+.tag{display:inline-block;font-size:13px;font-weight:700;border:1px solid var(--line);border-radius:999px;padding:1px 10px;color:var(--ink2);margin-left:10px;vertical-align:middle;background:#fff}
+
+/* lab */
+.labhead{padding:30px 0 6px;display:flex;flex-wrap:wrap;gap:14px 28px;align-items:end;justify-content:space-between}
+.labhead h1{font-size:clamp(34px,5vw,54px)}
+.crumb{background:none;border:0;padding:0;color:var(--teal);font-weight:700;margin-bottom:10px;display:block}
+.tabs{display:flex;flex-wrap:wrap;gap:0;border-bottom:1px solid var(--line);margin:22px 0 28px}
+.tabs button{background:none;border:0;border-bottom:4px solid transparent;padding:12px 22px 10px 0;margin-right:10px;font-weight:700;font-size:19px;color:var(--ink2);display:flex;gap:12px;align-items:baseline}
+.tabs button .n{font-family:var(--mono);font-size:14px}
+.tabs button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--gold)}
+.lab{display:grid;grid-template-columns:minmax(300px,470px) minmax(0,1fr);gap:36px;align-items:start;padding-bottom:70px}
+@media(max-width:940px){.lab{grid-template-columns:1fr}}
+.filmcol{position:sticky;top:14px}
+@media(max-width:940px){.filmcol{position:static}}
+.filmbox{background:#0A0C0F;border-radius:22px;padding:12px}
+.teach-radiograph{display:block;width:100%;height:auto;margin:auto;border-radius:12px}
+svg.film{display:block;width:100%;height:auto;max-width:470px;margin:0 auto;border-radius:12px}
+svg.film.pick{cursor:crosshair}
+.caption{font-size:14px;color:var(--ink2);margin:10px 4px 0}
+.toggles{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chip{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:600;font-size:14px}
+.chip[aria-pressed="true"]{background:var(--nav);color:#fff;border-color:var(--nav)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px 30px}
+.panel h2{font-size:32px;margin-bottom:6px}
+.panel h3{font-size:20px;margin:22px 0 8px;letter-spacing:-.005em}
+.kicker{font-family:var(--mono);font-size:14px;color:var(--teal);font-weight:700;margin-bottom:6px}
+.panel ul{margin:0 0 12px;padding-left:20px}
+.panel li{margin:5px 0}
+.muted{color:var(--ink2)}
+.btn{background:var(--nav);color:#fff;border:0;border-radius:12px;padding:11px 20px;font-weight:700}
+.btn:hover:not(:disabled){background:#313845}
+.btn.gold{background:var(--gold);color:var(--ink)}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:22px}
+.steps button{background:#fff;border:1px solid var(--line);border-radius:10px;padding:5px 11px;font-size:14px;font-weight:600;color:var(--ink2)}
+.steps button[aria-current="step"]{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.note{border-left:4px solid var(--teal);background:var(--tealbg);padding:10px 14px;border-radius:0 12px 12px 0;margin:14px 0;font-size:15px}
+.note.warn{border-left-color:var(--warn);background:var(--warnbg)}
+.note.bad{border-left-color:var(--bad);background:var(--badbg)}
+.note.good{border-left-color:var(--ok);background:var(--okbg)}
+.vars{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.vars button{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-weight:600;text-align:left}
+.vars button[aria-pressed="true"]{border-color:var(--ink);background:#F4F5F6;box-shadow:inset 0 0 0 1px var(--ink)}
+.vars .ok::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--ok);margin-right:8px}
+.vars .no::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--bad);margin-right:8px}
+.cases{display:grid;gap:12px}
+.casebtn{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;text-align:left}
+.casebtn:hover{border-color:var(--ink)}
+.casebtn b{display:block;font-size:19px;letter-spacing:-.01em}
+.casebtn span{font-size:14px;color:var(--ink2)}
+.stem{background:#F4F5F6;border-radius:14px;padding:14px 16px;margin:10px 0 18px}
+.dev{border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:10px 0}
+.dev[data-cur="1"]{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.dev header{display:flex;justify-content:space-between;gap:10px;align-items:center;font-weight:800;font-size:18px}
+.dev .pts{font-family:var(--mono);font-size:14px;font-weight:600;color:var(--ink2)}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 13px;margin:6px 0}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt[aria-pressed="true"]{border-color:var(--ink);background:#F4F5F6}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.opt:disabled{cursor:default}
+select{border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:#fff}
+.score{font-family:var(--mono);font-size:44px;font-weight:700;letter-spacing:-.02em}
+.lib{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:32px;padding-bottom:70px}
+@media(max-width:900px){.lib{grid-template-columns:1fr}}
+.libtools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.libtools input{flex:1;min-width:180px;border:1px solid var(--line);border-radius:12px;padding:9px 14px;background:#fff}
+.entry{width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:10px;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.entry:hover,.entry[aria-pressed="true"]{border-color:var(--ink)}
+.entry b{font-size:17px}
+.entry small{display:block;color:var(--ink2);font-size:13px}
+.status{font-size:12px;font-weight:700;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.status.Ready{background:var(--okbg);color:var(--ok)}
+.status.Draft{background:var(--warnbg);color:var(--warn)}
+.status.Planned{background:#ECEEF1;color:var(--ink2)}
+.slot{border:2px dashed var(--line);border-radius:16px;padding:16px;margin-top:14px;font-size:14px;color:var(--ink2)}
+.slot img{max-width:100%;border-radius:10px;display:block;margin-bottom:8px}
+.reference-cases{margin-top:16px}
+.reference-cases figure{margin:12px 0 18px}
+.reference-cases img{display:block;width:100%;height:auto;max-width:620px;border-radius:10px;background:#0a0c0f}
+.reference-cases figcaption{font-size:14px;margin-top:8px}
+.reference-cases figcaption p{margin:4px 0}
+.chd-intro{margin-bottom:24px;max-width:780px}
+.chd-intro h2{font-size:clamp(30px,5vw,44px);margin-bottom:10px}
+.chd-approach{margin-bottom:24px}
+.chd-approach summary{cursor:pointer;font-weight:800}
+.chd-approach ol{padding-left:22px;margin:16px 0}
+.chd-approach li{margin:8px 0}
+.chd-sources{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px}
+.chd-film{margin:0}
+.chd-film img{display:block;width:100%;height:auto;max-height:60vh;object-fit:contain;border-radius:12px}
+.chd-film .filmbox a{display:block}
+.chd-film figcaption a,.chd-sources a,.chd-reading a{color:var(--teal)}
+.chd-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
+.chd-controls select{flex:1;min-width:0;max-width:100%}
+.chd-projections{margin:0 0 12px}
+.chd-question{border:0;padding:0;margin:16px 0 0;min-width:0}
+.chd-question legend{font-weight:800;padding:0}
+.chd-reading{font-size:14px;margin:10px 0 0}
+.placement-intro{max-width:760px;margin:0 0 18px}
+.placement-intro h2{font-size:clamp(30px,5vw,44px);margin-bottom:10px}
+.placement-select{margin:0 0 24px}
+.placement-panel .vars{margin-top:8px}
+.placement-panel .caption{margin-left:0}
+.placement-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.placement-pair-layout{grid-template-columns:minmax(0,2fr) minmax(270px,1fr)}
+.placement-pair figure{margin:0}
+.placement-pair figcaption{margin-bottom:6px;font-weight:700}
+.placement-pair .filmbox{padding:6px;border-radius:12px}
+.placement-pair svg{display:block;width:100%;height:auto;border-radius:7px}
+.placement-pair .caption a{color:var(--teal)}
+.placement-pair-controls{margin:0 0 18px}
+.cardiac-comparison{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(8px,2vw,20px);max-width:920px;margin-bottom:22px}
+.cardiac-comparison h3{grid-column:1/-1;margin:6px 0 0}
+.cardiac-comparison figure{margin:0;min-width:0}
+.cardiac-comparison figcaption{margin-bottom:6px;font-weight:700}
+.cardiac-comparison .filmbox{display:block;padding:5px;border-radius:10px}
+.cardiac-comparison img{display:block;width:100%;height:auto;border-radius:6px}
+.cardiac-answers{max-width:920px}
+.cardiac-answers li+li{margin-top:8px}
+.normal-loader{margin-bottom:24px}
+.normal-loader input{max-width:100%;margin:2px 0 10px}
+.normal-review-meta{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:14px 0}
+.normal-review-meta dt{font-weight:700}
+.normal-review-meta dd{margin:0}
+.chd-projections .chip:disabled{opacity:.5;cursor:default}
+@media(max-width:940px){.chd-layout{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:540px){
+  .chd-shell .labhead{padding-top:18px}
+  .chd-shell .labhead h1{font-size:28px}
+  .chd-shell .tabs{margin:14px 0 20px}
+  .chd-shell .tabs button{font-size:15px;gap:6px;padding:8px 10px 7px 0;margin-right:7px}
+}
+.chk{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.chk input{margin-top:5px;width:18px;height:18px;accent-color:var(--nav)}
+.chk .crit{font-size:12px;font-weight:700;color:var(--bad);border:1px solid var(--bad);border-radius:6px;padding:0 6px;margin-left:8px;white-space:nowrap}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 16px}
+.fields input,.fields textarea{border:1px solid var(--line);border-radius:10px;padding:8px 12px;width:100%;background:#fff}
+.fields textarea{grid-column:1/-1;min-height:64px}
+table.key{border-collapse:collapse;width:100%;font-size:14px}
+table.key th,table.key td{border-bottom:1px solid var(--line);padding:7px 8px 7px 0;text-align:left;vertical-align:top}
+.foot{color:var(--ink2);font-size:13px;padding:0 0 40px}
+@media print{.nav,.tabs,.labhead,.filmcol,.row,.foot{display:none!important}.lab{display:block}.panel{border:0;padding:0}}
+@media (prefers-reduced-motion:no-preference){.btn,.chip,.opt,.casebtn,.entry{transition:background .15s,border-color .15s}}
+
+/* Academy standard chrome: masthead, skip link, title, tabs, footer */
+.paa-mast{background:#232A30;color:#F4F5F6;border-bottom:2px solid #F2C230}
+.paa-mast-in{max-width:var(--paa-max,1180px);margin:0 auto;padding:8px 24px;display:flex;align-items:center;gap:14px;min-height:60px;flex-wrap:wrap}
+.paa-home{display:inline-flex;align-items:center;gap:9px;color:#F4F5F6;text-decoration:none;padding:2px 14px 2px 0;border-right:1px solid rgba(244,245,246,.2);line-height:1}
+.paa-home svg{width:28px;height:28px;flex:none}
+.paa-home .t{display:flex;flex-direction:column}
+.paa-home small{font-size:11px;color:#AEB8C1}
+.paa-home b{font-size:14px;font-weight:700;margin-top:2px}
+.paa-home:hover b{text-decoration:underline;text-underline-offset:3px}
+.paa-home:focus-visible{outline:2px solid #F2C230;outline-offset:3px;border-radius:2px}
+.paa-lab{font-family:"Atkinson Hyperlegible Next","Segoe UI","Helvetica Neue",Arial,sans-serif;font-weight:600;font-size:17px}
+@media (max-width:560px){.paa-lab{display:none}}
+@media print{.paa-mast{display:none!important}}
+.paa-skip{position:absolute;left:-999px;top:0}.paa-skip:focus{left:12px;top:8px;background:#FFFFFF;color:#232A30;padding:6px 10px;z-index:100;outline:2px solid #0E6B66}
+.paa-foot{max-width:none;border-top:1px solid #DADFE3;color:#5A646C;font-size:13.5px;background:#E9ECEE;margin-top:32px}.paa-foot .in{max-width:var(--paa-max,1180px);margin:0 auto;padding:22px 24px 36px}.paa-foot p{margin:0 0 6px;max-width:90ch}.paa-foot a{color:inherit}@media print{.paa-foot{display:none!important}}
+body{font-size:16.5px;line-height:1.55;font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+h1,h2,h3{font-weight:600;letter-spacing:-.01em;line-height:1.2}
+.labhead{padding-top:34px}.labhead h1,.chd-shell .labhead h1{font-size:clamp(25px,3.4vw,35px)}
+.sub{color:var(--ink2);margin:8px 0 0;max-width:72ch}
+.tabs{margin:14px 0 24px;gap:2px}.tabs button,.chd-shell .tabs button{border-bottom-width:3px;padding:10px 14px;margin:0 0 -1px;font-weight:600;font-size:16.5px}
+.panel{border-radius:8px;padding:22px}.panel h2,.chd-intro h2,.placement-intro h2{font-size:23px}.panel h3{font-size:17px}
+.filmbox{border-radius:8px}.casebtn,.dev,.stem,.entry,.slot{border-radius:8px}.casebtn b,.dev header{font-size:17px;font-weight:600}
+.btn{border-radius:6px;min-height:40px;padding:9px 16px}.btn.gold{background:var(--nav);color:#fff}.btn.ghost{border-color:#C3CBD2}
+.opt,.vars button,.steps button,select,.libtools input,.fields input,.fields textarea{border-radius:6px}.vars button,.steps button,.chip{min-height:36px}
+.note{border-radius:0 6px 6px 0}.score{font-size:32px}
+.lib>*,.libtools input{min-width:0}.chd-intro .btn{margin:0 6px 8px 0}
+.film-missing{display:grid;gap:4px;place-content:center;text-align:center;min-height:240px;padding:24px;background:#E9ECEE;color:#232A30;border-radius:6px;font-size:15px}.film-missing b{font-size:17px}
+</style>
+</head>
+<body>
+<a class="paa-skip" href="#app">Skip to content</a>
+<header class="paa-mast"><div class="paa-mast-in"><a class="paa-home" href="https://kayleighatodd-88.github.io/pediatric-app-academy/" aria-label="Pediatric APP Academy home"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 42 L24 6 L40 42" fill="none" stroke="#F4F5F6" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M12.5 30 H19.5 L21.75 24 L25 36 L27.25 30 H35.5" fill="none" stroke="#F2C230" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg><span class="t"><small>The Pediatric</small><b>APP Academy</b></span></a><span class="paa-lab">Chest Radiograph and Lines Lab</span></div></header>
+<main id="app" tabindex="-1"></main>
+<footer class="paa-foot"><div class="in"><p>Texas Center for Pediatric and Congenital Heart Disease · APP education. Radiographs and simulated overlays are for education. Targets for tubes and lines vary by unit. Follow your institution's policy.</p><p>Part of the <a href="https://kayleighatodd-88.github.io/pediatric-app-academy/">Pediatric APP Academy</a>. Educational simulation only; patients are fictional.</p></div></footer>
+
+<script src="normal-cxr-review.js"></script>
+<script>
+/* ============ Film geometry ============ */
+const Y0=66, DY=24, CAR=150;
+const yv=n=>Y0+(n-1)*DY;
+const lvlName=y=>{const n=Math.round((y-Y0)/DY+1);return n<1?'above T1':n<=12?'T'+n:n<=17?'L'+(n-12):'below L5'};
+const mixHex=(a,b,t)=>{const p=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16));const A=p(a),B=p(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('')};
+const lungR=(d, sulcus=0, flat=0)=>`M188 78 C150 66 102 84 86 128 C74 180 72 ${250+d*.3} 78 ${296+d+sulcus} C100 ${280+d+flat*.45} 118 ${264+d+flat} 140 ${262+d+flat} C160 ${262+d+flat} 176 ${272+d+flat*.4} 190 ${290+d} Z`;
+const lungL=(d, sulcus=0, flat=0)=>`M212 78 C250 66 298 84 314 128 C326 180 328 ${250+d*.3} 322 ${300+d+sulcus} C300 ${290+d+flat*.45} 282 ${280+d+flat} 262 ${278+d+flat} C242 ${278+d+flat} 226 ${290+d+flat*.4} 210 ${304+d} Z`;
+const MARK_R=['M170 190L120 120','M168 192L98 152','M166 198L92 204','M166 202L108 240','M170 202L152 256','M172 186L150 104','M160 190L124 168'];
+const MARK_L=['M232 196L282 124','M234 198L304 156','M236 204L310 210','M236 208L292 244','M232 208L246 270','M230 190L252 106','M240 194L286 176'];
+
+/* ============ Devices ============ */
+const UAC_PATH='M206 456 C204 480 224 498 234 486 C242 474 222 446 214 420 L214 ';
+const DEV={
+ ett:{name:'Endotracheal tube',zone:{y:[98,126],label:'Target: about 1 to 2 cm above the carina (T2 to T3)'},v:{
+  ok:{label:'Acceptable: mid-trachea',good:1,tip:[198,112],d:'M198 -4 L198 112',find:'The tip sits about 1.5 cm above the carina, roughly T2 to T3.',act:'No change. Re-check after head or neck movement: flexion pushes the tube deeper and extension pulls it out.'},
+  high:{label:'Too high: near the clavicles or above',tip:[198,52],d:'M198 -4 L198 52',find:'The tip projects at about T1, above the clavicles and close to the vocal cords.',act:'Tell the provider. The tube usually needs to be advanced and the film repeated, because a high tube comes out easily.'},
+  deep:{label:'Too deep: in the right main bronchus',tip:[176,178],d:'M198 -4 L200 138 C197 156 186 168 176 178',find:'The tip is below the carina in the right main bronchus. The left lung is under-aerated and the right lung is over-inflated.',act:'Tell the provider now. The tube is usually withdrawn a measured distance and the film repeated. Watch the over-inflated right lung for pneumothorax.'}}},
+ uvc:{name:'Umbilical venous catheter',zone:{y:[238,270],label:'Target: IVC and right atrial junction, just above the diaphragm (T8 to T9)'},v:{
+  ok:{label:'Acceptable: at the IVC and right atrial junction',good:1,tip:[192,252],d:'M200 456 L198 400 C194 350 192 300 192 252',find:'The line runs up the midline through the liver and ends at the junction of the IVC and right atrium, just above the diaphragm.',act:'No change. Document the level.'},
+  deep:{label:'Too deep: inside the heart',tip:[183,208],d:'M200 456 L198 400 C194 350 190 290 190 250 C190 232 184 222 183 208',find:'The tip projects over the right atrium, well above the diaphragm.',act:'Tell the provider. The line is withdrawn to the IVC and right atrial junction and the film repeated. A tip inside the heart risks arrhythmia, perforation and tamponade.'},
+  low:{label:'Too shallow: low in the liver or portal system',tip:[188,344],d:'M200 456 L198 400 C194 380 190 360 188 344',find:'The tip projects over the liver, below the diaphragm, outside the IVC.',act:'Do not run hyperosmolar or vasoactive infusions through it. Tell the provider. Repositioning follows your unit rules on sterile technique.'}}},
+ uac:{name:'Umbilical arterial catheter',zone:{y:[174,270],label:'High target: T6 to T9. Low target: L3 to L4. Avoid the shaded zone.',danger:[270,390],low:[390,438]},v:{
+  high:{label:'High position: T6 to T9, acceptable',good:1,tip:[214,222],d:UAC_PATH+'222',find:'The catheter dips down into the iliac artery, turns up the aorta and ends at about T7, above the celiac origin.',act:'No change. The high position is usually preferred because it carries fewer vascular complications.'},
+  low:{label:'Low position: L3 to L4, acceptable',good:1,tip:[214,414],d:UAC_PATH+'414',find:'The tip sits below the origin of the inferior mesenteric artery, at about L3 to L4.',act:'No change if your unit accepts low placement. Watch the legs and the gut.'},
+  danger:{label:'Danger zone: T10 to L2',tip:[214,334],d:UAC_PATH+'334',find:'The tip lies at about T12 to L1, among the origins of the celiac, mesenteric and renal arteries.',act:'Tell the provider. The catheter is brought back to an accepted position. Umbilical catheters are withdrawn, not advanced, once placed. Check pulses, perfusion, urine and the abdomen.'}}},
+ cvc:{name:'Central venous catheter (right neck or upper chest)',zone:{y:[152,186],label:'Target: lower SVC at the cavoatrial junction (carina to about one vertebra below)'},v:{
+  ok:{label:'Acceptable: lower SVC',good:1,tip:[188,170],d:'M158 14 C166 50 180 84 188 118 L188 170',find:'The tip lies in the lower SVC at about the level of the carina or just below, at the cavoatrial junction.',act:'No change. Confirm the tip before using the line for infusions that need central access.'},
+  high:{label:'Too high: brachiocephalic vein or upper SVC',tip:[188,106],d:'M158 14 C166 50 180 84 188 106',find:'The tip sits high, near T2 to T3.',act:'Tell the provider. Some infusions are not safe from a high tip. Many units accept higher tips for short-term use; follow your policy.'},
+  deep:{label:'Too deep: in the right atrium',tip:[178,222],d:'M158 14 C166 50 180 84 188 118 L188 150 C188 180 180 200 178 222',find:'The tip projects over the right atrium, below the cavoatrial junction.',act:'Tell the provider. The line is usually withdrawn. A tip in the atrium risks arrhythmia and perforation. A line placed in the atrium on purpose by the surgeon is a different situation.'},
+  jug:{label:'Wrong direction: tip turned up the jugular vein',tip:[176,70],d:'M170 20 C174 60 184 90 186 108 C186 96 180 84 176 70',find:'The line passes down and then turns back up, ending in the neck.',act:'Tell the provider. The line is repositioned or replaced and the film repeated.'}}},
+ ngt:{name:'Nasogastric or orogastric tube',zone:{y:[300,342],x:[220,296],label:'Target: tip in the stomach, below the diaphragm and left of the midline'},v:{
+  ok:{label:'Acceptable: in the stomach',good:1,tip:[252,326],d:'M201 -4 L201 230 C203 262 222 284 244 300 C254 308 258 318 252 326',find:'The tube runs down the midline, crosses the diaphragm and curves left. The tip and side hole lie in the gastric bubble.',act:'No change. Your unit may or may not use a film to confirm position; many use gastric pH first.'},
+  short:{label:'Too short: tip still above the diaphragm',tip:[203,242],d:'M201 -4 L203 242',find:'The tube ends in the lower esophagus, above the diaphragm.',act:'Do not feed. Advance and re-check, or replace, per policy. Reflux and aspiration are the risk.'},
+  coil:{label:'Coiled in the upper esophagus',tip:[206,88],d:'M201 -4 L201 70 C172 84 176 112 202 110 C228 108 230 90 206 88',find:'The tube loops on itself high in the chest and does not reach the stomach.',act:'Do not feed. In a newborn that cannot pass a tube to the stomach, tell the provider: esophageal atresia is on the list.'},
+  bronch:{label:'In the right lung',tip:[140,262],d:'M201 -4 L201 140 C194 160 176 186 164 216 C154 238 146 252 140 262',find:'The tube leaves the midline at the carina and runs out into the right lung.',act:'Do not feed or flush. Remove it now and watch for pneumothorax or aspiration. Re-place it and confirm position before use.'}}},
+ ct:{name:'Chest tube (right pleural)',zone:{pleuraR:1,label:'Target: tip in the pleural space (apical and anterior for air), every side hole inside the ribs'},v:{
+  ok:{label:'Acceptable: in the pleural space',good:1,tip:[122,82],gap:[98,236],d:'M50 236 L86 236 C112 236 132 190 134 130 C134 108 128 92 122 82',find:'The tube enters through the lateral chest wall, curves up and ends near the apex. The gap in the radiopaque line (the last side hole) lies inside the ribs.',act:'No change. Check that the lung is expanding, the tubing is not kinked and the system is draining or bubbling as expected.'},
+  out:{label:'Partly out: last side hole outside the ribs',tip:[102,236],gap:[72,236],d:'M50 236 L102 236',find:'The tube has slipped out. The gap in the radiopaque line projects over the chest wall, so a side hole is outside the pleural space and air can leak into the skin.',act:'Tell the provider. Do not push it back in. Check for crepitus and a loose dressing.'},
+  subq:{label:'Not in the pleural space: along the chest wall',tip:[62,130],gap:[52,226],d:'M50 236 C54 206 58 170 62 130',find:'The tube runs up in the soft tissue of the chest wall. The lung is still collapsed.',act:'Tell the provider. The tube is not draining the chest and usually needs to be replaced.'}}}
+};
+const POSTOP=[
+ {k:'sternal',name:'Sternal wires',text:'A line of small bright loops down the midline over the sternum. Count them and check that none is broken, shifted or separated.'},
+ {k:'pace',name:'Epicardial pacing wires',text:'Fine wires that leave the heart surface and exit below the sternum. They are thin, often in pairs, and may connect to an external generator.'},
+ {k:'mtube',name:'Mediastinal drain',text:'A tube that lies in front of or beside the heart and exits low. It drains blood after surgery. Rising output and a widening mediastinum belong together.'}
+];
+
+/* ============ Film renderer ============ */
+function derive(o){
+  const d={...o}; const devs=o.devices||[];
+  if(devs.some(x=>x.t==='ett'&&x.v==='deep')&&!d.noDerive){d.colL=true}
+  return d;
+}
+function devSvg(x,hl){
+  const D=DEV[x.t].v[x.v]; let s='';
+  if(hl)s+=`<path d="${D.d}" fill="none" stroke="#E8C34E" stroke-opacity=".5" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const w=x.t==='ett'?4.6:x.t==='ct'?4.2:3;
+  s+=`<path d="${D.d}" fill="none" stroke="#0A0C0F" stroke-opacity=".55" stroke-width="${w+2.4}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  s+=`<path d="${D.d}" fill="none" stroke="#EEF3F5" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" opacity=".92"/>`;
+  if(x.t==='ett')s+=`<path d="${D.d}" fill="none" stroke="#0A0C0F" stroke-width="1" opacity=".5"/>`;
+  if(D.gap)s+=`<circle cx="${D.gap[0]}" cy="${D.gap[1]}" r="2.6" fill="#0A0C0F"/>`;
+  return s;
+}
+function film(o){
+  o=derive(o||{});
+  const dy=o.dy||0, ggo=o.ggo||0, hs=o.hs||1;
+  const ptx=o.ptx, eff=o.eff, cons=o.cons;
+  const upright=o.position==='upright';
+  const rightBase=dy+(ptx?.tension&&ptx.side==='R'?22:0)+(o.colL?10:0);
+  const leftBase=dy+(ptx?.tension&&ptx.side==='L'?22:0)-(o.colL?18:0);
+  const rightFlat=dy>20||ptx?.tension&&ptx.side==='R'?13:0;
+  const rightLung=lungR(rightBase,!upright&&ptx?.side==='R'?26*ptx.size:0,rightFlat);
+  const leftFlat=dy>20||ptx?.tension&&ptx.side==='L'?11:0;
+  const leftLung=lungL(leftBase,!upright&&ptx?.side==='L'?26*ptx.size:0,leftFlat);
+
+  const lungFill=mixHex('#0B0F12','#56606A',ggo);
+  const tens=ptx&&ptx.tension;
+  const sh=(tens?(ptx.side==='R'?20:-20):0)+(o.colL?10:0);
+  let s=`<svg class="film${o.pick?' pick':''}" id="${o.id||'film'}" viewBox="0 0 400 520" role="img" aria-label="${o.label||'Schematic chest radiograph'}" xmlns="http://www.w3.org/2000/svg"><defs>
+   <clipPath id="cR"><path d="${rightLung}"/></clipPath><clipPath id="cL"><path d="${leftLung}"/></clipPath>
+   <radialGradient id="lungRShade" cx="72%" cy="49%" r="62%"><stop stop-color="${mixHex(lungFill,'#77818A',.24)}"/><stop offset="1" stop-color="${lungFill}"/></radialGradient>
+   <radialGradient id="lungLShade" cx="29%" cy="49%" r="62%"><stop stop-color="${mixHex(lungFill,'#77818A',.24)}"/><stop offset="1" stop-color="${lungFill}"/></radialGradient>
+   <radialGradient id="softTissue"><stop stop-color="#535B62"/><stop offset="1" stop-color="#242B31"/></radialGradient>
+   <radialGradient id="osseousDensity" cx="50%" cy="43%" r="63%"><stop stop-color="#B0B7BE"/><stop offset="1" stop-color="#6D777E"/></radialGradient>
+   <linearGradient id="supineFluid" x1="0%" x2="0%" y1="0%" y2="100%"><stop stop-color="#858B91" stop-opacity=".05"/><stop offset="1" stop-color="#858B91" stop-opacity="${eff?Math.min(.8,.27+eff.size*.65):0}"/></linearGradient>
+   <linearGradient id="diaphragmSoftTissue" x1="0%" x2="0%" y1="0%" y2="100%"><stop stop-color="#60686F"/><stop offset="1" stop-color="#414950"/></linearGradient>
+   <filter id="softOpacity"><feGaussianBlur stdDeviation="3"/></filter>
+   <filter id="granularLung" x="0%" y="0%" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".54" numOctaves="2" seed="8"/><feColorMatrix type="saturate" values="0"/></filter></defs>
+   <rect width="400" height="520" fill="#0A0C0F"/>
+   <path d="M178 0 L178 52 C150 60 90 72 40 100 L48 130 C58 200 60 300 66 380 L62 520 L338 520 L334 380 C340 300 342 200 352 130 L360 100 C310 72 250 60 222 52 L222 0 Z" fill="url(#softTissue)"/>`;
+  // lungs
+  const side=(sd,path,marks,hx,hy)=>{
+    const col=ptx&&ptx.side===sd, colL=o.colL&&sd==='L';
+    let g=`<path d="${path}" fill="${col?'#06080A':lungFill}"/>`;
+    const sc=col?1-.78*ptx.size:1;
+    let inner=`<path d="${path}" fill="${colL?'#575F66':`url(#lung${sd}Shade)`}"/>`;
+    if(!colL)inner+=marks.map(m=>`<path d="${m}" stroke="${mixHex('#46505A','#75808A',ggo)}" stroke-width="1.5" stroke-linecap="round" fill="none" opacity=".66"/>`).join('');
+    if(col&&upright){
+      g+=`<g clip-path="url(#c${sd})"><g transform="translate(${hx} ${hy}) scale(${sc}) translate(${-hx} ${-hy})">${inner}<path d="${path}" fill="none" stroke="#A9B2B9" stroke-width="${1.1/sc}"/></g></g>`;
+    } else if(col){
+      const center=sd==='R'?147:253;
+      g+=`<g clip-path="url(#c${sd})">${inner}<ellipse cx="${center}" cy="${227+dy}" rx="105" ry="64" transform="rotate(${sd==='R'?-32:32} ${center} ${227+dy})" fill="#050709" opacity="${.39+ptx.size*.35}" filter="url(#softOpacity)"/></g>`;
+    } else g+=inner;
+    return g;
+  };
+  s+=side('R',rightLung,MARK_R,172,196)+side('L',leftLung,MARK_L,232,204);
+  if(ggo>.25){
+    const airways={
+      R:'M174 176 Q157 187 146 210 L136 230 M158 192 Q145 176 128 163 L119 151 M147 208 L121 213 L110 221 M138 227 L120 236',
+      L:'M227 176 Q245 187 255 213 L264 234 M244 191 L263 175 L276 157 M255 212 L280 215 L291 224 M264 232 L279 243'
+    };
+    for(const sd of ['R','L']){
+      if(sd==='L'&&o.colL)continue;
+      if(ptx?.side===sd)continue;
+      s+=`<g clip-path="url(#c${sd})"><rect x="70" y="75" width="260" height="280" filter="url(#granularLung)" opacity="${ggo*.26}"/><path d="${airways[sd]}" fill="none" stroke="#151A1F" stroke-width="${1.6+ggo*2}" opacity="${ggo*.92}" stroke-linecap="round"/></g>`;
+    }
+  }
+  if(o.airwayThickening){
+    s+=`<path d="M169 186 Q145 205 127 236 M175 183 Q144 174 130 151 M231 188 Q258 205 273 242 M225 185 Q256 174 274 152" fill="none" stroke="#66717A" stroke-width="6" opacity=".42" stroke-linecap="round"/><path d="M169 186 Q145 205 127 236 M175 183 Q144 174 130 151 M231 188 Q258 205 273 242 M225 185 Q256 174 274 152" fill="none" stroke="#111619" stroke-width="2.4" opacity=".8" stroke-linecap="round"/>`;
+  }
+  if(eff){
+    const right=eff.side==='R', clip=right?'cR':'cL';
+    const x0=right?70:330, x1=right?195:205, direction=right?1:-1;
+    const base=right?rightBase:leftBase;
+    if(upright){
+      const top=306+base-eff.size*116;
+      s+=`<g clip-path="url(#${clip})"><path d="M${x0} ${top-23} Q${x0+direction*38} ${top+13} ${x1} ${top+9} V${360+base} H${x0} Z" fill="#777E84" opacity=".85"/></g>`;
+    } else {
+      s+=`<rect x="70" y="78" width="260" height="${252+base}" clip-path="url(#${clip})" fill="url(#supineFluid)"/>`;
+    }
+  }
+  if(cons){const c=cons.lobe;let cl,shape;
+    if(c==='RLL'){cl='cR';shape=`<path d="M80 ${287+dy} C83 ${259+dy} 101 ${251+dy} 119 ${245+dy} C146 ${238+dy} 149 ${223+dy} 180 ${226+dy} L194 ${334+dy} H78 Z" fill="#777E85" opacity=".86" filter="url(#softOpacity)"/><path d="M153 ${247+dy} Q144 ${253+dy} 132 ${272+leftBase+leftFlat} L121 ${286+dy} M139 ${264+dy} L116 ${267+dy} M146 ${257+dy} L133 ${251+dy}" stroke="#0E1317" stroke-width="2.6" opacity=".8"/>`}
+    else if(c==='RUL'){cl='cR';shape=`<path d="M70 60 L196 60 L196 ${166} C150 176 100 170 70 164 Z" fill="#6A737B" opacity=".88"/><path d="M120 100 L150 140 M104 120 L130 150" stroke="#0E1317" stroke-width="2.4" opacity=".8"/>`}
+    else if(c==='LLL'){cl='cL';shape=`<path d="M210 ${236+dy} L330 ${236+dy} L330 ${340+dy} L210 ${340+dy} Z" fill="#6A737B" opacity=".88"/><path d="M240 ${262+dy} L276 ${244+dy} M244 ${278+dy} L292 ${268+dy}" stroke="#0E1317" stroke-width="2.6" opacity=".8"/>`}
+    s+=`<g clip-path="url(#${cl})">${shape}</g>`}
+  // mediastinum
+  const med=`<path d="M178 92 L224 92 L230 200 L172 200 Z" fill="#2E363D"/>`;
+  const heart=`<g transform="translate(200 230) scale(${hs}) translate(-200 -230)"><path d="M168 200 C165 170 190 160 215 165 L230 165 C275 170 298 215 288 255 C280 285 240 292 210 285 C180 280 168 250 168 200 Z" fill="#515A63"/></g>`;
+  const thy=o.thymus?`<path d="M198 98 L172 96 C144 100 130 132 134 168 L198 182 Z" fill="#454D55" opacity=".9"/><path d="M204 98 L226 98 C236 120 238 150 230 172 L204 180 Z" fill="#454D55" opacity=".9"/>`:'';
+  s+=`<g transform="translate(${sh} 0)">${med}${thy}${heart}</g>`;
+  // Distal airway follows mediastinal displacement.
+  const carinaX=200+sh*.55;
+  s+=`<path d="M200 -2 V105 Q200 129 ${carinaX} 150" fill="none" stroke="#0B1014" stroke-width="10"/><path d="M${carinaX} 150 Q${carinaX-15} 168 166 198" fill="none" stroke="#0B1014" stroke-width="7" stroke-linecap="round"/><path d="M${carinaX} 150 Q${carinaX+22} 164 256 194" fill="none" stroke="#0B1014" stroke-width="6" stroke-linecap="round"/>`;
+  // abdomen
+  s+=`<g transform="translate(0 ${rightBase})"><path d="M80 300 C100 ${282+rightFlat*.45} 118 ${266+rightFlat} 140 ${264+rightFlat} C162 ${264+rightFlat} 180 ${274+rightFlat*.4} 196 292 L204 346 C190 384 130 392 90 374 Z" fill="url(#diaphragmSoftTissue)"/></g><g transform="translate(0 ${leftBase})">
+    <ellipse cx="262" cy="320" rx="25" ry="21" fill="#0F1316"/><ellipse cx="250" cy="372" rx="14" ry="9" fill="#0F1316" opacity=".75"/><ellipse cx="292" cy="392" rx="12" ry="8" fill="#0F1316" opacity=".7"/><ellipse cx="150" cy="420" rx="16" ry="9" fill="#0F1316" opacity=".6"/><ellipse cx="236" cy="430" rx="18" ry="9" fill="#0F1316" opacity=".6"/></g>`;
+  if(cons?.lobe==='RLL'){
+    // The lower lobe opacity meets the right dome. The visible dome fades where their densities overlap.
+    s+=`<path d="M102 ${274+rightBase} Q131 ${248+rightBase} 162 ${260+rightBase} Q179 ${265+rightBase} 184 ${281+rightBase} Q165 ${290+rightBase} 138 ${284+rightBase} L109 ${288+rightBase} Z" fill="#70777D" opacity=".82" filter="url(#softOpacity)"/>`;
+  }
+  // bones
+  for(let i=1;i<=17;i++)s+=`<rect x="193" y="${yv(i)-9}" width="14" height="18" rx="4" fill="url(#osseousDensity)" opacity=".29"/>`;
+  for(let k=1;k<=11;k++){const y=yv(1)+10+(k-1)*DY;s+=`<path d="M194 ${y} C150 ${y-14} 100 ${y-4} 78 ${y+30}" fill="none" stroke="#AEB7BE" stroke-width="5" opacity=".2" stroke-linecap="round"/><path d="M206 ${y} C250 ${y-14} 300 ${y-4} 322 ${y+30}" fill="none" stroke="#AEB7BE" stroke-width="5" opacity=".2" stroke-linecap="round"/>`}
+  for(let k=1;k<=7;k++){
+    const y=105+k*DY;
+    s+=`<path d="M${80-k*.5} ${y} Q110 ${y+25} ${153+k*2} ${y+37} M${320+k*.5} ${y} Q290 ${y+25} ${247-k*2} ${y+37}" fill="none" stroke="#ADB7BF" stroke-width="3.1" opacity=".105" stroke-linecap="round"/>`;
+  }
+  s+=`<path d="M192 96 C150 82 100 84 50 94" fill="none" stroke="#C3CBD1" stroke-width="5" opacity=".42" stroke-linecap="round"/><path d="M208 96 C250 82 300 84 350 94" fill="none" stroke="#C3CBD1" stroke-width="5" opacity=".42" stroke-linecap="round"/>`;
+  // overlays under devices
+  const hlSet=o.hl;
+  const G='fill="rgba(232,195,78,.2)" stroke="#E8C34E" stroke-width="2"';
+  if(hlSet==='A')s+=`<rect x="184" y="-4" width="32" height="212" rx="12" ${G}/><path d="M200 150 L166 198 M200 150 L256 194" stroke="#E8C34E" stroke-width="12" stroke-opacity=".4" stroke-linecap="round"/>`;
+  if(hlSet==='B')s+=`<rect x="40" y="82" width="320" height="262" rx="46" fill="none" stroke="#E8C34E" stroke-width="2.5" stroke-dasharray="6 5"/><path d="M50 94 C100 84 150 82 192 96 M350 94 C300 84 250 82 208 96" stroke="#E8C34E" stroke-width="9" stroke-opacity=".45" fill="none" stroke-linecap="round"/>`;
+  if(hlSet==='C')s+=`<g transform="translate(200 230) scale(${hs}) translate(-200 -230)"><path d="M168 200 C165 170 190 160 215 165 L230 165 C275 170 298 215 288 255 C280 285 240 292 210 285 C180 280 168 250 168 200 Z" ${G}/></g>`;
+  if(hlSet==='D')s+=`<path d="M78 ${296+dy} C100 ${280+dy} 118 ${264+dy} 140 ${262+dy} C160 ${262+dy} 176 ${272+leftBase+leftFlat} 192 ${292+dy} M208 ${306+dy} C226 ${290+dy} 242 ${278+dy} 262 ${278+dy} C282 ${280+dy} 300 ${290+dy} 322 ${300+dy}" fill="none" stroke="#E8C34E" stroke-width="7" stroke-opacity=".7" stroke-linecap="round"/><circle cx="78" cy="${296+dy}" r="9" ${G}/><circle cx="322" cy="${300+dy}" r="9" ${G}/>`;
+  if(hlSet==='E')s+=`<path d="${lungR(dy)}" ${G}/><path d="${lungL(dy)}" ${G}/><circle cx="172" cy="196" r="12" fill="none" stroke="#E8C34E" stroke-width="2.5"/><circle cx="232" cy="204" r="12" fill="none" stroke="#E8C34E" stroke-width="2.5"/>`;
+  // zones
+  (o.zones||[]).forEach(z=>{
+    const col=z.danger?'rgba(229,80,66,.22)':'rgba(70,200,130,.2)',st=z.danger?'#E55042':'#46C882';
+    if(z.pleura)s+=`<path d="${lungR(dy)}" fill="rgba(70,200,130,.14)" stroke="#46C882" stroke-width="2" stroke-dasharray="6 4"/>`;
+    else{const x0=z.x?z.x[0]:6,x1=z.x?z.x[1]:394;s+=`<rect x="${x0}" y="${z.y[0]}" width="${x1-x0}" height="${z.y[1]-z.y[0]}" fill="${col}" stroke="${st}" stroke-dasharray="6 4"/>`}
+  });
+  // devices
+  (o.devices||[]).forEach((x,i)=>{s+=devSvg(x,o.cur===i)});
+  (o.postop||[]).forEach(k=>{
+    if(k==='sternal')for(let y=110;y<=206;y+=24)s+=`<path d="M190 ${y} C196 ${y-6} 204 ${y-6} 210 ${y} C204 ${y+5} 196 ${y+5} 190 ${y}Z" fill="none" stroke="#F2F6F8" stroke-width="2.2"/>`;
+    if(k==='pace')s+=`<path d="M214 204 C234 240 228 292 206 336" fill="none" stroke="#F2F6F8" stroke-width="1.6"/><path d="M224 208 C244 246 238 296 212 342" fill="none" stroke="#F2F6F8" stroke-width="1.6"/>`;
+    if(k==='mtube')s+=`<path d="M184 340 C196 300 196 250 206 190" fill="none" stroke="#0A0C0F" stroke-opacity=".5" stroke-width="6" stroke-linecap="round"/><path d="M184 340 C196 300 196 250 206 190" fill="none" stroke="#EEF3F5" stroke-width="3.4" stroke-linecap="round"/>`;
+  });
+  // levels / landmarks
+  if(o.levels){for(let i=1;i<=17;i++){const y=yv(i);s+=`<line x1="30" x2="370" y1="${y}" y2="${y}" stroke="#E8C34E" stroke-opacity=".16" stroke-dasharray="3 5"/><text x="392" y="${y+3}" text-anchor="end" font-size="10" fill="#E8C34E" opacity=".85" font-family="ui-monospace,monospace">${i<=12?'T'+i:'L'+(i-12)}</text>`}}
+  if(o.ribs){for(let k=1;k<=11;k++){const y=yv(1)+10+(k-1)*DY;s+=`<text x="${186-(k>9?4:0)}" y="${y+3}" text-anchor="end" font-size="10" fill="#7DD3FC" font-family="ui-monospace,monospace">${k}</text>`}}
+  if(o.land){s+=`<circle cx="${carinaX}" cy="150" r="4" fill="none" stroke="#E8C34E" stroke-width="2"/><text x="${carinaX+14}" y="144" font-size="11" fill="#E8C34E" font-family="Atkinson Hyperlegible Next,Arial,sans-serif">Carina</text>
+    <text x="96" y="${254+rightBase+rightFlat}" font-size="11" fill="#E8C34E" font-family="Atkinson Hyperlegible Next,Arial,sans-serif">R diaphragm</text><text x="236" y="${272+leftBase+leftFlat}" font-size="11" fill="#E8C34E" font-family="Atkinson Hyperlegible Next,Arial,sans-serif">L diaphragm</text>
+    <text x="230" y="${340+leftBase}" font-size="11" fill="#E8C34E" font-family="Atkinson Hyperlegible Next,Arial,sans-serif">Gastric bubble</text><text x="94" y="${342+rightBase}" font-size="11" fill="#E8C34E" font-family="Atkinson Hyperlegible Next,Arial,sans-serif">Liver</text>`}
+  (o.zones||[]).forEach(z=>{if(z.label&&!z.pleura&&z.y)s+=`<text x="${z.x?z.x[0]+4:10}" y="${z.y[0]-4}" font-size="10.5" fill="${z.danger?'#FF8A7D':'#7EE2AE'}" font-family="Atkinson Hyperlegible Next,Arial,sans-serif">${z.label}</text>`});
+  // marks
+  (o.marks||[]).forEach(m=>{
+    if(m.k==='you')s+=`<circle cx="${m.x}" cy="${m.y}" r="7" fill="none" stroke="#5CC0FF" stroke-width="2.5"/><path d="M${m.x-4} ${m.y} H${m.x+4} M${m.x} ${m.y-4} V${m.y+4}" stroke="#5CC0FF" stroke-width="2"/>`;
+    if(m.k==='truth')s+=`<circle cx="${m.x}" cy="${m.y}" r="11" fill="none" stroke="#6EE7A8" stroke-width="2.5"/><circle cx="${m.x}" cy="${m.y}" r="3" fill="#6EE7A8"/>`;
+  });
+  s+=`<text x="22" y="40" font-size="24" font-weight="700" fill="#F2F6F8" font-family="Atkinson Hyperlegible Next,Arial,sans-serif">R</text><text x="14" y="512" font-size="11" fill="#7C8791" font-family="Atkinson Hyperlegible Next,Arial,sans-serif">${o.caption||(upright?'AP, upright (schematic)':'AP, supine (schematic)')}</text></svg>`;
+  return s;
+}
+
+/* ============ Teach content ============ */
+const TEACH=[
+ {id:'abcde',title:'Read every film in the same order',kind:'abcde',
+  intro:'<p>A fixed order stops you jumping to the first thing that catches your eye. Use ABCDE, then check the lines and tubes.</p><p>Before you start: right patient, adequate film, and the right type of film for the question.</p>',
+  abc:{A:['Airway','Is the trachea midline and open? Is anything collapsed or plugged? The trachea can buckle slightly on expiration, which is normal in children.'],
+       B:['Bones','Trace the clavicles and every rib. Count the visible ribs. Look for fractures and for rib notching. Lateral and posterior rib fractures in an infant are concerning for abuse.'],
+       C:['Cardiac','Size, position and outline. You should see both heart borders. A lost border points to an adjacent opacity (right middle lobe on the right, lingula on the left). Check situs: stomach bubble left, liver right.'],
+       D:['Diaphragm','Symmetric? The right is normally slightly higher. Are the costophrenic angles sharp? Is there free air under the diaphragm?'],
+       E:['Everything else','Lung fields (symmetric and dark), hila and great vessels, soft tissue, and every piece of equipment: tip, course, and where it should end.']}},
+ {id:'quality',title:'Is the film good enough to read?',kind:'quality',
+  intro:'<p>Count posterior ribs above the right hemidiaphragm. Roughly eight to nine means a good breath in a neonate or infant. Fewer means the lungs look whiter and the heart looks bigger than it is. More can suggest hyperinflation when the diaphragms are also flattened.</p><p>Check rotation as well: the clavicle heads should sit symmetric about the spine.</p>',
+  tips:['AP portable films magnify the heart. In newborns the heart can be a little over half the chest width and still be normal.','A film taken on expiration is the commonest reason for a falsely big heart in a small child.','Low lung volume can mimic airspace opacity and exaggerate heart size. Review prior imaging and the clinical context when judging whether an additional view would help.']},
+ {id:'levels',title:'Landmarks and vertebral levels',kind:'levels',
+  intro:'<p>Every line and tube is judged against the same few landmarks. Learn to find them in seconds.</p><ul><li><b>Carina:</b> where the trachea splits, around T4 to T5.</li><li><b>Vertebral levels:</b> count down from T1 or up from the sacrum. On an infant film each vertebral body with its disc is about one level.</li><li><b>Cavoatrial junction:</b> where the SVC meets the right atrium, about one to two vertebral bodies below the carina.</li><li><b>Diaphragm:</b> the right dome sits near T9 to T10 on a good inspiration.</li></ul>',
+  tips:['Turn the level overlay on and off. Make yourself estimate the level before you look.']},
+ {id:'ett',title:'Endotracheal tube',kind:'dev',dev:'ett',
+  intro:'<p>Aim for mid-trachea. In a neonate or infant that is about 1 to 2 cm above the carina, roughly T2 to T3, or midway between the clavicular heads and the carina.</p>',
+  tips:['The head position changes the tip. Flexion moves the tube toward the carina; extension pulls it out. Always note head position.','Deep tubes usually go right (straighter bronchus). Look for a collapsed left lung and an over-expanded right lung.','A frontal film cannot prove a tube is in the trachea rather than the esophagus. Use clinical signs and end-tidal CO2, and look for a gas-filled stomach.'],
+  pit:'Unit targets differ. Some use 1 cm above the carina in neonates, and some larger-child references use 2 cm. Confirm yours.'},
+ {id:'uvc',title:'Umbilical venous catheter',kind:'dev',dev:'uvc',
+  intro:'<p>Trace the UVC from the umbilicus through the liver and ductus venosus to the IVC. The tip should lie at the IVC–right atrial junction. The diaphragm and vertebral levels are projection landmarks.</p>',
+  tips:['Too deep puts the tip in the heart: arrhythmia, perforation, tamponade. It can also cross a patent foramen ovale into the left atrium.','Too shallow leaves the tip in the liver or portal vein. Hyperosmolar infusions there can injure the liver.','On a lateral film the UVC lies anterior and the UAC lies posterior.'],
+  pit:'Assess the entire catheter course and use local policy for confirmation. Ultrasound can help localize the tip when available.'},
+ {id:'uac',title:'Umbilical arterial catheter',kind:'dev',dev:'uac',
+  intro:'<p>The UAC first runs down into the internal iliac artery, makes a turn, then runs up the aorta. Two tip zones are accepted: high (T6 to T9) and low (L3 to L4). The middle of the abdomen is the danger zone.</p>',
+  tips:['The celiac, mesenteric and renal arteries arise between T12 and L2. A tip there risks gut and kidney injury.','The high position is generally preferred because it has fewer vascular complications.','Standard teaching: a umbilical catheter can be withdrawn but is not advanced after placement. Check your policy.'],
+  pit:'The acceptable range varies by unit. This lab uses T6 to T9 for a high UAC tip and L3 to L4 for a low tip.'},
+ {id:'cvc',title:'Central venous catheter and PICC (upper body)',kind:'dev',dev:'cvc',
+  intro:'<p>For a line placed from the neck, chest or arm the target is the lower SVC at the cavoatrial junction.</p>',
+  tips:['A right-sided line should run down along the right of the mediastinum. If it crosses the midline, ask why.','Check for pneumothorax after every subclavian or jugular placement.','A tip in the right atrium is a problem for a routine line and a purpose for some surgical lines. Know which you are looking at.'],
+  pit:'Some neonatal units accept a tip higher in the SVC. Femoral and other lower-body lines are judged against the IVC and are not shown here.'},
+ {id:'ngt',title:'Nasogastric or orogastric tube',kind:'dev',dev:'ngt',
+  intro:'<p>Trace the tube along the expected esophageal course, past the carina, across the diaphragm near the midline and into the stomach. Confirm that the last side hole lies beyond the gastroesophageal junction before the tube is used.</p>',
+  tips:['A tube that peels off to the right at the carina is in the bronchus. Do not feed.','A tube coiled high in a newborn that cannot reach the stomach raises esophageal atresia.','A tube in the left chest in a newborn can mean a diaphragmatic hernia.'],
+  pit:'Many units confirm position by gastric pH first and use a film only if that fails.'},
+ {id:'ct',title:'Chest tube',kind:'dev',dev:'ct',
+  intro:'<p>For air the tip goes apical and anterior. For fluid it goes posterior and basal. Every side hole must sit inside the ribs: find the gap in the radiopaque line.</p>',
+  tips:['A tube can lie in the soft tissue of the chest wall and look fine on a quick look. If the lung is still down, check the course.','Tell the film from the chest: check for kinks, and for a leak outside the unit.','A pneumothorax that does not resolve means looking at the tube, the connections and the lung leak together.'],
+  pit:'In neonates the tube is often placed in the midaxillary line through the fourth to sixth intercostal space.'},
+ {id:'postop',title:'Cardiac surgery hardware',kind:'postop',
+  intro:'<p>After cardiac surgery you will see more than lines and tubes. Name each piece, then decide whether it is where it should be.</p>',
+  tips:['Compare with the post-op baseline film every time. A new change matters more than an old one.','Rising chest-tube output with a widening mediastinum on serial films is bleeding until proven otherwise.','This step is a first draft. It needs review by your CICU team before learners use it.']},
+ {id:'path',title:'Chest findings you will meet',kind:'path',
+  intro:'<p>Choose a finding and review its appearance on a teaching film or a published radiograph.</p>'},
+ {id:'opacity',title:'Pneumonia vs. pulmonary edema',kind:'opacity',
+  intro:'<p>Compare two pediatric AP chest radiographs. Describe the opacities before using the heart, pleura and clinical context to rank the differential.</p>',
+  tips:['Symmetry occurs in both infection and edema. Compare diffuse involvement with a central perihilar predominance.',
+    'AP projection and low lung volume can exaggerate heart size. Compare with a prior film of similar technique when available. Vascular congestion and pleural fluid can support hydrostatic edema.',
+    'Edema can occur with a normal-sized heart. Pediatric chest radiographs alone cannot reliably determine the organism or distinguish viral from bacterial pneumonia.']}
+];
+const PATH={
+ ptx:{label:'Pneumothorax (supine)',o:{ptx:{side:'R',size:.57},thymus:1},signs:['Compare lucency between the two hemithoraces and look for an unusually sharp cardiomediastinal border.','Inspect both costophrenic angles for asymmetric deepening and lucency (deep sulcus sign).','On upright films, look for a thin visceral pleural line with absent lung markings beyond it.']},
+ uprightPtx:{label:'Pneumothorax (upright)',o:{ptx:{side:'R',size:.46},thymus:1,position:'upright'},signs:['Trace the thin visceral pleural line on the right.','The lung markings stop at the pleural edge. Compare with the supine example.']},
+ tens:{label:'Tension pneumothorax',o:{ptx:{side:'R',size:.8,tension:true},thymus:1},signs:['The mediastinum shifts away from the affected hemithorax. The ipsilateral hemidiaphragm may be depressed.','The patient is deteriorating: falling saturations and blood pressure. Treat first; do not wait for more imaging.','In a patient with a drain, check for ineffective drainage or an ongoing air leak.']},
+ eff:{label:'Pleural effusion (upright)',o:{eff:{side:'R',size:.55},thymus:1,position:'upright'},signs:['Blunted costophrenic angle with a rim that climbs the lateral wall (meniscus).','On a supine film, posterior layering can produce diffuse haziness.','A lateral decubitus film shows if it layers out (free) or not.']},
+ supineEff:{label:'Pleural effusion (supine)',o:{eff:{side:'R',size:.62},thymus:1},signs:['Fluid layers posteriorly and may increase opacity across the affected hemithorax.','Look for asymmetry and compare with the upright example. Supine radiography may miss a small effusion.']},
+ rll:{label:'Right lower lobe pneumonia',o:{cons:{lobe:'RLL'},thymus:1},signs:['A basal airspace opacity may contain air bronchograms, which appear as dark branching airways.','Loss of the right hemidiaphragm with a visible right heart border favors a right lower lobe opacity.','Look at the lateral film if you can: a one-view film can hide a lobar process.']},
+ rds:{label:'Respiratory distress syndrome (preterm)',o:{ggo:.7,dy:-30},signs:['Low lung volumes with diffuse fine granular (ground glass) opacity.','Air bronchograms stand out against the white lung.','The infant is premature and recently born; surfactant and ventilation change the picture quickly.']},
+ hyper:{label:'Hyperinflation with airway thickening',o:{dy:34,hs:.92,thymus:1,airwayThickening:true},signs:['Look for expanded lungs and flattened diaphragms. Rib counts vary with age and technique.','Central airway thickening and small areas of atelectasis may accompany hyperinflation.','This pattern is nonspecific. Use age, symptoms and exam findings to interpret it.']}
+};
+
+/* ============ Cases ============ */
+const OPACITY_CASES=[
+ {id:'c10',title:'Progressive respiratory distress',sub:'Lung pattern',age:'Infant',
+  stem:'An infant with severe combined immunodeficiency develops progressive tachypnea and hypoxemia. Describe the texture and distribution of the lung opacities before choosing an interpretation.',
+  devs:[],
+  opacity:{
+    label:'Diffuse interstitial pattern',
+    image:'Imaging Lab References/pediatric-imaging/2021/02/pneumoniapneumocystis06jakseverecombinedimmunedeficiencysyndromecxr.jpg',
+    page:'https://pediatricimaging.org/2021/02/09/infant-with-severe-combined-immune-deficiency-and-respiratory-distress/',
+    regions:'M166 93Q124 79 91 108Q53 159 53 221Q35 275 42 321Q81 343 129 308Q172 276 179 213Q189 159 166 93Z M304 87Q350 72 382 112Q413 153 421 215Q442 280 429 328Q406 345 380 325Q374 265 344 230Q318 196 304 150Z',
+    heart:'M160 302V312H375V302',
+    cue:'Gold outlines show the spread of fine reticular opacities across both lungs. The blue bracket shows the overall cardiac silhouette.'
+  },
+  q:{t:'Which interpretation best integrates the film and history?',
+    o:['Cardiogenic edema is favored because the changes are bilateral','Diffuse infection is favored in this immunocompromised infant','Focal lobar pneumonia is favored because one lobe is densely consolidated','Pleural effusions explain the bilateral opacities'],a:1,
+    why:'Fine reticular opacities extend through both lungs, with no dominant central airspace pattern or obvious cardiac enlargement. The immune history raises concern for opportunistic infection. The published case was Pneumocystis jirovecii pneumonia. Organism identification requires clinical and microbiologic evidence.'}},
+ {id:'c11',title:'Respiratory distress after tachyarrhythmia',sub:'Lung pattern',age:'School-age child',
+  stem:'A school-age child develops acute respiratory compromise following sustained supraventricular tachycardia. Review the distribution of the opacities and the cardiac silhouette on this AP film.',
+  devs:[],
+  opacity:{
+    label:'Central airspace pattern',
+    image:'Imaging Lab References/pediatric-imaging/2024/11/supraventriculartachycardia01mdcardiacarrestduetosvtbatwingpulmonaryedemacxr10yo.jpg',
+    page:'https://pediatricimaging.org/2025/01/12/school-ager-with-supraventricular-tachycardia-resulting-in-cardiac-arrest/',
+    regions:'M178 145Q144 131 120 153Q102 182 109 225Q118 253 144 248Q170 235 181 209Q194 173 178 145Z M292 132Q327 117 359 151Q385 180 384 221Q380 250 359 246Q336 216 312 192Q290 167 292 132Z',
+    heart:'M186 273V283H372V273',
+    cue:'Gold outlines show the concentration of airspace opacity around both hila. The blue bracket shows the overall cardiac silhouette.'
+  },
+  q:{t:'Which interpretation best integrates the film and history?',
+    o:['A focal lobar pneumonia explains the central opacities','Bilateral opacities establish a viral cause','The AP projection alone accounts for the lung opacities','Cardiogenic pulmonary edema is favored'],a:3,
+    why:'The bilateral perihilar airspace opacities have a bat-wing distribution. With mild enlargement of the cardiac silhouette and the acute cardiac history, this favors cardiogenic edema. AP projection can magnify the heart, and central opacities also occur in other conditions.'}}
+];
+
+const CASES=[
+ {id:'c1',title:'Day 1 preterm on the ventilator',sub:'ETT, UVC, UAC, NG tube',age:'Preterm neonate',
+  stem:'A 28-week infant was intubated at birth and has just had lines placed. Saturations are 88% and the nurse says air entry is worse on the left. Review the film.',
+  film:{},devs:[{t:'ett',v:'deep'},{t:'uvc',v:'ok'},{t:'uac',v:'high'},{t:'ngt',v:'ok'}],
+  q:{t:'What is the best next step?',o:['Ask the provider to withdraw the endotracheal tube and repeat the film','Increase PEEP and re-check in six hours','Give a second dose of surfactant before any change','Document and continue'],a:0,why:'The ETT tip lies below the carina in the right main bronchus. The left lung is opaque and smaller, with leftward mediastinal shift. This supports left lung atelectasis and explains the reduced air entry.'}},
+ {id:'c2',title:'Day 3: which line is wrong?',sub:'ETT, UVC, UAC, NG tube',age:'Preterm neonate',
+  stem:'A 30-week infant, day 3, has an ETT, umbilical lines and an orogastric tube. The team wants to start a hyperosmolar infusion through the UVC.',
+  film:{},devs:[{t:'ett',v:'ok'},{t:'uvc',v:'deep'},{t:'uac',v:'low'},{t:'ngt',v:'ok'}],
+  q:{t:'What do you do before the infusion?',o:['Run it; any umbilical line is central','Tell the provider the UVC tip is in the heart and ask for repositioning first','Pull the UAC to T6','Order an abdominal ultrasound'],a:1,why:'The UVC follows a venous course and its tip projects inside the right atrium, above the IVC–right atrial junction. The UAC makes an iliac turn and ends near L3, within the lab’s accepted low range.'}},
+ {id:'c3',title:'The arterial line in the middle',sub:'UAC in the danger zone',age:'Term neonate',
+  stem:'A term newborn with persistent hypotension has a new UAC. The abdomen is distended and urine output has fallen over six hours.',
+  film:{},devs:[{t:'ett',v:'ok'},{t:'uvc',v:'ok'},{t:'uac',v:'danger'},{t:'ngt',v:'ok'}],
+  q:{t:'What is the concern, and who acts?',o:['None; the catheter is in the aorta, so it is fine','Gut and renal ischemia from the tip near the mesenteric and renal arteries; the provider decides how to reposition, and the catheter is not advanced','Catheter is in the vein; flush it','Remove the UVC instead'],a:1,why:'The tip lies at about T12 to L1, among the branches of the aorta. Withdraw to an accepted position; do not advance an umbilical catheter once placed.'}},
+ {id:'c4',title:'Sudden desaturation',sub:'ETT, UVC, NG tube',age:'Ventilated preterm neonate',urgent:true,
+  stem:'A ventilated preterm infant suddenly desaturates to 60% with a falling heart rate and a pale, mottled look. The film arrives. You are standing at the bedside.',
+  film:{ptx:{side:'R',tension:true}},devs:[{t:'ett',v:'ok'},{t:'uvc',v:'ok'},{t:'ngt',v:'ok'}],
+  q:{t:'What is the right first move?',o:['Wait for the radiologist report','Call for help and prepare for emergency decompression of the right chest','Repeat the film in 15 minutes','Increase the ventilator rate'],a:1,why:'The mediastinum has shifted to the left and the right hemidiaphragm is pushed down: tension pneumothorax in a collapsing patient. Treat first.'}},
+ {id:'c5',title:'Day 1 after cardiac surgery',sub:'ETT, CVC, NG and postoperative hardware',age:'Infant, post-op',
+  stem:'A 4-month-old is back from the operating room after repair. The film is the first post-op baseline. Name the hardware and judge each device.',
+  film:{postop:true},devs:[{t:'ett',v:'high'},{t:'cvc',v:'deep'},{t:'ngt',v:'ok'}],
+  q:{t:'The CVC tip is in the right atrium. What is the first question?',o:['What line was placed and where did the surgical team intend its tip to lie?','Is the heart size normal?','Is the sternum intact?','Has the child eaten?'],a:0,why:'The right neck catheter projects into the right atrium. Verify the catheter type and intended tip position with the surgical team before using or moving it. Also identify the high ETT, gastric enteric tube, sternotomy wires, epicardial pacing wires and mediastinal drain.'}},
+ {id:'c6',title:'The pneumothorax that will not go away',sub:'Chest tube, ETT, NG tube',age:'Infant',
+  stem:'A child had a right chest tube for pneumothorax 12 hours ago. The pop-off is quiet and the film looks unchanged. The lung is still down.',
+  film:{ptx:{side:'R'}},devs:[{t:'ett',v:'ok'},{t:'ct',v:'subq'},{t:'ngt',v:'ok'}],
+  q:{t:'Why is the lung still collapsed?',o:['The tube lies in the chest wall, outside the pleural space','The suction is too gentle','The lung is fine; the film is old','The ETT is too deep'],a:0,why:'Follow the chest tube and the break in its radiopaque stripe. The tube courses in the right chest wall, lateral to the rib cage. Persistent right anterior pleural air explains the ongoing abnormality.'}},
+ {id:'c7',title:'Nasogastric tube before feeds',sub:'NG tube',age:'Toddler',
+  stem:'A toddler in the PICU is due for the first feed through a new nasogastric tube. The nurse asks you to check the film first.',
+  film:{},devs:[{t:'ngt',v:'bronch'}],
+  q:{t:'What do you do?',o:['Start the feed slowly','Do not use the tube. Remove it, tell the provider and replace it','Flush with 5 mL to clear it','Wait one hour and recheck'],a:1,why:'The tube follows the right main bronchus toward the right lower lung and never enters the stomach. Withhold feeding and flushing and escalate for removal and replacement under local policy.'}},
+ {id:'c8',title:'Fever and cough',sub:'No devices',age:'Child',
+  stem:'A child has fever, cough and a high heart rate. Saturation is 92% on room air. A film is ordered.',
+  film:{cons:{lobe:'RLL'},position:'upright',projection:'PA',published:true},devs:[],
+  q:{t:'Which sign places the pneumonia in the right lower lobe?',o:['The right heart border is lost','The right hemidiaphragm is obscured and the right heart border remains visible','The thymus is large','The trachea is midline'],a:1,why:'The right heart border is outlined by the middle lobe. A preserved right heart border and obscured right hemidiaphragm support lower lobe localization. A lateral view can help distinguish posterior consolidation from adjacent pleural fluid.'}},
+ {id:'c9',title:'A clean film',sub:'ETT, UVC, UAC, NG tube',age:'Term neonate',
+  stem:'A term newborn with a congenital heart defect has just been intubated and lined. The team asks if anything needs to change.',
+  film:{},devs:[{t:'ett',v:'ok'},{t:'uvc',v:'ok'},{t:'uac',v:'high'},{t:'ngt',v:'ok'}],
+  q:{t:'What do you do?',o:['Call for a tube change','Document the levels and continue; the film needs no action','Repeat the film in one hour','Advance the UAC'],a:1,why:'The ETT terminates above the carina, the UVC reaches the IVC–right atrial junction, the UAC makes its iliac turn and terminates near T7, and the enteric tube ends in the stomach.'}},
+ ...OPACITY_CASES
+];
+
+/* ============ Practice radiographs ============ */
+// Coordinates stay in the film's view box. The visible device trace and the
+// scoring point use the same endpoint, including when anatomy is displaced.
+const PRACTICE_VIEWS={
+  c1:{extent:550,base:1,width:120,thymus:.36,haze:.12,tilt:-1.4,seed:13},
+  c2:{extent:550,base:-7,width:117,thymus:.55,haze:.12,tilt:1.3,seed:24},
+  c3:{extent:550,base:2,width:127,thymus:.64,haze:.02,tilt:-.7,seed:38},
+  c4:{extent:550,base:0,width:125,thymus:.44,haze:.03,tilt:0,seed:42},
+  c5:{extent:356,base:8,width:129,thymus:0,haze:.04,tilt:-.4,seed:54},
+  c6:{extent:360,base:5,width:132,thymus:.28,haze:.04,tilt:1.25,seed:63},
+  c7:{extent:343,base:24,width:119,thymus:.11,haze:.02,tilt:-1,seed:75},
+  c8:{extent:402,base:14,width:123,thymus:.24,haze:.02,tilt:0,seed:86},
+  c9:{extent:550,base:3,width:124,thymus:.72,haze:0,tilt:-.65,seed:91},
+  'teach-normal':{extent:302,base:0,width:135,tilt:0,seed:42}
+};
+
+const PRACTICE_CHEST_SOURCES={
+  "newborn": {
+    "title": "Normal inspiratory newborn chest",
+    "page": "https://pediatricimaging.org/diseases/normal-chest/",
+    "image": "Imaging Lab References/pediatric-imaging/2025/05/normalneonatalinspiratorychest01jakcxr.jpg"
+  },
+  "wave": {
+    "title": "Newborn chest with normal thymic wave",
+    "page": "https://pediatricimaging.org/diseases/normal-thymus/",
+    "image": "Imaging Lab References/pediatric-imaging/2020/06/normalneonatalthymicwave01jakcxr.jpg"
+  },
+  "infant": {
+    "title": "Inspiratory AP film of a 5-month-old",
+    "page": "https://pediatricimaging.org/diseases/normal-chest/",
+    "image": "Imaging Lab References/pediatric-imaging/2024/08/normalneonatalinspiratoryexpiratorychest03jakcxr5mo.jpg"
+  },
+  "followup": {
+    "title": "Follow-up AP film in an infant",
+    "page": "https://pediatricimaging.org/diseases/thymus-rebound/",
+    "image": "Imaging Lab References/pediatric-imaging/2020/06/normalneonatalthymicrebound01jakcxr.jpg"
+  },
+  "rll": {
+    "title": "Pediatric right lower lobe pneumonia, frontal PA view",
+    "page": "https://pediatricimaging.org/diseases/bacterial-pneumonia/",
+    "image": "Imaging Lab References/pediatric-imaging/2024/06/pneumoniabacterial10jakstreptococcusrightlowerlobecxrpalat.jpg"
+  }
+};
+const PRACTICE_CHEST_SOURCE_FOR_CASE={c1:"newborn",c2:"wave",c3:"newborn",c5:"infant",c6:"infant",c7:"followup",c8:"rll",c9:"newborn",'teach-normal':"newborn"};
+const PRACTICE_FULL_SOURCES={
+  "c1": {
+    "title": "Preterm neonatal chest and abdomen",
+    "page": "https://pediatricimaging.org/diseases/endotracheal-tube-malfunction/"
+  },
+  "c2": {
+    "title": "Preterm neonatal chest and abdomen after line placement",
+    "page": "https://pediatricimaging.org/diseases/umbilical-venous-catheter-malfunction/"
+  },
+  "c3": {
+    "title": "Neonatal chest and abdomen with gaseous bowel distension",
+    "page": "https://pediatricimaging.org/diseases/small-bowel-aerophagia/"
+  },
+  "c4": {
+    "title": "Preterm AP chest and abdomen with right tension pneumothorax",
+    "page": "https://pediatricimaging.org/diseases/pneumothorax/"
+  },
+  "c9": {
+    "title": "Term neonatal chest and abdomen after line placement",
+    "page": "https://pediatricimaging.org/diseases/umbilical-venous-catheter-malfunction/"
+  }
+};
+const PRACTICE_FULL_FIELD_CASES=new Set(Object.keys(PRACTICE_FULL_SOURCES));
+// Landmark positions are read from each registered AP field, in film units.
+const PRACTICE_LANDMARKS={
+  c1:{rightDome:260,leftDome:274,ivc:[204,255],ge:[224,306],stomach:[264,335]},
+  c2:{rightDome:245,leftDome:272,ivc:[181,241],ge:[217,269],stomach:[288,299]},
+  c3:{rightDome:198,leftDome:214,ivc:[187,199],ge:[220,223],stomach:[264,240]},
+  c4:{rightDome:243,leftDome:193,ivc:[217,190],ge:[229,204],stomach:[252,224],carina:127},
+  c8:{rightDome:320,leftDome:326,carina:132},
+  c9:{rightDome:239,leftDome:258,ivc:[185,242],ge:[215,274],stomach:[268,306]},
+  'teach-normal':{rightDome:207,leftDome:226,carina:125}
+};
+
+// AP projection points in film units. Image right is the patient's left.
+const UVC_PORTAL_JUNCTIONS={
+  c1:[226,315], c2:[213,295], c3:[214,268], c4:[236,253], c9:[217,300]
+};
+const UAC_PELVIC_TURN=[227,474];
+const UAC_TIP_LABELS=[['high','High'],['danger','Malposition'],['low','Low']];
+
+function projectedAnatomy(c){
+  const v=PRACTICE_VIEWS[c.id];
+  const fullField=PRACTICE_FULL_FIELD_CASES.has(c.id);
+  const projection=PRACTICE_LANDMARKS[c.id];
+  const collapse=c.devs.some(d=>d.t==='ett'&&d.v==='deep');
+  const tension=Boolean(c.film.ptx?.tension);
+  const displacement=tension?34:collapse?20:c.id==='c6'?5:0;
+  const rightEdge=200-v.width;
+  const leftEdge=200+v.width-(collapse?9:0);
+  const rightDome=projection?.rightDome??245+v.base+(tension?26:collapse?8:0);
+  const leftDome=projection?.leftDome??261+v.base-(collapse?21:0);
+  const heartBase=Math.max(rightDome+9,leftDome+5);
+  const heartRight=151+displacement+(c.id==='c7'||c.id==='c8'?7:0);
+  const heartLeft=(c.id==='c5'?294:c.id==='c7'||c.id==='c8'?277:283)+displacement*.67;
+  const airwayX=c.id==='c4'?207:c.id==='c5'?217:c.id==='c7'?210:196+displacement*.47;
+  const carina=projection?.carina??CAR;
+  const rightBronch=[airwayX-13,176];
+  const ge=projection?.ge??[209+displacement*.28,leftDome+17];
+  const stomach=projection?.stomach??[245+displacement*.18,leftDome+34];
+  const ivc=projection?.ivc??[184+displacement*.93,rightDome-(collapse?10:5)];
+  const raTip=[heartRight+18,c.id==='c2'?196:206];
+  const clavicleY=77+(c.id==='c7'||c.id==='c8'?6:0);
+  const umbilicus=c.id==='c4'?[202,362]:c.id==='c3'?[197,381]:[201,390];
+  const portalJunction=UVC_PORTAL_JUNCTIONS[c.id];
+  return {v,fullField,collapse,tension,displacement,rightEdge,leftEdge,rightDome,leftDome,heartBase,umbilicus,portalJunction,
+    airwayX,heartRight,heartLeft,rightBronch,carina,ge,stomach,ivc,raTip,clavicleY};
+}
+
+function umbilicalVenousTrace(a,variant){
+  const [ux,uy]=a.umbilicus;
+  const [ix,iy]=a.ivc;
+  const [px,py]=a.portalJunction;
+  const [dvx,dvy]=[ix+(px-ix)*.40,iy+(py-iy)*.51];
+  const [uvx,uvy]=[Math.max(ux,px)+8,uy-(uy-py)*.43];
+  // Continue the external tubing through the left edge, even on tilted films.
+  const rise=`M-28 ${uy+105} C${ux-174} ${uy+96} ${ux-131} ${uy+76} ${ux-105} ${uy+72}
+    C${ux-61} ${uy+65} ${ux-17} ${uy+33} ${ux} ${uy}
+    C${ux+9} ${uy-17} ${uvx} ${uvy+14} ${uvx} ${uvy}
+    C${uvx} ${uvy-13} ${px+6} ${py+9} ${px} ${py}`;
+  const central=` C${px-6} ${py-9} ${dvx+5} ${dvy+9} ${dvx} ${dvy}
+    C${dvx-5} ${dvy-9} ${ix+1} ${iy+13} ${ix} ${iy}`;
+  const lowTip=[px-61,py+5];
+  const low=` C${px-7} ${py-10} ${px-16} ${py-10} ${px-26} ${py-9}
+    C${px-40} ${py-8} ${lowTip[0]+8} ${lowTip[1]-6} ${lowTip.join(' ')}`;
+  const atrial=` C${ix-1} ${iy-13} ${a.raTip[0]} ${a.raTip[1]+12} ${a.raTip.join(' ')}`;
+  return {
+    path:rise+(variant==='low'?low:central+(variant==='deep'?atrial:'')),
+    tip:variant==='low'?lowTip:variant==='deep'?a.raTip:a.ivc,
+    normalContinuation:`M${px} ${py}${central}`,
+    landmarks:[
+      ['Umbilicus',a.umbilicus],
+      ['Umbilical vein',[uvx,uvy]],
+      ['Left portal vein',a.portalJunction],
+      ['Ductus venosus',[dvx,dvy]],
+      ['IVC–RA junction',a.ivc]
+    ]
+  };
+}
+
+function practiceDeviceTrace(a,d){
+  const ax=a.airwayX;
+  const [entryX,entryY]=a.umbilicus;
+  let tip, course;
+  switch(d.t){
+    case 'ett':
+      if(d.v==='deep'){
+        tip=a.rightBronch;
+        course=`M${ax-8} -6 C${ax-8} 39 ${ax-5} 73 ${ax-3} 119 Q${ax} 139 ${ax} 150 Q${ax-7} 166`;
+      }else{
+        tip=d.v==='high'?[ax-9,56]:[ax-4,a.carina-38];
+        course=d.v==='high'?`M${ax-12} -6 C${ax-13} 17 ${ax-11} 39`:`M${ax-8} -6 C${ax-8} 37 ${ax-6} 79`;
+      }
+      break;
+    case 'uvc':
+      return umbilicalVenousTrace(a,d.v);
+    case 'njt': {
+      const [gx,gy]=a.ge;
+      const [sx,sy]=a.stomach;
+      const gastric=`M202 -7 C206 49 203 115 203 173 C205 215 ${gx-7} ${gy-22} ${gx} ${gy} C${gx+6} ${gy+12} ${sx-7} ${sy-4} ${sx} ${sy-4}`;
+      if(d.v==='gastric'){
+        tip=[sx-6,sy+17];
+        course=gastric+` C${sx+24} ${sy} ${sx+24} ${sy+28} ${sx+5} ${sy+29} Q${sx-4} ${sy+28}`;
+      }else{
+        const duodenum=gastric+` C${sx+6} ${sy+19} 237 334 214 335 C197 335 186 337 178 347 C167 361 171 376 184 382`;
+        if(d.v==='duodenal'){
+          tip=[194,384];
+          course=duodenum+' Q189 384';
+        }else{
+          tip=[273,401];
+          course=duodenum+' C204 390 230 389 236 373 C240 363 250 362 257 370 Q267 382';
+        }
+      }
+      break;
+    }
+    case 'uac': {
+      tip=[d.v==='low'?208:211,d.v==='high'?yv(7):d.v==='low'?yv(15)+7:yv(12)+5];
+      const turn=`M-28 ${entryY+68} C${entryX-172} ${entryY+64} ${entryX-137} ${entryY+39.5} ${entryX-114} ${entryY+22}
+        C${entryX-68} ${entryY-13} ${entryX-10} ${entryY-14} ${entryX+4} ${entryY+4}
+        C${entryX+16} ${entryY+19} 216 450 ${UAC_PELVIC_TURN.join(' ')} C235 491 241 470 228 452`;
+      course=d.v==='low'?turn+' Q215 436':
+        turn+' C219 436 210 421 209 407'+(d.v==='danger'?' Q208 371':' C206 341 215 289');
+      break;
+    }
+    case 'cvc': {
+      const entry='M153 12 C157 37 164 58 169 76';
+      tip={deep:a.raTip,ok:[166,171],high:[169,106],jug:[158,64]}[d.v];
+      course={deep:entry+' C172 99 166 126 165 148 Q163 181',
+        ok:entry+' C172 99 166 126 165 148 Q165 163',
+        high:entry+' Q172 92',jug:entry+' C175 92 177 102 170 102 Q158 100'}[d.v];
+      break;
+    }
+    case 'ngt':
+      if(d.v==='bronch'){
+        tip=[ax-48,224];
+        course=`M201 -6 C202 29 199 79 ${ax+5} 123 Q${ax+3} 145 ${ax} 152 C${ax-10} 166 ${ax-16} 185 ${ax-28} 198 Q${ax-39} 210`;
+      }else if(d.v==='coil'){
+        tip=[ax+11,81];
+        course=`M${ax+6} -6 L${ax+7} 65 C${ax+7} 83 ${ax-19} 76 ${ax-17} 96 C${ax-14} 115 ${ax+24} 112 ${ax+26} 95 Q${ax+27} 84`;
+      }else{
+        const [gx,gy]=a.ge;
+        const [sx,sy]=a.stomach;
+        tip=[sx+13,sy+4];
+        const esophagus=`M${ax+6} -7 C${ax+10} 49 ${ax+8} 115 ${ax+7} 173`;
+        const dx=(tip[0]-gx)*.20,dy=(tip[1]-gy)*.45;
+        course=esophagus+` C${ax+7} ${173+(gy-173)*.5} ${gx-dx} ${gy-dy} ${gx} ${gy}
+          C${gx+dx} ${gy+dy} ${tip[0]-dx*.7} ${tip[1]-dy*.2}`;
+        if(d.v==='short'){
+          tip=[gx-dx,gy-25];
+          course=esophagus+` Q${ax+8} ${(gy+173)/2}`;
+        }
+      }
+      break;
+    case 'ct': {
+      const edge=a.rightEdge;
+      tip={subq:[edge-16,111],out:[edge-2,219],ok:[edge+36,104]}[d.v];
+      course={subq:`M-4 253 C16 252 30 241 39 232 C49 217 ${edge-20} 185 ${edge-19} 154 Q${edge-18} 134`,
+        out:`M-4 253 C14 253 ${edge-24} 238`,
+        ok:`M-4 253 C23 253 ${edge-6} 233 ${edge+10} 220 C${edge+24} 196 ${edge+31} 145 ${edge+34} 121 Q${edge+35} 110`}[d.v];
+      break;
+    }
+  }
+  return {tip,path:`${course} ${tip.join(' ')}`};
+}
+
+function practiceWire(path,width,opacity,extra=''){
+  return `<path d="${path}" fill="none" stroke="#fff" stroke-width="${width}" opacity="${opacity}" stroke-linecap="round" stroke-linejoin="round" ${extra}/>`;
+}
+
+function practiceDeviceSvg(anatomy,d,index){
+  const {path}=practiceDeviceTrace(anatomy,d);
+  const style={
+    uvc:[1.36,.75,.40], uac:[1.30,.72,.40],
+    cvc:[1.76,.88,.51], ngt:[1.98,1.04,.66], njt:[1.96,1.03,.61], ct:[4.6,1.58,.64]
+  };
+  const device=`data-device="${index}"`;
+  if(d.t==='ett'){
+    // A hollow tube with unequal wall visibility, as on the studio AP film.
+    const maskId='ett-wall-'+anatomy.v.seed+'-'+index;
+    const mask=`<mask id="${maskId}" maskUnits="userSpaceOnUse" x="-10" y="-10" width="420" height="560">
+      <path d="${path}" fill="none" stroke="white" stroke-width="4.1"/>
+      <path d="${path}" fill="none" stroke="black" stroke-width="2.5"/>
+    </mask>`;
+    return mask+practiceWire(path,2.5,.07,device)
+      +practiceWire(path,4.1,.28,`mask="url(#${maskId})"`)
+      +practiceWire(path,.72,.43,'transform="translate(1.67)"');
+  }
+  const [wall,strip,contrast]=style[d.t];
+  const gap=d.v==='ok'?'56 5 40':'25 6 70';
+  const interruption=d.t==='ct'?` pathLength="100" stroke-dasharray="${gap}"`:
+    d.t==='ngt'&&d.v==='ok'?' pathLength="100" stroke-dasharray="95.5 1.2 3.3"':'';
+  return practiceWire(path,wall,.12)+practiceWire(path,strip,contrast,device+interruption);
+}
+
+function arterialPlacementLabels(anatomy,selected,compareUvc){
+  const callout=(label,[x,y],color,marker='')=>`<g ${marker} fill="${color}">
+    <path d="M${x+6} ${y}H268L280 ${y-6}" fill="none" stroke="${color}"/>
+    <circle cx="${x}" cy="${y}" r="${marker?'3.5':'2.5'}" fill="none" stroke="${color}"/>
+    <text x="284" y="${y-3}">${label}</text>
+  </g>`;
+  let svg='<g font-size="10" font-weight="600" paint-order="stroke" stroke="#151515" stroke-width="1.8" aria-label="Projected arterial landmarks and alternative tip positions">';
+  if(compareUvc){
+    const {path,tip:[x,y]}=umbilicalVenousTrace(anatomy,'ok');
+    svg+=`<g fill="#81dcf0" data-uvc-comparison="">
+      <path d="${path}" fill="none" stroke="#81dcf0" stroke-width="1.8" stroke-dasharray="4 3" stroke-linecap="round"/>
+      <circle cx="${x}" cy="${y}" r="4" fill="none" stroke="#81dcf0"/>
+      <path d="M${x-4} ${y}H126L115 ${y-6}" fill="none" stroke="#81dcf0"/>
+      <text x="111" y="${y-5}" text-anchor="end">UVC · IVC–RA</text>
+    </g>`;
+  }
+  svg+=UAC_TIP_LABELS.map(([variant,label])=>{
+    const {tip}=practiceDeviceTrace(anatomy,{t:'uac',v:variant});
+    const color=variant===selected?'#f3ca5b':variant==='danger'?'#ffaaa5':'#b9ead0';
+    return callout(`${label} · ${lvlName(tip[1])}`,tip,color,`data-uac-marker="${variant}"`);
+  }).join('');
+  return svg+callout('Pelvic iliac turn',UAC_PELVIC_TURN,'#f3ca5b')+'</g>';
+}
+
+function practiceFilm(c,options={}){
+  const a=projectedAnatomy(c),v=a.v;
+  const {airwayX:ax,rightDome:rd,leftDome:ld,rightEdge:rx,leftEdge:lx}=a;
+  const upright=c.film.position==='upright', lowerOpacity=c.film.cons?.lobe==='RLL';
+  const projection=c.film.projection??'AP';
+  const category=c.film.published?'PUBLISHED TEACHING FILM':'TEACHING COMPOSITE';
+  const transform=`rotate(${v.tilt} 200 210)`;
+  let svg=`<svg class="film${options.pick?' pick':''}" id="${options.id||'filmPractice'}" viewBox="0 0 400 ${v.extent}" role="img" aria-label="Pediatric ${upright?'upright':'supine'} ${projection} teaching radiograph" xmlns="http://www.w3.org/2000/svg">
+    <rect width="400" height="${v.extent}" fill="#101010"/>
+    <g data-projection transform="${transform}">
+    <image href="Imaging%20Lab%20References/simulated-practice/${c.film.background||c.id}.jpg" width="400" height="${v.extent}"/>`;
+  if(c.film.postop){
+    for(const [i,y] of [98,117,140,160,181].entries()){
+      const x=198+Math.sin(i)*4,w=6+i*.66;
+      svg+=practiceWire(`M${x-w} ${y} C${x-2} ${y-4} ${x+w} ${y-6} ${x+w} ${y-1} S${x-3} ${y+5} ${x-w} ${y+1} L${x-w-3} ${y-2}`,1.26,.85);
+    }
+    svg+=practiceWire('M222 367 C211 333 226 309 238 280 Q248 262 246 244 Q246 236 239 232',1.07,.67);
+    svg+=practiceWire('M233 365 C222 337 235 317 249 296 Q264 273 259 256 L254 251',1.02,.65);
+    svg+=practiceWire('M182 371 C176 328 180 294 189 271 Q207 233 207 197',5.2,.15);
+    svg+=practiceWire('M181 371 C175 328 179 294 188 271 Q206 233 206 197',1.52,.56);
+  }
+  svg+=c.devs.map((d,i)=>practiceDeviceSvg(a,d,i)).join('');
+  if(options.trace){
+    const {path,tip,normalContinuation,landmarks}=practiceDeviceTrace(a,options.trace);
+    if(options.trace.t==='uvc'){
+      if(options.trace.v==='low'){
+        svg+=`<path d="${normalContinuation}" fill="none" stroke="#81dcf0" stroke-width="2" stroke-dasharray="4 4" data-expected-uvc=""/>`;
+      }
+      svg+=`<g fill="#a5edf9" font-size="10" font-weight="600" aria-label="Projected venous landmarks">
+        ${landmarks.map(([name,[x,y]])=>`<path d="M${x+4} ${y}H274L285 ${y-6}" fill="none" stroke="#81dcf0" opacity=".8"/>
+        <circle cx="${x}" cy="${y}" r="2.3"/><text x="289" y="${y-4}" paint-order="stroke" stroke="#151515" stroke-width="2.2" data-uvc-landmark="">${name}</text>`).join('')}
+        </g>`;
+    }
+    if(options.trace.t==='uac')svg+=arterialPlacementLabels(a,options.trace.v,options.compareUvc);
+    svg+=`<path d="${path}" fill="none" stroke="#f3ca5b" stroke-width="1.8" stroke-linecap="round" opacity=".94" data-placement-trace=""/><circle cx="${tip[0]}" cy="${tip[1]}" r="6" fill="none" stroke="#f3ca5b" stroke-width="1.6" data-placement-tip=""/>`;
+  }
+  if(options.focus){
+    const outlines={
+      A:'M196 34 Q198 75 199 125 M199 125 Q183 139 167 145 M199 125 Q220 136 237 146',
+      B:'M45 21 Q81 15 150 29 M242 29 Q297 18 338 20 M74 107 Q110 79 173 85 M232 89 Q298 86 335 114',
+      C:'M158 156 Q162 118 183 110 M229 111 Q281 138 295 192 Q304 221 262 232',
+      D:'M27 235 Q103 188 164 208 M262 225 Q321 218 368 256',
+      E:'M166 58 Q91 43 54 148 Q33 184 30 220 M236 59 Q316 57 345 156 Q358 220 367 236'
+    };
+    svg+=`<path d="${outlines[options.focus]}" fill="none" stroke="#f3ca5b" stroke-width="2.2" stroke-dasharray="5 4" opacity=".9"/>`;
+  }
+  for(const [from,to,label,warning] of options.bands||[]){
+    const color=warning?'#f3ca5b':'#79e8a9';
+    svg+=`<rect x="134" y="${from}" width="151" height="${to-from}" fill="${color}" opacity=".16"/>
+      <text x="289" y="${(from+to)/2}" font-size="10" fill="${color}">${label}</text>`;
+  }
+  if(options.levels){
+    const nvertebrae=Math.min(17,Math.floor((v.extent-12-Y0)/DY)+1);
+    for(let n=1;n<=nvertebrae;n++){
+      const y=yv(n);
+      svg+=`<path d="M36 ${y}H367" stroke="#e8c34e" opacity=".32" stroke-dasharray="4 5"/><text x="389" y="${y+3}" text-anchor="end" font-size="10" fill="#ead165">${lvlName(y)}</text>`;
+    }
+  }
+  if(options.land)svg+=`<g fill="#f0ce56" font-size="11"><circle cx="${ax}" cy="${a.carina}" r="4" fill="none" stroke="#f0ce56"/><text x="${ax+11}" y="${a.carina-9}">Carina</text>${lowerOpacity?'':`<text x="${rx+12}" y="${rd-7}">R diaphragm</text>`}<text x="${lx-100}" y="${ld-3}">L diaphragm</text></g>`;
+  for(const m of options.marks||[]){
+    const color=m.k==='truth'?'#79e8a9':'#5bcaff';
+    svg+=`<circle class="tip-${m.k}" cx="${m.x}" cy="${m.y}" r="${m.k==='truth'?8:6}" fill="none" stroke="${color}" stroke-width="1.8"/>`;
+  }
+  return svg+`</g><text x="28" y="50" font-size="16" font-weight="700" fill="#dedede" font-family="monospace">R</text>
+    <text x="13" y="${v.extent-10}" font-size="9" fill="#b7b7b7" font-family="monospace">${projection} ${upright?'upright':'supine'} · ${category}</text></svg>`;
+}
+
+/* ============ Library ============ */
+const LIB=[
+ {id:'l-ett',cat:'Lines and tubes',title:'Endotracheal tube',status:'Ready',film:{devices:[{t:'ett',v:'ok'}]},
+  pts:['Target: mid-trachea, about 1 to 2 cm above the carina in infants, roughly T2 to T3.','Flexion advances the tube; extension withdraws it.','Deep: right main bronchus, left lung collapse. High: easily extubated.'],pit:['A frontal film cannot confirm trachea versus esophagus.'],src:['Slides: Section II, equipment','Radiopaedia: Lines and tubes, neonatal (tip midway between the clavicles and the carina)','Radiology Assistant: Lines and tubes in neonates']},
+ {id:'l-uvc',cat:'Lines and tubes',title:'Umbilical venous catheter',status:'Ready',film:{devices:[{t:'uvc',v:'ok'}]},
+  pts:['Tip at the IVC and right atrial junction.','Anterior on a lateral film.','Deep risks arrhythmia and tamponade; low risks liver or portal injury.'],pit:['A catheter can pass a foramen ovale into the left atrium.'],src:['Slides: Umbilical catheters','Radiology Assistant: Lines and tubes in neonates']},
+ {id:'l-uac',cat:'Lines and tubes',title:'Umbilical arterial catheter',status:'Ready',film:{devices:[{t:'uac',v:'high'}]},
+  pts:['Passes down into the iliac artery, then up the aorta.','High tip T6 to T9, low tip L3 to L4.','Avoid T10 to L2 (celiac, mesenteric, renal origins).'],pit:['The lower end of the high target range varies by unit.'],src:['Slides: Umbilical catheters','Radiology Assistant: Lines and tubes in neonates','Radiopaedia: Lines and tubes, neonatal (T6 to T10)']},
+ {id:'l-cvc',cat:'Lines and tubes',title:'Central venous catheter and PICC',status:'Ready',film:{devices:[{t:'cvc',v:'ok'}]},
+  pts:['Target: lower SVC at the cavoatrial junction.','Check for pneumothorax after jugular or subclavian placement.','A tip in the atrium: routine line versus deliberate surgical line.'],pit:['Unit targets differ; femoral and lower-body lines use IVC targets.'],src:['Slides: lines and equipment','AJR: Back to Fundamentals, thoracic lines and tubes in children']},
+ {id:'l-ngt',cat:'Lines and tubes',title:'Nasogastric and orogastric tubes',status:'Ready',film:{devices:[{t:'ngt',v:'ok'}]},
+  pts:['Trace the complete course into the stomach. Confirm that the tip and last side hole are beyond the gastroesophageal junction.','Coiled in the upper chest in a newborn: think esophageal atresia.','Peeling off right at the carina: bronchus.'],pit:['Confirm by gastric pH first where policy allows.'],src:['Slides: Basic abdominal x-ray interpretation, lines and tubes','Radiopaedia: Lines and tubes, neonatal']},
+ {id:'l-ct',cat:'Lines and tubes',title:'Chest tube',status:'Ready',film:{ptx:{side:'R',size:.5},devices:[{t:'ct',v:'ok'}]},
+  pts:['Air: apical and anterior. Fluid: posterior and basal.','Find the gap in the radiopaque line and keep it inside the ribs.','If the lung is still down, check the course, the connections and a lung leak.'],pit:['A tube can sit in the chest wall and still look plausible.'],src:['Radiology Assistant: Lines and tubes in neonates (midaxillary 4th to 6th intercostal space)','pediatricimaging.org: Pediatric tubes and lines, pneumothorax']},
+ {id:'l-postop',cat:'Lines and tubes',title:'Cardiac surgery hardware',status:'Draft',film:{hs:1.08,postop:['sternal','pace','mtube']},
+  pts:['Sternal wires, epicardial pacing wires, mediastinal and pleural drains, intracardiac lines.','Compare against the post-op baseline every time.'],pit:['Needs your CICU review, plus ECMO cannulae, PA and atrial lines and device generators.'],src:['To be written by the CICU team']},
+ {id:'f-norm',cat:'Chest findings',title:'The normal infant chest',status:'Ready',film:{thymus:1,ribs:1},
+  pts:['Thymus can be large and look like a mass; it has a sharp lower border (sail sign) and does not push the trachea.','Heart looks big on AP and on expiration.','Ribs are more horizontal in infants.'],pit:['If no thymus is seen in a very sick infant with immunodeficiency, consider DiGeorge.'],src:['Slides: What is different about pediatric chest x-rays, thymus','Brody 2005, Interpreting Pediatric Chest X-Rays']},
+ {id:'f-ptx',cat:'Chest findings',title:'Pneumothorax',status:'Ready',film:PATH.ptx.o,pts:PATH.ptx.signs,pit:['Infants collect air in front of and medial to the lung.'],src:['Slides: Pneumothorax','pediatricimaging.org: Pediatric pneumothorax']},
+ {id:'f-tens',cat:'Chest findings',title:'Tension pneumothorax',status:'Ready',film:PATH.tens.o,pts:PATH.tens.signs,pit:['Do not delay treatment for imaging.'],src:['Slides: Case, tension pneumothorax']},
+ {id:'f-eff',cat:'Chest findings',title:'Pleural effusion',status:'Ready',film:PATH.eff.o,pts:PATH.eff.signs,pit:['Supine films hide small effusions.'],src:['Slides: Pleural effusion']},
+ {id:'f-rll',cat:'Chest findings',title:'Lobar pneumonia and the silhouette sign',status:'Ready',film:PATH.rll.o,pts:PATH.rll.signs,pit:['Round pneumonia is common in young children, usually posterior and lower.'],src:['Slides: Silhouette signs, patterns of pneumonia']},
+ {id:'f-rds',cat:'Chest findings',title:'Respiratory distress syndrome',status:'Ready',film:PATH.rds.o,pts:PATH.rds.signs,pit:['Neonatal lung disease overlaps. Use gestational age and course.'],src:['Radiology Assistant: Neonatal chest x-ray']},
+ {id:'f-hyp',cat:'Chest findings',title:'Hyperinflation',status:'Ready',film:PATH.hyper.o,pts:PATH.hyper.signs,pit:['Unilateral hyperlucency: think foreign body (get decubitus or inspiration and expiration films).'],src:['Slides: Bronchiolitis, asthma, foreign body aspiration']},
+ {id:'h-ct',cat:'Head CT',title:'Head CT: epidural and subdural hemorrhage',status:'Draft',film:null,
+  pts:['Epidural: lens-shaped, does not cross sutures.','Subdural: crescent-shaped, crosses sutures.','Acute blood is bright; it darkens over about two weeks.','Look for midline shift in both.'],pit:['Normal suture lines are not fractures.'],src:['Slides: Head imaging, PECARN, subdural and epidural hematoma']},
+ {id:'h-sut',cat:'Head CT',title:'Head CT: suture lines versus fractures',status:'Draft',film:null,pts:['To be built with licensed images.'],pit:[],src:['Slides: Head CT suture lines']},
+ {id:'e-views',cat:'Echocardiogram',title:'Echo: standard views',status:'Planned',film:null,pts:['Parasternal long and short axis, apical four-chamber, subcostal, suprasternal.','Needs cine clips or schematic animations.'],pit:[],src:['To be written']},
+ {id:'e-post',cat:'Echocardiogram',title:'Echo: post-operative questions',status:'Planned',film:null,pts:['Effusion and tamponade, ventricular function, residual lesion, valve regurgitation.'],pit:[],src:['To be written']},
+ {id:'ct-ch',cat:'Chest CT',title:'Chest CT: when and what',status:'Planned',film:null,pts:['Vascular rings, masses, complicated effusions, lung disease.'],pit:[],src:['To be written']}
+];
+
+// Case plates from Pediatric Imaging, CC BY-NC-SA 4.0. Displayed at reference resolution.
+const XR_REFERENCES={
+  "f-norm": [
+    {
+      "title": "Normal thymic sail",
+      "note": "Trace the smooth right thymic contour and the adjacent aerated lung.",
+      "page": "https://pediatricimaging.org/diseases/normal-thymus/",
+      "image": "Imaging Lab References/pediatric-imaging/2020/06/normalneonatalthymicsail01jakcxrpalat.jpg"
+    }
+  ],
+  "f-ptx": [
+    {
+      "title": "Upright pneumothorax",
+      "note": "Trace the right pleural edge and compare lung markings on either side of it.",
+      "page": "https://pediatricimaging.org/diseases/pneumothorax/",
+      "image": "Imaging Lab References/pediatric-imaging/2019/07/cysticfibrosis24jakpneumothoraxrightcxr.jpg"
+    },
+    {
+      "title": "Basilar pneumothorax on supine AP",
+      "note": "Find the asymmetric lucency near the left diaphragm in a ventilated neonate.",
+      "page": "https://pediatricimaging.org/diseases/pneumothorax/",
+      "image": "Imaging Lab References/pediatric-imaging/2020/11/pneumothoraxmedial02jakhyalinemembranediseasecxr14do.jpg"
+    }
+  ],
+  "f-tens": [
+    {
+      "title": "Tension pneumothorax in a preterm infant",
+      "note": "Compare lung volumes and look for displacement of the mediastinum and diaphragm.",
+      "page": "https://pediatricimaging.org/diseases/pneumothorax/",
+      "image": "Imaging Lab References/pediatric-imaging/2020/11/pneumothoraxtension01mdrespiratorydistresssyndromecxrpremie.jpg"
+    }
+  ],
+  "f-eff": [
+    {
+      "title": "Pleural effusion on frontal and decubitus views",
+      "note": "Compare basal opacity on the frontal film with layering on the decubitus image. The plate includes CT.",
+      "page": "https://pediatricimaging.org/diseases/pleural-effusion/",
+      "image": "Imaging Lab References/pediatric-imaging/2019/07/pneumoniabacterial07mdpleuraleffusioncoughfevercxrct11mo.jpg"
+    }
+  ],
+  "f-rll": [
+    {
+      "title": "Round pneumonia in the right lower lobe",
+      "note": "Use the paired frontal and lateral views to localize the opacity posteriorly.",
+      "page": "https://pediatricimaging.org/diseases/round-pneumonia/",
+      "image": "Imaging Lab References/pediatric-imaging/2026/07/PneumoniaRound01MDFeverRoundPneumoniaRULCXR20mo.jpg"
+    }
+  ],
+  "f-rds": [
+    {
+      "title": "Surfactant deficiency at birth",
+      "note": "Compare low lung volumes with diffuse fine opacity and air bronchograms.",
+      "page": "https://pediatricimaging.org/diseases/respiratory-distress-syndrome/",
+      "image": "Imaging Lab References/pediatric-imaging/2020/11/respiratorydistresssyndrome01mdbeautifulgroundglassatbirthcxrpremie.jpg"
+    },
+    {
+      "title": "Before and after surfactant",
+      "note": "Compare lung aeration and the pattern of opacity across the two images.",
+      "page": "https://pediatricimaging.org/diseases/respiratory-distress-syndrome/",
+      "image": "Imaging Lab References/pediatric-imaging/2026/02/RespiratoryDistressSyndrome04MDPreSurfactantAnd1HourPostSurfactantCXRPremie32Wks1do.jpg"
+    }
+  ],
+  "f-hyp": [
+    {
+      "title": "Viral airway disease",
+      "note": "Look for central airway thickening and flattened hemidiaphragms on both views.",
+      "page": "https://pediatricimaging.org/diseases/pneumonia-viral/",
+      "image": "Imaging Lab References/pediatric-imaging/2019/05/pneumoniaviral03jakrespiratorysyncytialvirusabnormalcxrpalat4mo.jpg"
+    }
+  ],
+  "l-ett": [
+    {
+      "title": "Right mainstem intubation",
+      "note": "Trace the ETT below the carina. This example also includes a right pneumothorax.",
+      "page": "https://pediatricimaging.org/diseases/endotracheal-tube-malfunction/",
+      "image": "Imaging Lab References/pediatric-imaging/2020/04/normalneonatalettrightmainstem01jakrightpneumothoraxcxr.jpg"
+    }
+  ],
+  "l-uvc": [
+    {
+      "title": "UVC at the IVC–right atrial junction",
+      "note": "Trace the UVC from the umbilicus through the liver. Compare its course with the arterial catheter.",
+      "page": "https://pediatricimaging.org/diseases/umbilical-venous-catheter-malfunction/",
+      "image": "Imaging Lab References/pediatric-imaging/2020/07/umbilicalvenouscathetermalfunction01mduvcatcavoatrialjunctionuacatt5axrpremie.jpg"
+    }
+  ],
+  "l-uac": [
+    {
+      "title": "High versus midabdominal UAC tip",
+      "note": "Identify the initial inferior turn and use vertebral levels to compare the two positions.",
+      "page": "https://pediatricimaging.org/diseases/umbilical-arterial-catheter-malfunction/",
+      "image": "Imaging Lab References/pediatric-imaging/2020/07/umbilicalarterialcathetermalfunction06mduacatt6anduacatl1axrpremie.jpg"
+    }
+  ],
+  "l-cvc": [
+    {
+      "title": "PICC tip with arm movement",
+      "note": "Compare the catheter tip on both views and note the change in arm position.",
+      "page": "https://pediatricimaging.org/diseases/peripherally-inserted-central-catheter-malfunction/",
+      "image": "Imaging Lab References/pediatric-imaging/2020/09/peripherallyinsertedcentralcathetermalfunction15mdupperextremitymovementwitharmdownandupcxrpremie.jpg"
+    }
+  ],
+  "l-ngt": [
+    {
+      "title": "Enteric tube in the mid-esophagus",
+      "note": "Follow the tube downward and check whether its tip reaches below the diaphragm.",
+      "page": "https://pediatricimaging.org/diseases/nasogastric-tube-malfunction/",
+      "image": "Imaging Lab References/pediatric-imaging/2020/07/nasogastrictubemalfunction03mdnasogastrictubeatmidesophagusuacatt2uvcinrightatriumtermcxr1do.jpg"
+    }
+  ],
+  "l-ct": [
+    {
+      "title": "Chest tube in the chest wall",
+      "note": "Trace the chest tube along the chest wall and assess the residual pneumothorax.",
+      "page": "https://pediatricimaging.org/diseases/chest-tube-malfunction/",
+      "image": "Imaging Lab References/pediatric-imaging/2020/03/chesttubemalfunction01mdpremiechesttubeinsubcutaneoustissuesrightpneumothoraxcxr1wo.jpg"
+    }
+  ]
+};
+const PRACTICE_REFERENCES={
+  "c1": [
+    {
+      "title": "Right mainstem intubation with left lung collapse",
+      "note": "On the first AP film the ETT extends below the carina, the left lung loses volume and the mediastinum shifts left. The second film follows withdrawal.",
+      "page": "https://pediatricimaging.org/2020/04/28/newborn-with-respiratory-distress-5/",
+      "image": "Imaging Lab References/pediatric-imaging/2020/04/endotrachealtubemalfunction03mdrightmainstemleftlungatelectasiscompletetermrespiratorydistresscxr1do.jpg"
+    }
+  ],
+  "c2": [
+    {
+      "title": "UVC projecting within the right atrium",
+      "note": "Compare the UVC curled in the atrium with the more caudal IVC–right atrial junction. The reference also shows another UVC and a deep ETT.",
+      "page": "https://pediatricimaging.org/diseases/umbilical-venous-catheter-malfunction/",
+      "image": "Imaging Lab References/pediatric-imaging/2020/07/umbilicalvenouscathetermalfunction03mduvcinsuperiorvenacavaanduvcinrightatriumthatreturnedmeconiumratherthanbloodcxrpremie.jpg"
+    }
+  ],
+  "c3": [
+    {
+      "title": "High versus midabdominal UAC tip",
+      "note": "On the AP and lateral views, identify the initial caudal turn and compare the tips at T6 and L1.",
+      "page": "https://pediatricimaging.org/diseases/umbilical-arterial-catheter-malfunction/",
+      "image": "Imaging Lab References/pediatric-imaging/2020/07/umbilicalarterialcathetermalfunction06mduacatt6anduacatl1axrpremie.jpg"
+    }
+  ],
+  "c4": [
+    {
+      "title": "Right tension pneumothorax",
+      "note": "The supine AP film shows marked right-sided lucency and displacement of the mediastinum toward the left.",
+      "page": "https://pediatricimaging.org/diseases/pneumothorax/",
+      "image": "Imaging Lab References/pediatric-imaging/2020/11/pneumothoraxtension01mdrespiratorydistresssyndromecxrpremie.jpg"
+    }
+  ],
+  "c5": [
+    {
+      "title": "Central catheter tip projecting deep in the right atrium",
+      "note": "Use the first film to locate an intracardiac tip. The access route is a PICC in the reference and a right neck catheter in the simulator.",
+      "page": "https://pediatricimaging.org/diseases/peripherally-inserted-central-catheter-malfunction/",
+      "image": "Imaging Lab References/pediatric-imaging/2020/09/peripherallyinsertedcentralcathetermalfunction15mdupperextremitymovementwitharmdownandupcxrpremie.jpg"
+    }
+  ],
+  "c6": [
+    {
+      "title": "Right pleural drain in the chest wall",
+      "note": "The right tube runs lateral to the rib cage with persistent pleural air. This reference has more mediastinal displacement than the simulated case.",
+      "page": "https://pediatricimaging.org/diseases/chest-tube-malfunction/",
+      "image": "Imaging Lab References/pediatric-imaging/2020/03/chesttubemalfunction01mdpremiechesttubeinsubcutaneoustissuesrightpneumothoraxcxr1wo.jpg"
+    }
+  ],
+  "c7": [
+    {
+      "title": "Enteric tube in the right mainstem bronchus",
+      "note": "The enteric tube follows the right bronchial tree. The reference infant also has chronic lung changes.",
+      "page": "https://pediatricimaging.org/diseases/nasogastric-tube-malfunction/",
+      "image": "Imaging Lab References/pediatric-imaging/2025/04/nasogastrictubemalfunction19mdbpdnasogastrictubeinrightmainstembronchusafterplacementcxr8mo.jpg"
+    }
+  ],
+  "c8": [
+    {
+      "title": "Right lower lobe airspace opacity",
+      "note": "Compare the basal opacity on the frontal image with its posterior position on the lateral view.",
+      "page": "https://pediatricimaging.org/diseases/bacterial-pneumonia/",
+      "image": "Imaging Lab References/pediatric-imaging/2024/06/pneumoniabacterial10jakstreptococcusrightlowerlobecxrpalat.jpg"
+    }
+  ],
+  "c9": [
+    {
+      "title": "Neonatal ETT between the clavicles and carina",
+      "note": "Use the clavicles and carina to locate the ETT tip. This reference has surfactant-deficiency lung changes.",
+      "page": "https://pediatricimaging.org/diseases/endotracheal-tube-malfunction/",
+      "image": "Imaging Lab References/pediatric-imaging/2020/04/normalneonataltubesandlines01jakcxrpa.jpg"
+    },
+    {
+      "title": "UVC at the IVC–right atrial junction",
+      "note": "Trace the venous catheter through the liver. The UAC demonstrates the caudal turn and projects at T5 in this reference.",
+      "page": "https://pediatricimaging.org/diseases/umbilical-venous-catheter-malfunction/",
+      "image": "Imaging Lab References/pediatric-imaging/2020/07/umbilicalvenouscathetermalfunction01mduvcatcavoatrialjunctionuacatt5axrpremie.jpg"
+    },
+    {
+      "title": "UAC with a high tip at T7",
+      "note": "Trace the iliac turn and count up to T7. The UVC in this particular reference projects too high.",
+      "page": "https://pediatricimaging.org/diseases/umbilical-arterial-catheter-malfunction/",
+      "image": "Imaging Lab References/pediatric-imaging/2020/07/umbilicalarterialcathetermalfunction01mduacatt7uvcinrightatriumaxrterm.jpg"
+    }
+  ]
+};
+const PATH_LIBRARY={
+  ptx:'f-ptx', uprightPtx:'f-ptx', tens:'f-tens', eff:'f-eff', supineEff:'f-eff',
+  rll:'f-rll', rds:'f-rds', hyper:'f-hyp'
+};
+
+/* ============ Check-off ============ */
+const CHECK=[
+ ['Says who the patient is and why the film was taken',0],
+ ['Judges the film is adequate (inspiration, rotation, penetration)',0],
+ ['Names any urgent finding first',1],
+ ['Reads in a fixed order (ABCDE or equivalent)',0],
+ ['Names every device by type',0],
+ ['States each tip level using landmarks (carina, vertebral level, cavoatrial junction)',0],
+ ['Judges each position correctly against the unit policy',1],
+ ['States the risk of each malposition',0],
+ ['States a safe next action and who adjusts the device',1],
+ ['Describes lungs and pleura without over-calling or missing a finding',0],
+ ['Escalates clearly (SBAR) when something needs action',0],
+ ['Asks for a prior film to compare',0]
+];
+
+/* ============ State and helpers ============ */
+const $=(s,r=document)=>r.querySelector(s);
+const S={view:'lab',mode:'teach',ts:0,tv:{},aid:{levels:true,land:true,ribs:false,zone:true},pcase:null,P:null,cs:{case:null,done:{},key:false,names:{l:'',p:'',n:''}},lib:{cat:'All',q:'',sel:null,local:{}},chd:{index:0,projection:0,answers:{},showApproach:false,showNormals:false,showCardiacComparison:false},normal:{files:[],skipped:0,index:0,url:'',loaded:false},placement:{view:'pair',pairedDevice:null,device:'uvc',variant:0,trace:false,context:false,compareUvc:true}};
+const practiceAid={levels:false,land:false,ribs:false};
+const UVA_RAD='https://introductiontoradiology.net/courses/rad/peds/chest_webpages/';
+const PRACTICE_READING={
+  c1:[['UVA pediatric tubes and lines',UVA_RAD+'ch3tubes.html']],
+  c2:[['UVA umbilical catheter appearances',UVA_RAD+'ch3tubes.html']],
+  c3:[['UVA arterial and venous catheter courses',UVA_RAD+'ch3tubes.html']],
+  c4:[['UVA supine right anterior pneumothorax',UVA_RAD+'ch4.1pneumo.html']],
+  c5:[['Teele et al., postoperative pediatric cardiac radiographs, Figs. 6 and 8','https://pubmed.ncbi.nlm.nih.gov/18345536/'],
+      ['Temporary epicardial pacing wires on a postoperative infant radiograph, Fig. 1B','https://pmc.ncbi.nlm.nih.gov/articles/PMC12307494/']],
+  c6:[['UVA pleural tube projection',UVA_RAD+'ch3tubes.html']],
+  c7:[['Pediatric enteric tube positioning','https://pediatricimaging.org/diseases/nasogastric-tube-malfunction/']],
+  c8:[['UVA pediatric lobar and round pneumonia',UVA_RAD+'ch9.2bacti.html']],
+  c9:[['UVA pediatric tubes and lines',UVA_RAD+'ch3tubes.html'],
+      ['UVA AP radiograph of umbilical catheter courses','https://introductiontoradiology.net/courses/rad/peds/chest_images/normal_UAC_and_UVC_BEST.jpg']],
+  c10:[['Community-acquired pneumonia in childhood','https://pmc.ncbi.nlm.nih.gov/articles/PMC7458534/']],
+  c11:[['Pediatric pulmonary edema','https://pediatricimaging.org/diseases/pulmonary-edema/'],
+       ['Pulmonary edema imaging review','https://pmc.ncbi.nlm.nih.gov/articles/PMC7607415/']]
+};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const diaphragmDy=()=>0;
+
+/* ============ Views ============ */
+function labShell(inner){
+  const T=[['teach','Teach','01'],['practice','Practice','02'],['check','Check-off','03'],['placement','Lines &amp; tubes',''],['chd','CHD imaging',''],['library','Library','']];
+  return `<div class="wrap${S.mode==='chd'||S.mode==='placement'?' chd-shell':''}"><div class="labhead"><div><h1>Chest Radiograph and Lines Lab</h1><p class="sub">Read the film in order, find every tip, judge the position and choose the action.</p></div></div>
+  <div class="tabs" role="tablist">${T.map(t=>`<button role="tab" aria-selected="${S.mode===t[0]}" data-act="mode" data-m="${t[0]}">${t[1]}</button>`).join('')}</div>${inner}</div>`;
+}
+
+/* ---- Teach ---- */
+const TEACH_NORMAL={id:'teach-normal',film:{published:true},devs:[]};
+const TEACH_QUALITY={
+  low:{file:'teach-expiration',label:'Same infant on expiration',page:'https://pediatricimaging.org/2024/08/01/infant-with-respiratory-distress-10/'},
+  ok:{file:'teach-inspiration',label:'Same infant on inspiration',page:'https://pediatricimaging.org/2024/08/01/infant-with-respiratory-distress-10/'},
+  hyper:{file:'teach-hyperinflation',label:'Infant with hyperinflation and central airway thickening',page:'https://pediatricimaging.org/diseases/pneumonia-viral/'}
+};
+
+function teachPublishedFilm({image,file,label,page='https://pediatricimaging.org/diseases/normal-chest/'}){
+  const src=image||`Imaging Lab References/simulated-practice/${file}.jpg`;
+  return `<div class="filmbox"><img class="teach-radiograph" src="${esc(src)}" alt="${esc(label)}"></div>
+    <p class="caption">${esc(label)} · <a href="${page}" target="_blank" rel="noopener">Pediatric Imaging</a>
+    · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a></p>`;
+}
+
+function opacityRadiograph(c,showClues,showSource){
+  const {image,page,regions,heart,cue}=c.opacity;
+  return `<div class="filmbox"><svg class="film" viewBox="0 0 480 480" role="img" aria-label="AP chest radiograph of a pediatric patient${showClues?' with teaching overlays':''}">
+    <image href="${esc(image)}" width="480" height="480"/>
+    ${showClues?`<g fill="none" stroke-width="3" stroke-linejoin="round"><path d="${regions}" stroke="#f3ca5b" stroke-dasharray="7 5"/><path d="${heart}" stroke="#81dcf0"/></g>`:''}
+    </svg></div>
+    <p class="caption">${showClues?cue:'Published pediatric AP chest radiograph.'}</p>
+    <p class="caption">Image from Pediatric Imaging (www.pediatricimaging.org) · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>${showSource?` · <a href="${page}" target="_blank" rel="noopener">Source case and interpretation</a>`:''}</p>`;
+}
+
+function teachRadiograph(st){
+  if(st.kind==='opacity')return opacityRadiograph(OPACITY_CASES[S.tv.opacityIndex??0],Boolean(S.tv.opacityClues),true);
+  const byId=id=>CASES.find(c=>c.id===id);
+  let c=TEACH_NORMAL;
+  let options={id:'teach-film'};
+  let caption='Published neonatal AP film. Dashed guides identify the region to inspect.';
+  if(st.kind==='abcde')options.focus=S.tv.hl||'A';
+  if(st.kind==='quality')return teachPublishedFilm(TEACH_QUALITY[S.tv.q||'ok']);
+  if(st.kind==='levels'){
+    c={...byId('c9'),devs:[]};
+    caption='Full neonatal AP field for tracing the spine and diaphragm.';
+    options={...options,levels:S.aid.levels,land:S.aid.land};
+  }
+  if(st.kind==='dev'){
+    const t=st.dev;
+    const v=S.tv[t]||Object.keys(DEV[t].v)[0];
+    const dev={t,v};
+    const bases={
+      ett:{deep:'c1'},uvc:{ok:'c9',deep:'c2',low:'c9'},uac:{high:'c9',low:'c2',danger:'c3'},
+      cvc:{ok:'c5',high:'c5',deep:'c5',jug:'c5'},ngt:{bronch:'c7'},ct:{out:'c6',subq:'c6'}
+    };
+    const id=bases[t]?.[v];
+    const base=byId(id||'c9');
+    c={...base,film:{...base.film,postop:false},devs:[dev]};
+    options.levels=S.aid.levels;
+    if(S.aid.zone){
+      options.trace=dev;
+      if(t==='uvc'){
+        const y=projectedAnatomy(c).ivc[1];
+        options.bands=[[y-9,y+9,'IVC–RA']];
+      }
+    }
+    caption='Teaching radiograph with the selected device isolated.';
+  }
+  if(st.kind==='postop'){
+    c=byId('c5');
+    caption='Postoperative teaching composite. Trace the wires and drain as well as the tubes and neck catheter.';
+  }
+  if(st.kind==='path'){
+    const key=S.tv.p||'ptx';
+    const id={ptx:'c6',tens:'c4',rll:'c8'}[key];
+    if(id){
+      c={...byId(id),devs:[]};
+      caption=c.film.published?'Published frontal radiograph with right lower lobe opacity.':'Teaching radiograph with the device overlays hidden.';
+    }else if(key==='supineEff'){
+      c={...TEACH_NORMAL,film:{background:'teach-supine-effusion'}};
+      caption='Published AP anatomy with simulated posterior layering.';
+    }else{
+      if(key==='eff')return teachPublishedFilm({file:'teach-upright-effusion',label:'Left pleural effusion on the frontal radiograph',page:XR_REFERENCES['f-eff'][0].page});
+      const ref=XR_REFERENCES[PATH_LIBRARY[key]][0];
+      return teachPublishedFilm({...ref,label:ref.title});
+    }
+  }
+  const source=practiceBaseCredit(c);
+  return `<div class="filmbox">${practiceFilm(c,options)}</div><p class="caption">${caption}</p>${source}`;
+}
+
+function teachView(){
+  const st=TEACH[S.ts];
+  const nav=`<div class="steps">${TEACH.map((t,i)=>`<button data-act="tstep" data-i="${i}" ${i===S.ts?'aria-current="step"':''}>${i+1}</button>`).join('')}</div>`;
+  let body=`<div class="kicker">Step ${S.ts+1} of ${TEACH.length}</div><h2>${st.title}</h2>${st.intro||''}`;
+  const v=S.tv;
+  if(st.kind==='abcde'){const cur=v.hl||'A';
+    body+=`<div class="vars">${Object.keys(st.abc).map(k=>`<button data-act="hl" data-k="${k}" aria-pressed="${cur===k}">${k}: ${st.abc[k][0]}</button>`).join('')}</div><div class="note"><b>${st.abc[cur][0]}.</b> ${st.abc[cur][1]}</div>`;}
+  if(st.kind==='quality'){const cur=v.q||'ok';const t={low:'Count the posterior ribs above the right diaphragm. Compare the higher domes, increased lung opacity and broader cardiothymic shadow with the inspiratory image.',ok:'Count the posterior ribs above the right diaphragm and compare the lung volumes with expiration.',hyper:'Look for low, flattened diaphragms and a greater number of ribs above them.'}[cur];
+    body+=`<div class="vars">${[['low','Under-inflated'],['ok','Adequate'],['hyper','Over-inflated']].map(x=>`<button data-act="q" data-k="${x[0]}" aria-pressed="${cur===x[0]}">${x[1]}</button>`).join('')}</div><div class="note ${cur==='ok'?'good':'warn'}">${t}</div>`;}
+  if(st.kind==='levels'){body+=`<div class="toggles"><button class="chip" data-act="aid" data-k="levels" aria-pressed="${S.aid.levels}">Vertebral levels</button><button class="chip" data-act="aid" data-k="land" aria-pressed="${S.aid.land}">Landmark labels</button></div>`;}
+  if(st.kind==='dev'){const D=DEV[st.dev];const cur=v[st.dev]||Object.keys(D.v)[0];
+    body+=`<div class="vars">${Object.keys(D.v).map(k=>`<button class="${D.v[k].good?'ok':'no'}" data-act="dvar" data-d="${st.dev}" data-k="${k}" aria-pressed="${cur===k}">${D.v[k].label}</button>`).join('')}</div>
+     <div class="note ${D.v[cur].good?'good':'bad'}"><b>What you see.</b> ${D.v[cur].find}<br><b>What to do.</b> ${D.v[cur].act}</div>
+     <div class="toggles"><button class="chip" data-act="aid" data-k="zone" aria-pressed="${S.aid.zone}">Show course and tip</button><button class="chip" data-act="aid" data-k="levels" aria-pressed="${S.aid.levels}">Vertebral levels</button></div>`;}
+  if(st.dev==='uvc'&&S.aid.zone)body+=uvcGuide(v.uvc||'ok');
+  if(st.dev==='uac'&&S.aid.zone)body+=uacGuide(false);
+  if(st.kind==='dev'&&XR_REFERENCES['l-'+st.dev])body+=`<button class="btn ghost" data-act="ref" data-id="l-${st.dev}">Compare with clinical images</button>`;
+  if(['ett','uvc','uac','ngt'].includes(st.dev))body+=`<div class="row"><button class="btn ghost" data-act="placementopen" data-k="${st.dev}">Trace on AP and lateral films</button></div>`;
+  if(st.kind==='postop')body+=`<ul>${POSTOP.map(p=>`<li><b>${p.name}.</b> ${p.text}</li>`).join('')}</ul>`;
+  if(st.kind==='path'){const cur=v.p||'ptx';body+=`<div class="vars">${Object.keys(PATH).map(k=>`<button data-act="pth" data-k="${k}" aria-pressed="${cur===k}">${PATH[k].label}</button>`).join('')}</div><ul>${PATH[cur].signs.map(x=>`<li>${x}</li>`).join('')}</ul><button class="btn ghost" data-act="ref" data-id="${PATH_LIBRARY[cur]}">Compare with clinical images</button>`;}
+  if(st.kind==='opacity'){
+    const index=v.opacityIndex??0,c=OPACITY_CASES[index];
+    body+=`<div class="vars" role="group" aria-label="Opacity pattern">${OPACITY_CASES.map((item,i)=>`<button data-act="opacityfilm" data-i="${i}" aria-pressed="${index===i}">${item.opacity.label}</button>`).join('')}</div>
+      <button class="chip" data-act="opacityclues" aria-pressed="${Boolean(v.opacityClues)}">Show image clues</button>
+      <div class="note">${c.q.why}</div>
+      <p><a href="https://www.instagram.com/p/Dgnn3cziazF/" target="_blank" rel="noopener">Teaching reel by @rad.kingsman</a></p>`;
+  }
+  if(st.tips)body+=`<h3>Keep in mind</h3><ul>${st.tips.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+  if(st.pit)body+=`<div class="note warn"><b>Check your policy.</b> ${st.pit}</div>`;
+  body+=`<div class="row"><button class="btn ghost" data-act="tstep" data-i="${S.ts-1}" ${S.ts===0?'disabled':''}>Back</button>${S.ts<TEACH.length-1?`<button class="btn" data-act="tstep" data-i="${S.ts+1}">Next step</button>`:`<button class="btn gold" data-act="case" data-id="${OPACITY_CASES[0].id}">Practice the opacity cases</button>`}</div>`;
+  return labShell(`<div class="lab"><div class="filmcol">${teachRadiograph(st)}</div><div class="panel">${nav}${body}</div></div>`);
+}
+
+/* ---- Practice ---- */
+function startCase(id){
+  const c=CASES.find(x=>x.id===id);
+  S.pcase=c;S.P={cur:0,pick:{},sel:{},rev:{},picking:false,q:null,qrev:false};
+}
+function pts(){const P=S.P,c=S.pcase;let got=0,max=0;
+  c.devs.forEach((d,i)=>{max+=3;if(P.rev[i]){if(P.pick[i]&&P.pick[i].ok)got+=1;if(P.sel[i]===d.v)got+=2}});
+  max+=3;if(P.qrev&&P.q===c.q.a)got+=3;return[got,max]}
+function tolOk(p,tip){
+  if(!p)return false;
+  const dx=p.x==null?0:p.x-tip[0];
+  return Math.hypot(dx,p.y-tip[1])<=14;
+}
+function practiceFinding(c,d){
+  if(d.t==='ett'&&d.v==='ok')return 'The tip is in the trachea, below the thoracic inlet and clearly above the carina.';
+  if(d.t==='ett'&&d.v==='high')return 'The tip projects above the medial clavicles and is high in the trachea.';
+  if(d.t==='uvc'&&d.v==='ok')return 'The line passes through the liver. Its tip projects at the IVC–right atrial junction.';
+  if(d.t==='ngt'&&d.v==='ok')return 'The tube follows the esophagus and curves into the stomach below the diaphragm.';
+  if(c.id==='c1'&&d.t==='ett')return 'The tip is below the carina in the right main bronchus. The left lung is opaque and reduced in volume.';
+  return DEV[d.t].v[d.v].find;
+}
+function practiceBaseCredit(c){
+  const {fullField}=projectedAnatomy(c);
+  const source=fullField?PRACTICE_FULL_SOURCES[c.id]:PRACTICE_CHEST_SOURCES[PRACTICE_CHEST_SOURCE_FOR_CASE[c.id]];
+  return `<details class="caption practice-credit"><summary>Image base and attribution</summary>
+    <p>${c.film.published?'Cropped published radiograph.':c.film.background==='teach-supine-effusion'?'Published chest anatomy with simulated layering fluid.':fullField?'One published neonatal AP exposure covering the chest and abdomen. Native line shadows are suppressed where needed. Device overlays are simulated.':'Published chest anatomy with simulated overlays.'}</p>
+    <p><a href="${source.page}" target="_blank" rel="noopener">${esc(source.title)}</a>
+    · <a href="https://www.pediatricimaging.org" target="_blank" rel="noopener">Image from Pediatric Imaging (www.pediatricimaging.org)</a>
+    · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a></p>
+  </details>`;
+}
+function practiceView(){
+  if(!S.pcase){
+    return labShell(`<div class="lab"><div class="filmcol"><div class="filmbox">${practiceFilm(CASES[8])}</div><p class="caption">Example AP teaching composite.</p>${practiceBaseCredit(CASES[8])}</div>
+     <div class="panel"><div class="kicker">Practice</div><h2>Pick a case</h2><p class="muted">For each device: click the tip on the film, judge the position, then check. Cases end with a decision. Turn on the aids while you learn and turn them off when you are ready.</p>
+     <div class="row"><button class="btn gold" data-act="rand">Random case</button><button class="btn ghost" data-act="placementopen">Review AP and lateral device courses</button><button class="btn ghost" data-act="opacityteach">Review pneumonia vs. edema</button></div>
+     <div class="cases">${CASES.map(c=>`<button class="casebtn" data-act="case" data-id="${c.id}"><b>${c.title}</b><span>${c.age}. ${c.sub}</span></button>`).join('')}</div></div></div>`);
+  }
+  const c=S.pcase,P=S.P,[got,max]=pts();
+  const anatomy=c.opacity?null:projectedAnatomy(c);
+  const tips=c.devs.map(d=>practiceDeviceTrace(anatomy,d).tip);
+  const marks=[];
+  tips.forEach(([x,y],i)=>{
+    const pick=P.pick[i];
+    if(pick)marks.push({k:'you',x:pick.x??200,y:pick.y});
+    if(P.rev[i])marks.push({k:'truth',x,y});
+  });
+  const fo={levels:practiceAid.levels,land:practiceAid.land,marks,pick:P.picking,id:'filmP'};
+  let body=`<div class="kicker">${c.age}</div><h2>${c.title}</h2><div class="stem">${c.stem}</div>`;
+  c.devs.forEach((d,i)=>{
+    const D=DEV[d.t],isCur=P.cur===i,rev=P.rev[i];
+    body+=`<div class="dev" data-cur="${isCur?1:0}"><header><span>${i+1}. ${D.name}</span><span class="pts">${rev?((P.pick[i]&&P.pick[i].ok?1:0)+(P.sel[i]===d.v?2:0))+' of 3':'3 points'}</span></header>`;
+    if(isCur||rev){
+      body+=`<p class="muted" style="margin:8px 0 4px">Step 1. ${rev?'You marked':'Click'} the tip on the film.</p>`;
+      if(!rev)body+=`<div class="row" style="margin:6px 0"><button class="btn ${P.picking?'gold':'ghost'}" data-act="pickon" data-i="${i}">${P.pick[i]?'Move the mark':'Mark the tip'}</button><label class="muted">or choose a level <select data-act="lvl"><option value="">level</option>${Array.from({length:17},(_,k)=>`<option value="${k+1}">${k<12?'T'+(k+1):'L'+(k-11)}</option>`).join('')}</select></label></div>`;
+      body+=`<p class="muted" style="margin:8px 0 4px">Step 2. Judge the position.</p>${Object.keys(D.v).map(k=>{let cls='opt';if(rev){if(k===d.v)cls+=' right';else if(P.sel[i]===k)cls+=' wrong'}return`<button class="${cls}" data-act="sel" data-i="${i}" data-k="${k}" aria-pressed="${P.sel[i]===k}" ${rev?'disabled':''}>${D.v[k].label}</button>`}).join('')}`;
+      if(!rev)body+=`<div class="row"><button class="btn" data-act="reveal" data-i="${i}" ${(P.pick[i]&&P.sel[i])?'':'disabled'}>Check this device</button></div>`;
+      else{const T=D.v[d.v];body+=`<div class="note ${T.good?'good':'bad'}"><b>${P.pick[i]&&P.pick[i].ok?'Your tip mark was close.':'Your tip mark was off; the green ring shows the tip.'}</b> Projected level: ${lvlName(tips[i][1])}.<br>${practiceFinding(c,d)}<br><b>Action.</b> ${T.act}</div>`}
+    }else body+=`<div class="row" style="margin:6px 0"><button class="btn ghost" data-act="cur" data-i="${i}">Open</button></div>`;
+    body+='</div>';
+  });
+  const allRev=c.devs.every((_,i)=>P.rev[i]);
+  if(allRev||!c.devs.length){
+    body+=`<div class="dev" data-cur="1"><header><span>Decision</span><span class="pts">${P.qrev?(P.q===c.q.a?3:0)+' of 3':'3 points'}</span></header><p style="margin:8px 0">${c.q.t}</p>${c.q.o.map((o,j)=>{let cls='opt';if(P.qrev){if(j===c.q.a)cls+=' right';else if(j===P.q)cls+=' wrong'}return`<button class="${cls}" data-act="qa" data-j="${j}" aria-pressed="${P.q===j}" ${P.qrev?'disabled':''}>${o}</button>`}).join('')}
+      ${P.qrev?`<div class="note ${P.q===c.q.a?'good':'bad'}">${c.q.why}</div>`:`<div class="row"><button class="btn" data-act="qrev" ${P.q==null?'disabled':''}>Check answer</button></div>`}</div>`;
+  }
+  if(P.qrev){
+    const next=c.opacity?OPACITY_CASES.find(item=>item!==c):null;
+    body+=`<div class="panel" style="margin-top:18px;background:#F7F8FA"><div class="kicker">Case score</div><div class="score">${got} / ${max}</div><div class="row">${next?`<button class="btn gold" data-act="case" data-id="${next.id}">Compare another opacity case</button>`:'<button class="btn gold" data-act="rand">Another case</button>'}<button class="btn ghost" data-act="case" data-id="${c.id}">Retry this case</button><button class="btn ghost" data-act="cases">All cases</button></div></div>`;
+  }
+  if(P.qrev){
+    const links=PRACTICE_READING[c.id].map(([title,url])=>`<li><a href="${url}" target="_blank" rel="noopener">${title}</a></li>`).join('');
+    body+=`<details class="slot"><summary>${c.opacity?'Further reading':'Compare with clinical radiographs'}</summary>
+      ${referenceCases(c.id,PRACTICE_REFERENCES[c.id])}<ul>${links}</ul></details>`;
+    if(anatomy?.fullField)body+=`<div class="row"><button class="btn ghost" data-act="placementopen">Review the AP and lateral placement example</button></div>`;
+  }
+  const aids=`<div class="toggles"><button class="chip" data-act="aid" data-k="levels" aria-pressed="${practiceAid.levels}">Vertebral levels</button><button class="chip" data-act="aid" data-k="land" aria-pressed="${practiceAid.land}">Landmarks</button><button class="chip" data-act="aid" data-k="ribs" aria-pressed="${practiceAid.ribs}">Rib-count guide</button></div>`;
+  const ribGuide=practiceAid.ribs?`<p class="caption">Start where the posterior ribs meet the spine and follow their flatter arcs across the right lung. Count the arcs visible above the right hemidiaphragm.</p>`:'';
+  const radiograph=c.opacity?opacityRadiograph(c,P.qrev,P.qrev):
+    `<div class="filmbox">${practiceFilm(c,fo)}</div>${aids}${ribGuide}<p class="caption">${P.picking?'Click on the film to place your mark.':'Teaching radiograph. Use the aids to check your read.'}</p>${practiceBaseCredit(c)}`;
+  return labShell(`<div class="lab"><div class="filmcol">${radiograph}</div><div class="panel"><div class="row" style="margin-top:0"><button class="btn ghost" data-act="cases">All cases</button><span class="muted">Score so far ${got} of ${max}</span></div>${body}</div></div>`);
+}
+
+/* ---- Check-off ---- */
+function checkView(){
+  const C=S.cs;
+  if(!C.case){
+    return labShell(`<div class="lab"><div class="filmcol"><div class="filmbox">${film({thymus:1})}</div></div><div class="panel"><div class="kicker">Preceptor check-off</div><h2>Observed read of a film</h2><p class="muted">The learner reads an assigned film aloud with no aids. The preceptor marks each skill. Safety-critical skills must all be met. The learner passes with every critical item and at least 9 of 12 in total.</p><div class="row"><button class="btn gold" data-act="cstart">Assign a random film</button></div><p class="muted">Cases already seen in practice are fine to reuse; the check-off tests the read, not the memory of the answer.</p></div></div>`);
+  }
+  const c=C.case;
+  const done=Object.keys(C.done).filter(k=>C.done[k]).length;
+  const critOk=CHECK.every((x,i)=>!x[1]||C.done[i]);
+  const pass=critOk&&done>=9;
+  const anatomy=projectedAnatomy(c);
+  const tips=c.devs.map(d=>practiceDeviceTrace(anatomy,d).tip);
+  const marks=C.key?tips.map(([x,y])=>({k:'truth',x,y})):[];
+  const key=C.key?`<table class="key"><thead><tr><th>Device</th><th>Truth</th><th>Level</th></tr></thead><tbody>${c.devs.map((d,i)=>{const T=DEV[d.t].v[d.v];return`<tr><td>${DEV[d.t].name}</td><td>${T.label}</td><td>${lvlName(tips[i][1])}</td></tr>`}).join('')||'<tr><td colspan="3">No devices on this film.</td></tr>'}</tbody></table><p style="margin-top:10px"><b>Decision.</b> ${c.q.o[c.q.a]}. ${c.q.why}</p>${c.urgent?'<div class="note bad"><b>Urgent finding.</b> The learner should name it first.</div>':''}`:'';
+  return labShell(`<div class="lab"><div class="filmcol"><div class="filmbox">${practiceFilm(c,{marks})}</div><p class="caption">Assigned teaching composite.</p>${practiceBaseCredit(c)}</div>
+   <div class="panel"><div class="kicker">Preceptor check-off</div><h2>Observed read</h2><p class="stem">${c.age}. ${c.stem}</p>
+   <div class="fields"><input data-act="nm" data-f="l" placeholder="Learner name" value="${esc(C.names.l)}" aria-label="Learner name"><input data-act="nm" data-f="p" placeholder="Preceptor name" value="${esc(C.names.p)}" aria-label="Preceptor name"><textarea data-act="nm" data-f="n" placeholder="Notes" aria-label="Notes">${esc(C.names.n)}</textarea></div>
+   ${CHECK.map((x,i)=>`<label class="chk"><input type="checkbox" data-act="ck" data-i="${i}" ${C.done[i]?'checked':''}><span>${x[0]}${x[1]?'<span class="crit">Critical</span>':''}</span></label>`).join('')}
+   <div class="note ${pass?'good':critOk?'warn':'bad'}" style="margin-top:16px"><b>${done} of 12 met.</b> ${pass?'Meets the standard.':!critOk?'A critical skill is not yet met.':'Needs '+(9-done)+' more.'}</div>
+   <div class="row"><button class="btn ghost" data-act="ckey">${C.key?'Hide':'Show'} answer key (preceptor)</button><button class="btn ghost" data-act="cstart">Different film</button><button class="btn" data-act="print">Print record</button></div>${key}</div></div>`);
+}
+
+/* ---- Library ---- */
+function referenceCases(id,entries=XR_REFERENCES[id]){
+  if(!entries)return '';
+  return `<section class="reference-cases" tabindex="-1" aria-labelledby="reference-title"><h3 id="reference-title">Clinical reference images</h3>
+    ${entries.map(entry=>`<figure><img src="${esc(entry.image)}" alt="${esc(entry.title)}" loading="lazy">
+      <figcaption><b>${esc(entry.title)}</b><p>${esc(entry.note)}</p>
+        <p><a href="${esc(entry.page)}" target="_blank" rel="noopener">Source case and interpretation</a></p>
+        <p><a href="https://www.pediatricimaging.org" target="_blank" rel="noopener">Image from Pediatric Imaging (www.pediatricimaging.org)</a> ·
+        <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a> · Resized for reference</p>
+      </figcaption></figure>`).join('')}
+  </section>`;
+}
+
+function libView(){
+  const L=S.lib,cats=['All',...Array.from(new Set(LIB.map(x=>x.cat)))];
+  const items=LIB.filter(x=>(L.cat==='All'||x.cat===L.cat)&&(!L.q||(x.title+' '+x.pts.join(' ')).toLowerCase().includes(L.q.toLowerCase())));
+  const sel=LIB.find(x=>x.id===L.sel);
+  let det='<div class="panel"><h2>Select an entry</h2><p class="muted">Review teaching points and compare the schematic with clinical examples where available.</p></div>';
+  if(sel){
+    const fo=sel.film?{thymus:1,...sel.film}:null;
+    const imgs=(L.local[sel.id]||[]);
+    det=`<div class="panel"><div class="kicker">${sel.cat}</div><h2>${sel.title} <span class="status ${sel.status}">${sel.status}</span></h2>
+     ${fo?`<div class="filmbox" style="max-width:340px;margin:14px 0">${film(fo)}</div>`:'<div class="note warn">No schematic yet. This entry is waiting on licensed or de-identified images.</div>'}
+     <h3>Teaching points</h3><ul>${sel.pts.map(x=>`<li>${x}</li>`).join('')}</ul>
+     ${sel.pit.length?`<h3>Pitfalls</h3><ul>${sel.pit.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}
+     <h3>Sources</h3><ul>${sel.src.map(x=>`<li>${x}</li>`).join('')}</ul>
+     ${referenceCases(sel.id)}
+     <div class="slot"><b>Preview your own image</b><p style="margin:6px 0">Choose a de-identified image. It stays in this browser tab until you close it.</p>${imgs.map(m=>`<img src="${m.src}" alt="${esc(m.cap)}"><p>${esc(m.cap)}</p>`).join('')}<input type="file" accept="image/*" id="imgIn" aria-label="Load an image for this entry"></div></div>`;
+  }
+  return labShell(`<div class="lib"><div><div class="libtools"><input id="libq" type="search" placeholder="Search the library" value="${esc(L.q)}" aria-label="Search the library"></div>
+    <div class="toggles" style="margin:0 0 16px">${cats.map(c=>`<button class="chip" data-act="lcat" data-k="${c}" aria-pressed="${L.cat===c}">${c}</button>`).join('')}</div>
+    ${items.map(x=>`<button class="entry" data-act="lsel" data-id="${x.id}" aria-pressed="${L.sel===x.id}"><span><b>${x.title}</b><small>${x.cat}</small></span><span class="status ${x.status}">${x.status}</span></button>`).join('')||'<p class="muted">Nothing matches. Clear the search or pick another category.</p>'}</div>${det}</div>`);
+}
+
+/* ---- Congenital heart disease ---- */
+const CHD_APPROACH=[
+  ['Projection and technique','Check AP versus PA, rotation, inspiration and exposure. Portable AP views and low lung volumes can make the cardiac silhouette look larger.'],
+  ['Pulmonary vessels','Trace vessels from the hila into the lungs. Describe the markings as prominent, sparse or within the expected range. Prominent branching vessels can reflect high flow. Hazy margins and interstitial opacity can suggest venous congestion.'],
+  ['Aortic arch','Check the arch side and contour against the side marker. In an older child, an abnormal arch contour and inferior rib notching can suggest coarctation.'],
+  ['Main pulmonary artery','Review the left upper cardiac contour and the hila. Prominent central arteries with thin peripheral branches suggest a different pattern from prominent vessels extending to the lung periphery.'],
+  ['Cardiac silhouette and situs','Describe overall size, apex direction and mediastinal shape. Compare cardiac position with the side marker and abdominal landmarks. Use age and projection when judging size.'],
+  ['Chest wall and context','Review the ribs, spine and any postoperative hardware. Assess the sternum in profile when a lateral film is available. Use known oxygenation and age to interpret the imaging pattern.']
+];
+const CHD_FLOW=['Increased pulmonary vascularity','Decreased pulmonary vascularity','Pulmonary vascularity within the expected range'];
+const CHD_CASES=[
+  {
+    title:'Preschool child with cyanosis', diagnosis:'Tetralogy of Fallot',
+    source:'2019/10/10/preschooler-with-cyanosis/', views:[['AP','chd-04-full.png']],
+    question:'How would you describe the pulmonary vascularity?', options:CHD_FLOW, answer:1,
+    findings:'Pulmonary vessels are relatively sparse. The upturned apex gives the cardiac silhouette a boot-like contour.',
+    lesson:'Decreased pulmonary flow with an upturned apex supports a right ventricular outflow obstruction pattern. In tetralogy of Fallot, the extent of outflow obstruction helps determine pulmonary blood flow.'
+  },
+  {
+    title:'Toddler with respiratory distress', diagnosis:'Atrial septal defect',
+    source:'2026/10/20/toddler-with-respiratory-distress-6/', views:[['AP','chd-19-left.png'],['Lateral','chd-19-right.png']],
+    question:'What is the dominant pattern on the frontal view?', options:[
+      'Sparse pulmonary vessels and an upturned apex',
+      'Enlarged cardiac silhouette and prominent pulmonary vessels',
+      'Focal airspace opacity with otherwise normal vascularity'
+    ], answer:1,
+    findings:'The cardiac silhouette is enlarged and the pulmonary vessels are prominent. The published case describes clear lung fields.',
+    lesson:'A left-to-right shunt can increase pulmonary flow. On the lateral view, locate the anterior chest wall and look for the sternum in profile, with the thoracic spine behind the lungs.'
+  },
+  {
+    title:'Infant with poor weight gain', diagnosis:'Ventricular septal defect',
+    source:'2023/12/14/infant-with-failure-to-thrive-2/', views:[['AP','chd-14-full.png']],
+    related:'https://doi.org/10.53347/rID-7445',
+    question:'Which combination fits this film?', options:[
+      'Cardiac enlargement and prominent pulmonary vascular markings',
+      'Cardiac enlargement and sparse pulmonary vascular markings',
+      'Focal hyperinflation with a small cardiac silhouette'
+    ], answer:0,
+    findings:'The cardiac silhouette is enlarged, with marked pulmonary vascular congestion in the published case.',
+    lesson:'A hemodynamically important left-to-right shunt can enlarge the cardiac silhouette and increase pulmonary flow. Similar appearances occur with other shunt lesions.'
+  },
+  {
+    title:'Infant with cyanosis', diagnosis:'Dextro-transposition of the great arteries',
+    source:'2019/10/07/infant-with-cyanosis/', views:[['AP','chd-02-full.png']],
+    question:'What pattern do the cardiac silhouette and lung vessels suggest?', options:[
+      'Upturned apex and reduced vascularity',
+      'Focal collapse with mediastinal shift',
+      'Oval silhouette, narrow upper mediastinum and increased vascularity'
+    ], answer:2,
+    findings:'The upper mediastinum is relatively narrow above an oval cardiac silhouette, with prominent pulmonary vessels.',
+    lesson:'The classic “egg on a string” appearance is a clue when present. Clinical context and echocardiography establish the great-artery connections.'
+  },
+  {
+    title:'School-age child with weak femoral pulses', diagnosis:'Coarctation of the aorta',
+    source:'2019/10/13/school-ager-with-diminished-femoral-pulses/', views:[['AP','chd-06-full.png']],
+    related:'https://doi.org/10.53347/rID-6274',
+    question:'Which paired findings point toward the aortic arch?', options:[
+      'Figure-of-three arch contour and bilateral rib notching',
+      'Oval heart and narrow superior mediastinum',
+      'Diffuse pulmonary vascular prominence and a box-shaped heart'
+    ], answer:0,
+    findings:'Look for the figure-of-three contour at the arch and notching along the lower margins of several ribs.',
+    lesson:'Enlarged collateral intercostal vessels can contribute to rib notching over time. This example comes from an older child.'
+  },
+  {
+    title:'Newborn with cyanosis', diagnosis:'Ebstein anomaly',
+    source:'2019/10/11/newborn-with-cyanosis/', views:[['AP','chd-05-full.png']],
+    related:'https://doi.org/10.53347/rID-7442',
+    question:'How would you pair the heart size and pulmonary vascularity?', options:[
+      'Normal heart size with increased pulmonary vascularity',
+      'Marked cardiac enlargement with decreased pulmonary vascularity',
+      'Mild cardiac enlargement with focal lower-lobe opacity'
+    ], answer:1,
+    findings:'The cardiac silhouette is markedly enlarged and box-like. The published case describes decreased pulmonary vascular markings.',
+    lesson:'Severe Ebstein anomaly can give a very large cardiac silhouette through right-sided enlargement. Compare it with the enlarged heart and prominent lung vessels in the ventricular septal defect case.'
+  },
+  {
+    title:'Infant with cyanosis and prominent lung vessels', diagnosis:'Supradiaphragmatic total anomalous pulmonary venous return',
+    source:'2019/10/08/infant-with-cyanosis-2/', views:[['AP','chd-03-top.png']],
+    related:'https://doi.org/10.53347/rID-27800',
+    question:'Where is the distinctive contour in this case?', options:[
+      'At the inferior cardiac apex only',
+      'At the aortic isthmus with associated rib notching',
+      'In the upper mediastinum above the cardiac silhouette'
+    ], answer:2,
+    findings:'The upper mediastinum widens above the cardiac silhouette, giving the classic snowman configuration in this source case.',
+    lesson:'Dilated systemic veins can form the upper part of this contour in the supracardiac drainage pattern. The next case shows a different pulmonary venous drainage pattern.'
+  },
+  {
+    title:'Cyanotic newborn with two films one week apart', diagnosis:'Infradiaphragmatic total anomalous pulmonary venous return',
+    source:'2023/12/17/newborn-with-cyanosis-2/', views:[['Initial AP','chd-15-top.png'],['AP one week later','chd-15-bottom.png']],
+    question:'What interval change did the source case report?', options:[
+      'Increasing cardiac size and pulmonary congestion',
+      'Decreasing cardiac size and clearing congestion',
+      'New focal lobar collapse'
+    ], answer:0,
+    findings:'Both cardiac size and pulmonary congestion increased on the later film.',
+    lesson:'Pulmonary venous drainage patterns can have very different radiographic appearances. Review the sequence and clinical context before relying on any classic silhouette.'
+  },
+  {
+    title:'Newborn with cyanosis and umbilical lines', diagnosis:'Hypoplastic left heart syndrome',
+    source:'2026/12/17/newborn-with-cyanosis-4/', views:[['AP','chd-21-full.png']],
+    question:'What does the published case describe beyond the line positions?', options:[
+      'Sparse pulmonary vessels with a boot-like silhouette',
+      'Cardiac enlargement with mildly prominent pulmonary vessels',
+      'Normal cardiac size with a focal upper-lobe opacity'
+    ], answer:1,
+    findings:'The published case describes an enlarged cardiac silhouette and mildly increased pulmonary vascularity.',
+    lesson:'The radiograph shows the external cardiac silhouette and pulmonary pattern. The relative sizes of the chambers and great vessels are assessed with echocardiography.'
+  }
+];
+
+function cardiacComparisonView(){
+  const views=[
+    ['ap','AP supine','Widened cardiac silhouette on both sides of the mediastinum'],
+    ['lateral','Cross-table lateral schematic · anterior on image left','Posterior expansion of the cardiac silhouette with a smaller retrocardiac lung space'],
+  ];
+  const rows=views.map(([view,label,finding])=>`
+    <h3>${label}</h3>
+    ${[['normal','Normal',`Normal cardiac silhouette for the synthetic newborn`],
+       ['enlarged','Cardiomegaly',finding]].map(([key,caption,description])=>{
+      const url=`radiograph-studio/assets/cardiac-comparison/${key}-${view}.png`;
+      return `<figure>
+        <figcaption>${caption}</figcaption>
+        <a class="filmbox" href="${url}" target="_blank" rel="noopener" aria-label="Open full-size ${caption} ${view} image">
+          <img src="${url}" width="1024" height="852" alt="${description}">
+        </a>
+      </figure>`;
+    }).join('')}`).join('');
+  return labShell(`
+    <section class="chd-intro" aria-labelledby="cardiac-comparison-title">
+      <button class="btn ghost" data-act="cardiacclose">← CHD cases</button>
+      <h2 id="cardiac-comparison-title" tabindex="-1">Newborn cardiac size</h2>
+      <p class="muted">Compare the right and left cardiac borders on the AP views, then follow the posterior heart border and the dark lung space behind it on the laterals. Both examples depict a fictional term newborn.</p>
+    </section>
+    <div class="cardiac-comparison" aria-label="Normal versus cardiomegaly in two projections">${rows}</div>
+    <details class="panel chd-approach cardiac-answers">
+      <summary>Reveal teaching findings</summary>
+      <ul>
+        <li><strong>AP supine.</strong> The enlarged case has a wider cardiomediastinal silhouette. Compare the contours at the same projection and similar lung volume. The adult upright PA 0.50 cardiothoracic ratio threshold is unsuitable here.</li>
+        <li><strong>Cross-table lateral.</strong> In both cases the heart meets the lower sternum and diaphragm. The enlarged example extends farther toward the spine and reduces the dark retrocardiac lung space.</li>
+        <li><strong>What the case teaches.</strong> The depicted finding is an enlarged cardiac silhouette. Its cause requires other clinical information and imaging. The case isolates the silhouette and has no superimposed devices.</li>
+      </ul>
+      <div class="chd-sources"><a href="https://clinicalpub.com/fundamentals-of-pediatric-radiology/" target="_blank" rel="noopener">Pediatric cardiac size and lateral anatomy</a><a href="https://thoracickey.com/chest-roentgenography/" target="_blank" rel="noopener">Cardiothoracic ratio and newborn limitations</a></div>
+    </details>`);
+}
+
+function chdView(){
+  const state=S.chd;
+  if(state.showCardiacComparison)return cardiacComparisonView();
+  if(state.showNormals)return normalCxrView();
+  const current=CHD_CASES[state.index];
+  const answer=state.answers[state.index]||{};
+  const [projection,file]=current.views[state.projection];
+  const imagePath='pediatric-chd-cases/images/'+file;
+  const caseUrl='https://pediatricimaging.org/'+current.source;
+  const last=state.index===CHD_CASES.length-1;
+  const figure=`<figure class="chd-film">
+    <div class="filmbox"><a href="${imagePath}" target="_blank" rel="noopener" aria-label="Open full-size ${projection} radiograph"><img src="${imagePath}" alt="${projection} chest radiograph for the current teaching case" width="512" height="512"></a></div>
+    <figcaption class="caption">${projection} · Image from <a href="https://www.pediatricimaging.org" target="_blank" rel="noopener">Pediatric Imaging (www.pediatricimaging.org)</a> · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a></figcaption>
+  </figure>`;
+  return labShell(`
+    <section class="chd-intro" aria-labelledby="chd-title">
+      <h2 id="chd-title">Congenital heart disease</h2>
+      <p class="muted">Describe the film before revealing the case diagnosis. Chest radiographs can narrow the differential. Echocardiography establishes cardiac anatomy.</p>
+      <button class="btn ghost" data-act="normalopen">Normal reference review</button>
+      <button class="btn ghost" data-act="cardiacopen">Normal vs cardiomegaly</button>
+    </section>
+    <details id="chd-approach" class="panel chd-approach" ${state.showApproach?'open':''}>
+      <summary>Chest X-ray reading checklist</summary>
+      <ol>${CHD_APPROACH.map(([label,description])=>`<li><strong>${label}.</strong> ${description}</li>`).join('')}</ol>
+      <div class="chd-sources">
+        <a href="https://radiopaedia.org/articles/congenital-heart-disease-chest-x-ray-an-approach?lang=us" target="_blank" rel="noopener">Radiopaedia CHD approach</a>
+        <a href="https://pediatricimaging.org/ddx/ddx-of-congenital-heart-disease/" target="_blank" rel="noopener">Pediatric Imaging differential</a>
+        <a href="https://www.cdc.gov/heart-defects/about/specific-heart-defects.html" target="_blank" rel="noopener">CHD definitions</a>
+      </div>
+    </details>
+    <div class="lab chd-layout">
+      <div class="filmcol">
+        <div class="chd-controls"><label for="chd-case">Case</label><select id="chd-case">
+          ${CHD_CASES.map((c,i)=>`<option value="${i}" ${i===state.index?'selected':''}>${i+1}. ${c.title}</option>`).join('')}
+        </select></div>
+        ${current.views.length>1?`<div class="toggles chd-projections" role="group" aria-label="Radiograph view">${current.views.map(([view],i)=>`<button class="chip" data-act="chdview" data-i="${i}" aria-pressed="${state.projection===i}">${view}</button>`).join('')}</div>`:''}
+        ${figure}
+      </div>
+      <section class="panel" aria-labelledby="chd-case-title">
+        <h2 id="chd-case-title">${current.title}</h2>
+        <fieldset class="chd-question"><legend>${current.question}</legend>
+          ${current.options.map((option,i)=>`<button class="opt${answer.checked&&i===current.answer?' right':answer.checked&&answer.choice===i?' wrong':''}" data-act="chdchoice" data-i="${i}" aria-pressed="${answer.choice===i}" ${answer.checked?'disabled':''}>${option}</button>`).join('')}
+        </fieldset>
+        <div class="row">
+          ${answer.checked?'<button class="btn ghost" data-act="chdretry">Try again</button>':`<button class="btn gold" data-act="chdcheck" ${answer.choice===undefined?'disabled':''}>Check answer</button>`}
+          <button class="btn ghost" data-act="chdnext" ${last?'disabled':''}>Next case</button>
+        </div>
+        ${answer.checked?`<div id="chd-feedback" tabindex="-1">
+          <p class="note ${answer.choice===current.answer?'good':'warn'}"><strong>${answer.choice===current.answer?'Correct.':'Review the film.'}</strong> ${current.options[current.answer]}.</p>
+          <h3>What to look for</h3><p>${current.findings}</p>
+          <h3>Published case diagnosis</h3><p><strong>${current.diagnosis}</strong></p><p>${current.lesson}</p>
+          <div class="chd-sources chd-reading"><a href="${caseUrl}" target="_blank" rel="noopener">Read the original Pediatric Imaging case</a>
+          ${current.related?`<a href="${current.related}" target="_blank" rel="noopener">Compare a Radiopaedia case</a>`:''}</div>
+        </div>`:''}
+      </section>
+    </div>`);
+}
+
+function selectChdCase(index){
+  S.chd.index=index;
+  S.chd.projection=0;
+}
+
+/* ---- User-labeled normal radiographs ---- */
+function selectNormalFile(index){
+  const state=S.normal;
+  if(state.url)URL.revokeObjectURL(state.url);
+  state.index=index;
+  state.url=state.files[index]?URL.createObjectURL(state.files[index]):'';
+}
+
+function loadNormalFiles(files){
+  const state=S.normal;
+  const reviewed=new Map();
+  for(const file of files){
+    const entry=Object.hasOwn(NORMAL_CXR_REVIEW,file.name)?NORMAL_CXR_REVIEW[file.name]:null;
+    if(entry&&entry[0]===file.size)reviewed.set(file.name,file);
+  }
+  state.files=Array.from(reviewed.values()).sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
+  state.skipped=files.length-state.files.length;
+  state.loaded=true;
+  selectNormalFile(0);
+}
+
+function normalCxrView(){
+  const state=S.normal;
+  const file=state.files[state.index];
+  const available=typeof NORMAL_CXR_REVIEW!=='undefined';
+  const loadMessage=state.files.length?`${state.files.length} reviewed files opened.`:'No reviewed JPEGs matched this selection.';
+  const result=state.loaded?`<p role="status">${loadMessage}${state.skipped?` ${state.skipped} entries were skipped.`:''}</p>`:'';
+  let review='';
+  if(file){
+    const [,width,height,matching,note]=NORMAL_CXR_REVIEW[file.name];
+    review=`<div class="lab chd-layout">
+      <section class="filmcol" aria-label="Normal reference image">
+        <div class="chd-controls"><label for="normal-file">Radiograph</label><select id="normal-file">${state.files.map((entry,i)=>`<option value="${i}" ${i===state.index?'selected':''}>${esc(entry.name)}</option>`).join('')}</select></div>
+        <div class="toggles chd-projections">
+          <button class="chip" data-act="normalprev" ${state.index===0?'disabled':''}>Previous image</button>
+          <button class="chip" data-act="normalnext" ${state.index===state.files.length-1?'disabled':''}>Next image</button>
+        </div>
+        <figure class="chd-film">
+          <div class="filmbox"><a href="${state.url}" target="_blank" rel="noopener" aria-label="Open original radiograph"><img src="${state.url}" alt="Frontal reference radiograph ${esc(file.name)}" width="${width}" height="${height}"></a></div>
+          <figcaption class="caption">${esc(file.name)} · ${width} × ${height} px</figcaption>
+        </figure>
+      </section>
+      <section class="panel" aria-labelledby="normal-image-review">
+        <h2 id="normal-image-review">Image review</h2>
+        <dl class="normal-review-meta">
+          <dt>Supplied label</dt><dd>Normal</dd>
+          <dt>Visible projection</dt><dd>Single frontal view</dd>
+        </dl>
+        ${matching?`<p class="note">Pixel-identical copy in this folder: ${esc(matching)}.</p>`:''}
+        ${note?`<p class="note">${esc(note)}</p>`:''}
+        <h3>Compare with the CHD films</h3>
+        <ul>
+          <li>Check the clavicles and spine for rotation before comparing cardiac size.</li>
+          <li>Compare lung inflation and how far vessels extend toward the periphery.</li>
+          <li>Follow the cardiac and mediastinal contours before looking at the CHD case diagnosis.</li>
+        </ul>
+        <p class="muted chd-reading">The normal label comes from the supplied dataset. This review describes projection and image technique.</p>
+      </section>
+    </div>`;
+  }
+  return labShell(`<section class="chd-intro" aria-labelledby="normal-title">
+    <button class="crumb" data-act="normalclose">← CHD cases</button>
+    <h2 id="normal-title">Normal pediatric references</h2>
+    <p class="muted">208 reviewed JPEGs, all single frontal views. One matching pair leaves 207 distinct images.</p>
+  </section>
+  <section class="panel normal-loader" aria-label="Open the reviewed folder">
+    ${available?`<label for="normal-folder"><strong>Choose the supplied Normal folder</strong></label>
+    <p class="muted">The original images open in this tab and stay on your device.</p>
+    <input id="normal-folder" type="file" webkitdirectory multiple accept="image/jpeg">`:'<p>The local review index could not be loaded.</p>'}
+    ${result}
+    <p class="chd-reading"><a href="normal-cxr-review.csv" download>Download the 208-image review</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/33958315/" target="_blank" rel="noopener">Pediatric X-ray quality review</a></p>
+  </section>${review}`);
+}
+
+/* ---- Neonatal device positioning ---- */
+const NEONATAL_TUBE_REFERENCE='https://radiologyassistant.nl/pediatrics/abdominal-masses/lines-and-tubes-in-neonates';
+
+function uvcGuide(variant){
+  return `<p class="caption">Gold traces the simulated catheter. Blue labels show approximate AP landmarks.
+    ${variant==='low'?'The dashed blue path shows the expected route through the ductus venosus. This catheter turns toward the right portal system and ends within the liver.':
+      variant==='deep'?'The catheter follows the expected route through the liver, then continues past the IVC–right atrial junction into the atrium.':''}</p>`;
+}
+
+function uacGuide(compareUvc){
+  return `<p class="caption">Gold shows the selected UAC course and tip. The other rings mark alternative tips along the arterial route.
+    ${compareUvc?'The dashed blue UVC rises from the umbilicus through the liver to the IVC–right atrial junction.':''}</p>`;
+}
+
+const PLACEMENT_DEVICES={
+  uvc:{
+    button:'UVC', title:'Umbilical venous catheter',
+    course:'From the umbilicus, trace the line superiorly into the liver, through the left portal vein and ductus venosus, then into the IVC.',
+    target:'The tip should project at the IVC–right atrial junction near the diaphragm, outside the heart. The frontal projection only approximates the junction. Ultrasound can localize the tip.',
+    source:NEONATAL_TUBE_REFERENCE+'#umbilical-vein-catheter',
+    variants:[
+      ['ok','IVC–right atrial junction','The tip ends near the diaphragm at the lower edge of the heart.'],
+      ['deep','Right atrium','The line continues above the expected junction and ends over the right atrium.'],
+      ['low','Right portal branch','The catheter turns toward the patient’s right into the portal system and ends within the liver, below the IVC–right atrial junction.']
+    ]
+  },
+  uac:{
+    button:'UAC', title:'Umbilical arterial catheter',
+    course:'Trace the UAC from the umbilicus down into the pelvis. It turns through the internal iliac artery and ascends via the common iliac artery into the aorta.',
+    target:'This simulator uses T6–T9 for a high tip and L3–L4 for a low tip. Check the full course and the unit’s accepted levels.',
+    source:NEONATAL_TUBE_REFERENCE+'#umbilical-artery-line',
+    variants:[
+      ['high','High · T7','The catheter makes its pelvic turn and ends in the descending thoracic aorta at T7.'],
+      ['low','Low · L3','The same pelvic turn leads to a tip in the lower abdominal aorta near L3, within the lab’s low target.'],
+      ['danger','Malposition · T12','The tip ends near the origins of major abdominal arteries at about T12, between the high and low teaching targets.']
+    ]
+  },
+  ngt:{
+    button:'NG tube', title:'Nasogastric tube',
+    course:'Trace the tube down the esophagus, past the carina without turning into a bronchus, then across the diaphragm into the stomach.',
+    target:'For this gastric tube, the tip and proximal side port belong below the gastroesophageal junction, within the stomach.',
+    source:'https://www.rch.org.au/rchcpg/hospital_clinical_guideline_index/Nasogastric_and_Orogastric_Tube_Insertion_and_Management/',
+    variants:[
+      ['ok','Gastric body','The tube crosses the diaphragm and curves toward the patient’s left into the stomach.'],
+      ['bronch','Right bronchial tree','The course turns at the carina and ends in the right lung. This is airway placement.']
+    ]
+  },
+  njt:{
+    button:'NJ tube', title:'Nasojejunal tube',
+    course:'Follow the esophagus and stomach to the pylorus. The duodenal course sweeps toward the patient’s right, crosses back left, then turns at the duodenojejunal flexure.',
+    target:'For jejunal feeding, follow the tube beyond the duodenojejunal flexure into proximal jejunum. Confirm feeding-port location as well when the tube has a long weighted tip.',
+    source:'https://achpccg.com/wp-content/uploads/2024/05/tms-ach-physician-ed-enteral-feeding-tube-dislodgement.pdf#page=3',
+    variants:[
+      ['ok','Proximal jejunum','The tube crosses the midline twice after entering the stomach. The tip ends beyond the duodenojejunal turn on the patient’s left.'],
+      ['duodenal','Duodenal tip','The tube passes the pylorus but ends before the duodenojejunal flexure.'],
+      ['gastric','Coiled in stomach','The distal tube loops in the stomach and never follows the duodenal sweep.']
+    ]
+  },
+  ett:{
+    button:'ETT', title:'Endotracheal tube',
+    course:'Follow the tube down the tracheal air column. Compare the tip with the thoracic inlet and carina, and check head and neck position.',
+    target:'The neutral-position target is the mid-trachea, below the thoracic inlet and above the carina. Neck flexion can move the tip deeper, while extension can move it higher.',
+    source:NEONATAL_TUBE_REFERENCE+'#endotracheal-tube',
+    variants:[
+      ['ok','Mid-trachea','The tip is in the trachea with a clear margin above the carina.'],
+      ['high','High tracheal tip','The tip is near or above the thoracic inlet.'],
+      ['deep','Right main bronchus','The tip crosses the carina and enters the patient’s right main bronchus.']
+    ]
+  }
+};
+
+// Centerline coordinates from the Radiograph Studio exports, in PNG pixels.
+const NEWBORN_PAIR = [
+  {key: "ap", label: "AP supine", image: "ap-supine-newborn-four-device-smooth-ng.png", devices: {
+    uvc: {tip: [479.23, 575.40], path: "M-24.00 1172.94" +
+      "C38.50 1172.94 80.16 1172.94 184.32 1133.01" +
+      "C205.21 1125.00 324.73 1086.56 358.40 1066.28" +
+      "C392.07 1045.99 446.46 982.64 464.90 963.95" +
+      "C483.33 945.26 509.67 927.77 512.00 910.56" +
+      "C514.33 893.36 488.49 841.00 484.32 820.57" +
+      "C480.15 800.14 475.28 758.70 477.25 740.31" +
+      "C479.22 721.93 500.50 687.14 500.74 667.35" +
+      "C500.97 647.56 481.81 586.44 479.23 575.40"},
+    uac: {tip: [543.74, 483.46], path: "M-24.00 1281.31" +
+      "C50.78 1281.31 102.40 1281.31 225.28 1221.99" +
+      "C243.71 1213.09 352.22 1174.00 378.88 1147.84" +
+      "C405.54 1121.68 430.28 1031.75 447.49 1003.99" +
+      "C464.69 976.23 508.24 910.47 522.24 916.49" +
+      "C536.24 922.52 557.69 1024.14 564.18 1054.18" +
+      "C570.68 1084.22 574.78 1145.80 576.38 1166.82" +
+      "C577.99 1187.85 579.30 1221.36 577.54 1229.41" +
+      "C575.77 1237.45 566.55 1245.22 561.68 1233.86" +
+      "C556.82 1222.50 540.71 1157.69 536.98 1134.73" +
+      "C533.24 1111.78 530.82 1061.09 530.53 1042.55" +
+      "C530.24 1024.01 532.28 1004.43 534.53 980.26" +
+      "C536.77 956.10 549.38 876.33 549.24 841.16" +
+      "C549.10 805.98 535.44 720.53 533.35 687.15" +
+      "C531.26 653.76 530.59 587.39 531.84 562.95" +
+      "C533.09 538.50 542.32 493.00 543.74 483.46"},
+    ett: {tip: [507.25, 215.92], path: "M498.55 0.00" +
+      "C499.18 15.66 502.76 104.59 503.81 130.50" +
+      "C504.85 156.41 506.84 205.67 507.25 215.92"},
+    ngt: {tip: [737.28, 671.80], path: "M522.24 0.00" +
+      "C522.98 15.66 526.72 94.57 528.38 130.50" +
+      "C530.05 166.43 533.50 262.14 536.13 299.42" +
+      "C538.75 336.70 546.25 411.79 550.26 441.18" +
+      "C554.28 470.58 564.47 525.62 569.58 544.40" +
+      "C574.70 563.17 586.42 588.58 592.90 597.65" +
+      "C599.38 606.72 615.30 615.03 623.58 619.98" +
+      "C631.85 624.92 652.46 634.60 661.84 638.89" +
+      "C671.22 643.19 692.67 651.78 701.73 655.73" +
+      "C710.78 659.68 733.01 669.87 737.28 671.80"},
+  }},
+  {key: "lateral", label: "Cross-table lateral schematic, anterior left", image: "newborn-lateral-four-device-refined.png", devices: {
+    uvc: {tip: [515.07, 526.46], path: "M-24.00 1016.12" +
+      "C-2.36 1016.12 12.06 1016.12 48.13 990.64" +
+      "C58.20 983.53 114.89 941.11 132.10 931.32" +
+      "C149.30 921.54 177.61 928.52 191.49 909.08" +
+      "C205.36 889.64 227.43 797.29 247.71 769.35" +
+      "C267.98 741.41 333.63 697.32 360.45 676.25" +
+      "C387.26 655.18 452.62 611.72 471.17 593.75" +
+      "C489.73 575.77 509.80 534.54 515.07 526.46"},
+    uac: {tip: [649.22, 450.83], path: "M-24.00 1123.92" +
+      "C-1.13 1123.92 14.11 1123.92 52.22 1075.17" +
+      "C61.69 1063.07 113.87 992.13 131.07 974.33" +
+      "C148.28 956.54 167.60 911.17 195.58 926.88" +
+      "C223.57 942.58 323.46 1073.01 364.26 1105.22" +
+      "C405.05 1137.43 507.13 1188.40 535.55 1195.30" +
+      "C563.97 1202.19 591.50 1185.27 601.09 1162.67" +
+      "C610.67 1140.07 610.94 1044.33 615.42 1006.96" +
+      "C619.91 969.59 636.96 890.62 638.46 851.24" +
+      "C639.97 811.87 628.71 716.21 627.95 678.84" +
+      "C627.19 641.47 629.59 567.17 632.14 539.81" +
+      "C634.69 512.45 647.17 461.51 649.22 450.83"},
+    ett: {tip: [516.14, 229.09], path: "M493.57 0.00" +
+      "C493.01 8.87 489.05 57.15 488.93 73.88" +
+      "C488.81 90.61 489.28 120.78 492.54 139.40" +
+      "C495.81 158.03 513.31 218.33 516.14 229.09"},
+    ngt: {tip: [412.67, 680.70], path: "M528.38 0.00" +
+      "C531.46 16.73 549.61 103.33 553.98 139.40" +
+      "C558.35 175.47 563.60 265.15 564.80 300.60" +
+      "C566.00 336.06 565.35 406.87 564.01 434.84" +
+      "C562.66 462.81 557.01 515.23 553.60 533.70" +
+      "C550.18 552.17 540.85 578.82 535.55 588.75" +
+      "C530.25 598.68 516.48 610.30 509.44 616.44" +
+      "C502.40 622.57 484.86 634.58 476.88 639.90" +
+      "C468.90 645.22 450.64 655.87 442.93 660.77" +
+      "C435.23 665.67 416.30 678.31 412.67 680.70"},
+  }},
+];
+
+const PAIRED_DEVICE_KEYS=['ett','uvc','uac','ngt'];
+
+function pairedDeviceView(selected){
+  const films=NEWBORN_PAIR.map(({key,label,image,devices})=>{
+    const url='radiograph-studio/'+image;
+    const trace=devices[selected];
+    const alt=label+' synthetic neonatal film with ETT, UVC, UAC and NG tube'+(trace?' and highlighted '+PLACEMENT_DEVICES[selected].button:'');
+    return `<figure>
+      <figcaption>${label}</figcaption>
+      <div class="filmbox">
+        <svg viewBox="0 0 1024 1545" role="img" aria-label="${alt}" data-paired-view="${key}">
+          <image href="${url}" width="1024" height="1545"/>
+          ${trace?`<path d="${trace.path}" fill="none" stroke="#f3ca5b" stroke-width="5.5" stroke-linecap="round" data-paired-trace=""/>
+          <circle cx="${trace.tip[0]}" cy="${trace.tip[1]}" r="14" fill="none" stroke="#f3ca5b" stroke-width="4" data-paired-tip=""/>`:''}
+        </svg>
+      </div>
+      <p class="caption"><a href="${url}" target="_blank" rel="noopener">Open full-size ${key==='ap'?'AP film':'lateral film'}</a></p>
+    </figure>`;
+  }).join('');
+  const device=PLACEMENT_DEVICES[selected];
+  return `<div class="lab chd-layout placement-pair-layout">
+    <div class="placement-pair">${films}</div>
+    <section class="panel placement-panel" aria-labelledby="paired-device-title">
+      <h2 id="paired-device-title">Trace the same device in both views</h2>
+      <div class="toggles" role="group" aria-label="Highlight a device on both films">
+        ${PAIRED_DEVICE_KEYS.map(key=>`<button class="chip" data-act="placementpaireddevice" data-k="${key}" aria-pressed="${selected===key}">${PLACEMENT_DEVICES[key].button}</button>`).join('')}
+      </div>
+      <div aria-live="polite">${device?`<h3>${device.title}</h3>
+        <p>${device.course}</p>
+        <div class="note"><strong>Tip.</strong> ${device.variants[0][2]}</div>`:
+        '<p class="muted">Follow each tube from entry to tip. Select a device to reveal its course and tip in both projections.</p>'}</div>
+      <p class="caption">Radiograph Studio teaching films. The AP film is synthetic and the lateral view is a schematic with approximate landmarks.</p>
+      <div class="chd-sources"><a href="${NEONATAL_TUBE_REFERENCE}" target="_blank" rel="noopener">Compare clinical neonatal lines and tubes</a></div>
+    </section>
+  </div>`;
+}
+
+function placementView(){
+  const state=S.placement;
+  const header=`<section class="placement-intro" aria-labelledby="placement-title">
+    <h2 id="placement-title" tabindex="-1">Neonatal lines &amp; tubes</h2>
+    <div class="toggles placement-pair-controls" role="group" aria-label="Choose a teaching view">
+      ${[['pair','AP and lateral pair'],['variants','Compare tip positions']].map(([key,label])=>`<button class="chip" data-act="placementview" data-k="${key}" aria-pressed="${state.view===key}">${label}</button>`).join('')}
+    </div>
+  </section>`;
+  if(state.view==='pair')return labShell(header+pairedDeviceView(state.pairedDevice));
+  const catalog=PLACEMENT_DEVICES[state.device];
+  const [variant,label,description]=catalog.variants[state.variant];
+  const selected={t:state.device,v:variant};
+  const enteric=state.device==='njt'?'njt':'ngt';
+  const devices=state.context
+    ?['ett','uvc','uac',enteric].map(t=>t===selected.t?selected:{t,v:PLACEMENT_DEVICES[t].variants[0][0]})
+    :[selected];
+  const base={id:'c9',film:{},devs:devices};
+  const showUacGuide=state.device==='uac'&&state.trace;
+  const projection=practiceFilm(base,{id:'placement-film',trace:state.trace?selected:null,compareUvc:showUacGuide&&state.compareUvc});
+  const credit=PRACTICE_FULL_SOURCES.c9.page;
+  return labShell(header+`
+    <div class="toggles placement-select" role="group" aria-label="Choose a device">
+      ${Object.entries(PLACEMENT_DEVICES).map(([key,item])=>`<button class="chip" data-act="placementdevice" data-k="${key}" aria-pressed="${state.device===key}">${item.button}</button>`).join('')}
+    </div>
+    <div class="lab chd-layout">
+      <div class="filmcol">
+        <div class="filmbox">${projection}</div>
+        <p class="caption">Simulated device overlays on an adapted teaching radiograph. Image from <a href="${credit}" target="_blank" rel="noopener">Pediatric Imaging (www.pediatricimaging.org)</a> · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a></p>
+      </div>
+      <section class="panel placement-panel" aria-labelledby="placement-device">
+        <h2 id="placement-device">${catalog.title}</h2>
+        <div class="vars" role="group" aria-label="Simulated tip position">${catalog.variants.map(([,name],i)=>`<button data-act="placementvariant" data-i="${i}" aria-pressed="${state.variant===i}">${name}</button>`).join('')}</div>
+        <div class="toggles">
+          <button class="chip" data-act="placementtrace" aria-pressed="${state.trace}">Highlight course and tip</button>
+          ${showUacGuide?`<button class="chip" data-act="placementcompareuvc" aria-pressed="${state.compareUvc}">Compare with UVC</button>`:''}
+          <button class="chip" data-act="placementcontext" aria-pressed="${state.context}">Show with other devices</button>
+        </div>
+        <h3>Course</h3><p>${catalog.course}</p>
+        <h3>Tip target</h3><p>${catalog.target}</p>
+        <div class="note" aria-live="polite"><strong>${label}.</strong> ${description}</div>
+        ${state.device==='uvc'&&state.trace?uvcGuide(variant):''}
+        ${showUacGuide?uacGuide(state.compareUvc):''}
+        <div class="chd-sources"><a href="${catalog.source}" target="_blank" rel="noopener">${state.device==='njt'?'Compare a clinical NJ radiograph, Fig. 4':state.device==='ngt'?'Read pediatric gastric tube guidance':'Compare Radiology Assistant examples'}</a>
+        ${state.device==='ngt'?'<a href="https://radiologyassistant.nl/pediatrics/abdominal-masses/lines-and-tubes-in-neonates#gastric-catheters" target="_blank" rel="noopener">Compare a neonatal gastric radiograph</a>':''}</div>
+      </section>
+    </div>`);
+}
+
+/* ============ Render and events ============ */
+function render(){
+  const app=$('#app');
+  app.innerHTML=({teach:teachView,practice:practiceView,check:checkView,placement:placementView,chd:chdView,library:libView})[S.mode]();
+  window.scrollTo({top:S.keepScroll?window.scrollY:0});S.keepScroll=false;
+}
+// Films are loaded from this lab's folder. One that is not there yet gets a labelled placeholder.
+function missingFilm(node){
+  const box=document.createElement('div');box.className='film-missing';
+  box.innerHTML='<b>Film not added yet</b><span>Use the source link with this film, or choose another example.</span>';
+  const image=node.namespaceURI==='http://www.w3.org/2000/svg'?node.ownerSVGElement:node;
+  (image.closest('.filmbox a')||image).replaceWith(box);
+}
+document.addEventListener('error',e=>{if(e.target.matches?.('#app img,#app image'))missingFilm(e.target)},true);
+document.addEventListener('click',e=>{
+  const f=e.target.closest('svg.film.pick');
+  if(f&&S.P&&S.P.picking){
+    const pt=f.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(f.querySelector('[data-projection]').getScreenCTM().inverse());
+    const i=S.P.cur,d=S.pcase.devs[i],tip=practiceDeviceTrace(projectedAnatomy(S.pcase),d).tip;
+    S.P.pick[i]={x:Math.round(p.x),y:Math.round(p.y),ok:tolOk({x:p.x,y:p.y},tip)};S.P.picking=false;S.keepScroll=true;render();return;}
+  const b=e.target.closest('[data-act]');if(!b||b.tagName==='SELECT'||b.tagName==='INPUT'||b.tagName==='TEXTAREA')return;
+  const a=b.dataset.act,P=S.P;S.keepScroll=true;
+  if(a==='open'){S.view='lab';S.mode=b.dataset.m;S.keepScroll=false}
+  else if(a==='mode'){S.view='lab';S.mode=b.dataset.m;S.keepScroll=false}
+  else if(a==='placementopen'){
+    S.mode='placement';S.placement.view='pair';S.placement.pairedDevice=b.dataset.k||null;S.keepScroll=false;
+  }
+  else if(a==='placementview')S.placement.view=b.dataset.k;
+  else if(a==='placementpaireddevice')S.placement.pairedDevice=S.placement.pairedDevice===b.dataset.k?null:b.dataset.k;
+  else if(a==='placementdevice'){S.placement.device=b.dataset.k;S.placement.variant=0}
+  else if(a==='placementvariant')S.placement.variant=Number(b.dataset.i);
+  else if(a==='placementtrace')S.placement.trace=!S.placement.trace;
+  else if(a==='placementcontext')S.placement.context=!S.placement.context;
+  else if(a==='placementcompareuvc')S.placement.compareUvc=!S.placement.compareUvc;
+  else if(a==='normalopen'){S.chd.showNormals=true;S.keepScroll=false}
+  else if(a==='normalclose'){S.chd.showNormals=false;S.keepScroll=false}
+  else if(a==='cardiacopen'||a==='cardiacclose'){S.chd.showCardiacComparison=a==='cardiacopen';S.keepScroll=false}
+  else if(a==='normalprev')selectNormalFile(S.normal.index-1);
+  else if(a==='normalnext')selectNormalFile(S.normal.index+1);
+  else if(a==='tstep'){S.ts=Math.max(0,Math.min(TEACH.length-1,+b.dataset.i));S.tv={};S.keepScroll=false}
+  else if(a==='opacityteach'){S.mode='teach';S.ts=TEACH.findIndex(step=>step.kind==='opacity');S.tv={};S.keepScroll=false}
+  else if(a==='opacityfilm')S.tv.opacityIndex=Number(b.dataset.i);
+  else if(a==='opacityclues')S.tv.opacityClues=!S.tv.opacityClues;
+  else if(a==='chdview')S.chd.projection=Number(b.dataset.i);
+  else if(a==='chdchoice')S.chd.answers[S.chd.index]={choice:Number(b.dataset.i)};
+  else if(a==='chdcheck')S.chd.answers[S.chd.index].checked=true;
+  else if(a==='chdretry')delete S.chd.answers[S.chd.index];
+  else if(a==='chdnext')selectChdCase(S.chd.index+1);
+  else if(a==='hl')S.tv.hl=b.dataset.k;
+  else if(a==='q')S.tv.q=b.dataset.k;
+  else if(a==='dvar')S.tv[b.dataset.d]=b.dataset.k;
+  else if(a==='pth')S.tv.p=b.dataset.k;
+  else if(a==='aid'){
+    const aids=S.mode==='practice'?practiceAid:S.aid;
+    aids[b.dataset.k]=!aids[b.dataset.k];
+  }
+  else if(a==='case'){S.mode='practice';startCase(b.dataset.id);S.keepScroll=false}
+  else if(a==='cases'){S.pcase=null;S.P=null;S.keepScroll=false}
+  else if(a==='rand'){const pool=CASES.filter(c=>!S.pcase||c.id!==S.pcase.id);startCase(shuffle(pool)[0].id);S.keepScroll=false}
+  else if(a==='cur')P.cur=+b.dataset.i;
+  else if(a==='pickon'){P.cur=+b.dataset.i;P.picking=!P.picking}
+  else if(a==='sel')P.sel[+b.dataset.i]=b.dataset.k;
+  else if(a==='reveal'){P.rev[+b.dataset.i]=true;P.picking=false;const nx=S.pcase.devs.findIndex((_,k)=>!P.rev[k]);if(nx>=0)P.cur=nx}
+  else if(a==='qa')P.q=+b.dataset.j;
+  else if(a==='qrev')P.qrev=true;
+  else if(a==='cstart'){S.cs.case=shuffle(CASES.filter(c=>!c.opacity))[0];S.cs.done={};S.cs.key=false;S.keepScroll=false}
+  else if(a==='ckey')S.cs.key=!S.cs.key;
+  else if(a==='print'){window.print();return}
+  else if(a==='lcat')S.lib.cat=b.dataset.k;
+  else if(a==='lsel'){S.lib.sel=b.dataset.id}
+  else if(a==='ref'){S.mode='library';S.lib.sel=b.dataset.id;S.lib.cat='All';S.lib.q='';S.keepScroll=false}
+  else return;
+  render();
+  if(a==='opacityfilm')$('[data-act="opacityfilm"][aria-pressed="true"]')?.focus();
+  if(a==='opacityclues')$('[data-act="opacityclues"]')?.focus();
+  if(a==='ref')$('.reference-cases')?.focus();
+  if(a==='placementopen')$('#placement-title')?.focus();
+  else if(a.startsWith('placement')){
+    const selected=b.dataset.k?`[data-k="${b.dataset.k}"]`:b.dataset.i?`[data-i="${b.dataset.i}"]`:'';
+    $(`[data-act="${a}"]${selected}`)?.focus();
+  }
+  if(a==='chdcheck')$('#chd-feedback')?.focus();
+  if(a==='chdview'||a==='chdchoice')$(`[data-act="${a}"][data-i="${b.dataset.i}"]`)?.focus();
+  if(a==='chdretry')$('.chd-question button')?.focus();
+  if(a==='chdnext')$('#chd-case')?.focus();
+  if(a==='normalopen')$('#normal-folder')?.focus();
+  if(a==='normalclose')$('[data-act="normalopen"]')?.focus();
+  if(a==='cardiacopen')$('#cardiac-comparison-title')?.focus();
+  if(a==='cardiacclose')$('[data-act="cardiacopen"]')?.focus();
+  if(a==='normalprev'||a==='normalnext'){
+    const control=$(`[data-act="${a}"]:not(:disabled)`)||$('#normal-file');
+    control?.focus();
+  }
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='chd-case'){selectChdCase(Number(t.value));S.keepScroll=true;render();$('#chd-case')?.focus()}
+  if(t.id==='normal-folder'&&t.files.length){loadNormalFiles(t.files);S.keepScroll=true;render();$('#normal-file')?.focus()}
+  if(t.id==='normal-file'){selectNormalFile(Number(t.value));S.keepScroll=true;render();$('#normal-file')?.focus()}
+  if(t.dataset.act==='lvl'&&S.P&&t.value){const i=S.P.cur,d=S.pcase.devs[i],tip=practiceDeviceTrace(projectedAnatomy(S.pcase),d).tip;const y=yv(+t.value);S.P.pick[i]={x:null,y,ok:tolOk({x:null,y},tip)};S.keepScroll=true;render()}
+  if(t.dataset.act==='ck'){S.cs.done[+t.dataset.i]=t.checked;S.keepScroll=true;render()}
+  if(t.id==='imgIn'&&t.files[0]){const f=t.files[0],u=URL.createObjectURL(f);(S.lib.local[S.lib.sel]=S.lib.local[S.lib.sel]||[]).push({src:u,cap:f.name});S.keepScroll=true;render()}
+});
+document.addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.act==='nm')S.cs.names[t.dataset.f]=t.value;
+  if(t.id==='libq'){S.lib.q=t.value;const pos=t.selectionStart;S.keepScroll=true;render();const n=$('#libq');n.focus();n.setSelectionRange(pos,pos)}
+});
+document.addEventListener('toggle',e=>{
+  if(e.target.id==='chd-approach'&&e.target.isConnected)S.chd.showApproach=e.target.open;
+},true);
+if(['#chd','#chd-normal','#cardiomegaly'].includes(location.hash)){
+  S.view='lab';S.mode='chd';S.chd.showNormals=location.hash==='#chd-normal';
+  S.chd.showCardiacComparison=location.hash==='#cardiomegaly';
+}
+if(['#lines','#paired-films','#uvc-portal','#uac-comparison'].includes(location.hash)){
+  S.view='lab';S.mode='placement';
+  if(location.hash!=='#paired-films')S.placement.view='variants';
+  if(location.hash==='#uvc-portal'){
+    S.placement.variant=2;
+    S.placement.trace=true;
+  }
+  if(location.hash==='#uac-comparison'){
+    S.placement.device='uac';
+    S.placement.trace=true;
+  }
+}
+render();
+</script>
+</body>
+</html>
